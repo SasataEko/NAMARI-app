@@ -1,0 +1,30 @@
+NAMARI 2026-11-29 更新说明
+
+新增字形
+か：更新 assets/namari/pattern-A/ka-NM1.svg，保留原SVG轮廓。
+が：assets/namari/pattern-A/ga-NM1.svg，同时关联两个独立选项：
+- が → 母音「あ」が広い（pattern-a-ga）
+- か → 濁化＋母音「あ」が広い（pattern-a-seidaku-ka-ga）
+复合选项仅在 pattern-double「複数訛りが併存したパターン」分类中显示，不混入普通A列或清浊分类。既有单纯清浊切换保留。
+普通が使用 pattern-A/ga-NM1.svg；复合か使用 pattern-double/ga-NM1.svg，两者独立引用。
+
+卡片外观
+开发者模式 → 字形と図鑑 → 选择文字 → 对应Pattern的「カードの背景」。
+可选：グループに合わせる／単色／グラデーション／画像。
+渐变可设两色与角度；图片支持 PNG、JPG、WebP，自动保存至 public/uploads/cards/。
+点击「文字とすべてのパターンを保存」保存。组别的默认背景可在「発音パターンのグループ」设定。
+「レアカードの縁取り」可开关特别边缘；复合か继承你在 pattern-double 组设定的图片背景与特别边缘。
+相同外观同时用于Mode1卡片、Mode2候选、图鉴与DIY候选。
+数据新增 cardAppearance:{type,color,color2,angle,image,rare}，保存在library.json；不改Google表格列。
+复合关联使用 compound、componentGroupIds、targetKana；每个Pattern仍独立统计。
+图片需随项目commit并push后才会显示在线上；本地上传不会自动发布。
+
+此前请求的关卡编辑、排序、问卷、自由记述和测试数据清空，见 UPDATE_2026-11-28_AUTHOR_NOTES.txt。
+Google清空按你的指示未备份，保留了所有表头和使用说明。之后的QA未写入Google。
+
+Apps Script
+本次整合版：2026-11-29-compound-cards-v4。
+已包含问卷v2兼容、patternNotes私有原始记录和最新关卡／Pattern清单。
+仍需替换整合脚本，执行setup、verifySetup，再更新已有Web App部署。
+不要同时保留旧拆分文件中的重复函数。脚本属性及Web App URL无需修改。
+本次未替你部署，未commit或push。

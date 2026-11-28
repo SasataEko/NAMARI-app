@@ -11,7 +11,7 @@ export async function showSurvey({gameMode='mode1',chapter=null,studyMode='test'
  const saved=surveyDraft(sessionMode,chapter,gameMode);
  if(saved.done)return saved;
  const persist=()=>saveSurveyDraft(sessionMode,chapter,saved,gameMode);
- const questions=questionsFor(gameMode,chapter),choicesForMode=ratingChoicesFor(gameMode),circles=gameMode==='mode1',d=element('dialog');d.className='study-dialog survey-dialog'+(circles?' survey-mode-one':'');
+ const questions=questionsFor(gameMode,chapter),choicesForMode=ratingChoicesFor(gameMode),circles=true,d=element('dialog');d.className='study-dialog survey-dialog'+(circles?' survey-mode-one':'');
  const form=element('div');d.append(form);form.append(element('h2',chapter?'この篇の感想':'体験後アンケート'));
  if(!chapter)form.append(element('p','今回の体験について、最も当てはまるものを選んでください。'));
  const fieldsets=[];

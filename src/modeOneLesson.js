@@ -23,7 +23,7 @@ export async function mountModeOneLesson(root,{question,library,profileId,studyM
   let glyphAngles=Array(n).fill(0),previousPitch=[...normal];
   root.innerHTML='<section class="lesson-card"><p class="eyebrow">'+(guided?'チュートリアル · 練習データ':'MODE 1 · モーラ篇')+'</p><h1></h1><p class="lesson-cue" role="status"></p><audio controls preload="metadata" aria-label="問題の録音"></audio><p class="explore-headphone-note">※イヤホン推奨します</p><div class="lesson-answer"></div><button class="judge-button" data-judge>この答えで判定する</button><p data-feedback role="status"></p><button class="judge-button" data-next hidden></button><p data-sync role="status"></p><button class="text-action" data-retry hidden>未送信の記録を再送</button></section>';
   if(!guided){root.querySelector('.eyebrow').remove();root.querySelector('.explore-headphone-note').remove();}
-  root.querySelector('h1').textContent=question.word;
+  root.querySelector('h1').textContent=question.word;const number=document.createElement('p');number.className='game-level-number';number.textContent=question.levelNumber?'第'+question.levelNumber+'問 / '+question.levelTotal:'';root.querySelector('h1').before(number);
   root.querySelector('.lesson-cue').hidden=true;
   if(rhythm)root.classList.add('mode-one-mora');
   if(!rhythm){root.classList.add('mode-one-accent');const count=document.createElement('div');count.className='mode-one-found-count';count.dataset.accentCount='';count.setAttribute('role','status');count.setAttribute('aria-label','正しく変更した音の数');root.querySelector('.lesson-answer').before(count);}
@@ -37,7 +37,7 @@ export async function mountModeOneLesson(root,{question,library,profileId,studyM
     reveal.update();cue.textContent=solved||revealed?'':!heard?'① まずは録音を最後まで聞いてみよう。':guided?(rhythm?'② 文字を選んで、参照する拍をつくってみよう。':'② 各拍を '+definition.pitch.map(p=>p==='high'?'H':'L').join('・')+' にして、判定してみよう。'):'';
     next.hidden=!revealed;next.disabled=!revealed;judge.hidden=revealed;if(revealed)next.textContent=nextLabel?.startsWith('おめでとう')?'ホームへ':nextLabel;
     judge.disabled=!heard||(!solved&&!rhythm&&pitch.some(p=>!p));judge.textContent=solved?'正解を見る':'この答えで判定する';
-    answer.querySelectorAll('button').forEach(b=>b.disabled=!heard||solved||revealed||b.dataset.linked==='true'||b.dataset.unavailable==='true');
+    answer.querySelectorAll('button').forEach(b=>b.disabled=!heard||solved||revealed||b.dataset.linked==='true'||b.dataset.unavailable==='true'||b.dataset.unavailable==='true');
     if(!guide)return;
     if(solved||revealed){guide.hide();return;}
     if(!heard){guide.set(audio,{highlight:[cue,audio],showNote:false,text:'ここを押して、録音を最後まで聞いてみよう。',step:'STEP 1 / 録音を聞く'});return;}

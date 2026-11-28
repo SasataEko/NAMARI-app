@@ -1,8 +1,8 @@
 import {surveySession} from './surveySession.js';
 import {participantId} from './participantIdentity.js';
-export const APP_VERSION='2026.11.28-mode2-group-v2';
+export const APP_VERSION='2026.11.29-level-sync-v5';
 export const TUTORIAL_VERSION='2026.11.28-mode1-cards-v5';
-export const MODE_TWO_TUTORIAL_VERSION='2026.11.26-sequential-guide-v4';
+export const MODE_TWO_TUTORIAL_VERSION='2026.11.28-ra-guide-v5';
 const tutorialVersionFor=gameMode=>gameMode==='mode2'?MODE_TWO_TUTORIAL_VERSION:TUTORIAL_VERSION;
 let protocol=null;
 const base=()=>import.meta.env?.BASE_URL||'/NAMARI-app/';

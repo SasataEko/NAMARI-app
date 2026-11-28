@@ -1,3 +1,4 @@
+import {applyCardGlyphAppearance} from '../data/cardAppearance.js';
 import {loadGlyph} from './loadGlyph.js';
 import {decorateSticker} from './sticker.js';
 import './cardGlyphPreview.css';
@@ -13,7 +14,7 @@ export function decorateCardImages(root){
    const [x,y,w,h]=glyph.viewBox.trim().split(/[ ,]+/).map(Number),pad=Math.max(w,h)*.12;svg.setAttribute('viewBox',[x-pad,y-pad,w+pad*2,h+pad*2].join(' '));svg.setAttribute('preserveAspectRatio','xMidYMid meet');
    for(const shape of glyph.shapes){const p=document.createElementNS(ns,'path');p.setAttribute('d',shape.d);if(shape.fillRule)p.setAttribute('fill-rule',shape.fillRule);if(shape.clipRule)p.setAttribute('clip-rule',shape.clipRule);svg.append(p);}
    const card=image.closest('.library-pattern,.diy-library-pattern,.mode-one-pattern-card');const color=image.dataset.glyphColor||card?.style.backgroundColor||card?.style.background||'#ffe08b';
-   decorateSticker(svg);svg.style.setProperty('--sticker-color',color);image.replaceWith(svg);
+   decorateSticker(svg);svg.style.setProperty('--sticker-color',color);applyCardGlyphAppearance(svg,image.closest('[data-card-appearance]'));image.replaceWith(svg);
   }catch(error){if(image.isConnected){image.style.visibility='';image.title='字形を読み込めませんでした：'+error.message;}}
  }));
 }

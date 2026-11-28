@@ -20,7 +20,7 @@ test('direction proportions remain separate and target SVG is an unchanged origi
 });
 test('silent experiments have exact requested text and cannot enter the cloud outbox',async()=>{
  // Researcher may remove diagnostic levels from the real catalogue. Keep diagnostics isolated here.
- const fixture={...library,levels:[{id:'experiment-be-pe',word:'べ',morae:['べ'],audio:null,visualExperiment:true,defaultAccent:['low']},{id:'experiment-seidaku-string',word:'ぱぺびがぎょ',morae:['ぱ','ぺ','び','が','ぎょ'],audio:null,visualExperiment:true,defaultAccent:['low','high','high','high','high']}]};
+ const fixture={...library,archivedLevels:[],levels:[{id:'experiment-be-pe',word:'べ',morae:['べ'],audio:null,visualExperiment:true,defaultAccent:['low']},{id:'experiment-seidaku-string',word:'ぱぺびがぎょ',morae:['ぱ','ぺ','び','が','ぎょ'],audio:null,visualExperiment:true,defaultAccent:['low','high','high','high','high']}]};
  const level=playableLevels(fixture).find(l=>l.id==='experiment-be-pe'),word=fixture.levels.find(l=>l.id==='experiment-seidaku-string');
  assert.equal(word.word,'ぱぺびがぎょ');assert.deepEqual(word.morae,['ぱ','ぺ','び','が','ぎょ']);assert.equal(level.audio,null);assert.equal(word.audio,null);
  globalThis.fetch=()=>{throw Error('Experimental answers must never use network');};

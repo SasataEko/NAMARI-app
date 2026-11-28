@@ -1,3 +1,5 @@
+import {cardImageReferences} from '../src/data/cardAppearance.js';
+import {cardImageExtensions,validateCardImage} from '../src/data/cardImageUpload.js';
 import { planAssetOrganization } from '../src/data/assetOrganization.js';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -13,7 +15,7 @@ export function localAuthoring(){
  }
  const publicPrefix=server.config.base;
  if(req.method==='GET'&&(url.pathname.startsWith(publicPrefix+'assets/')||url.pathname.startsWith(publicPrefix+'uploads/'))){
- const relative=url.pathname.slice(publicPrefix.length),ext=path.extname(relative);const mime={'.png':'image/png','.svg':'image/svg+xml','.mp3':'audio/mpeg','.wav':'audio/wav','.ogg':'audio/ogg','.m4a':'audio/mp4','.webm':'audio/webm'}[ext];
+ const relative=url.pathname.slice(publicPrefix.length),ext=path.extname(relative);const mime={'.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg','.wav':'audio/wav','.ogg':'audio/ogg','.m4a':'audio/mp4','.webm':'audio/webm'}[ext];
  if(!mime)return next();if(!/^(assets|uploads)\/[a-zA-Z0-9_./-]+$/.test(relative)||relative.split('/').some(p=>!p||p==='.'||p==='..')){res.statusCode=404;return res.end();}
  try{const bytes=await fs.readFile(path.join(publicRoot,relative));res.setHeader('Content-Type',mime);res.setHeader('Cache-Control','no-store');res.end(bytes);}catch{res.statusCode=404;res.end();}return;
  }
@@ -29,13 +31,14 @@ export function localAuthoring(){
  const task=async()=>{
  if(url.pathname==='/__author/upload'){
  const name=url.searchParams.get('name')||'',ext=path.extname(name).toLowerCase();
- if(!['.svg','.mp3','.wav','.ogg','.m4a','.webm'].includes(ext))throw new Error('SVGまたはMP3・WAV・OGG・M4A・WebMを選んでください。');
+ if(!['.svg','.mp3','.wav','.ogg','.m4a','.webm',...cardImageExtensions].includes(ext))throw new Error('SVG・画像（PNG/JPG/WebP）または音声ファイルを選んでください。');
  if(ext==='.svg'){
  const source=body.toString('utf8');
  if(!/<svg[\s>]/i.test(source)||!/<path[\s>]/i.test(source)||! /viewBox\s*=/i.test(source))throw new Error('SVGにはviewBoxと輪郭pathが必要です。');
  if(/<!DOCTYPE|<!ENTITY|<\s*(?:script|foreignObject|image|use|iframe|animate|set)\b|\bon\w+\s*=|(?:href|src)\s*=|url\s*\(|@import|<\s*(?:mask|clipPath|filter)\b|\btransform\s*=/i.test(source))throw new Error('外部参照や変換を含まない、輪郭化したSVGを選んでください。');
  }
- const kind=ext==='.svg'?'glyphs':'audio',relative=`uploads/${kind}/${randomUUID()}${ext}`;
+ validateCardImage(ext,body);
+ const kind=ext==='.svg'?'glyphs':cardImageExtensions.includes(ext)?'cards':'audio',relative=`uploads/${kind}/${randomUUID()}${ext}`;
  await fs.mkdir(path.join(publicRoot,'uploads',kind),{recursive:true});await fs.writeFile(path.join(publicRoot,relative),body,{flag:'wx'});
  return reply(200,{path:relative,originalName:name,bytes:body.length});
  }
@@ -45,7 +48,7 @@ export function localAuthoring(){
  if(!Array.isArray(data.glyphs)||!Array.isArray(data.groups)||!Array.isArray(data.levels))throw new Error('素材設定が不正です。');
  const plan=planAssetOrganization(data);
  // Check every source before writing or moving anything.
- const original=[...data.glyphs.flatMap(g=>[g.normal,...g.patterns.map(p=>p.svg)]),...[...data.levels,...(data.modeOneLevels||[])].flatMap(l=>[l.audio,l.referenceAudio])].filter(Boolean);for(const value of original){if(typeof value!=='string'||!/^(assets|uploads)\/[a-zA-Z0-9_./-]+$/.test(value)||value.split('/').some(p=>!p||p==='.'||p==='..'))throw new Error('素材の保存先が不正です。');await fs.access(path.join(publicRoot,value));}
+ const original=[...cardImageReferences(data),...data.glyphs.flatMap(g=>[g.normal,...g.patterns.flatMap(p=>[p.svg,p.sourceSvg])]),...[...data.levels,...(data.modeOneLevels||[])].flatMap(l=>[l.audio,l.referenceAudio])].filter(Boolean);for(const value of original){if(typeof value!=='string'||!/^(assets|uploads)\/[a-zA-Z0-9_./-]+$/.test(value)||value.split('/').some(p=>!p||p==='.'||p==='..'))throw new Error('素材の保存先が不正です。');await fs.access(path.join(publicRoot,value));}
  const backup=path.join(root,'authoring-backups'),snapshot=randomUUID(),assetBackup=path.join(backup,'assets',snapshot);await fs.mkdir(backup,{recursive:true});await fs.copyFile(file,path.join(backup,`library-${current.revision}-${snapshot}.json`));
  const sources=new Map(await Promise.all(plan.copies.map(async move=>[move.from,await fs.readFile(path.join(publicRoot,move.from))])));
  const written=[];

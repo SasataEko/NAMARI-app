@@ -13,7 +13,7 @@ export function createModeOneJourneyModel(question){
   add({event:'correctReady',action:'closeCard',hideVisual:true});
  }else{
   if(rhythm){const i=(question.beats||[]).findIndex(b=>b!==1),target=i<0?question.reading.length-1:i,text=question.reading[target];
-   add({text:'さっきの「'+text+'」が長く聞こえたよね？タップしてみよう！',event:'select:'+target,allow:['[data-beat-kana="'+target+'"]'],point:stage,regionPoint:true});
+   add({text:'さっきの「'+text+'」が長く聞こえたよね？タップしてみよう！',event:'select:'+target,allow:['[data-beat-kana="'+target+'"]'],point:'[data-beat-kana="'+target+'"]'});
    add({text:'「一拍を増やす」を選んでみよう！',event:'beat',allow:['[data-beat-choice="long"]'],point:'[data-beat-choice=long]',highlight:[stage,'.beat-choice-list']});
    add({text:'これで「'+text+'ー」となり、二拍になったね！'});
   }else{

@@ -97,7 +97,8 @@
         "patterns": [
           "pattern-souki-ka",
           "seidaku-ka-to-ga",
-          "pattern-a-ka"
+          "pattern-a-ka",
+          "pattern-a-seidaku-ka-ga"
         ]
       },
       {
@@ -127,88 +128,7 @@
       }
     ],
     "qualityCheck": null,
-    "levelVersion": "dce852f943f2bdf2"
-  },
-  {
-    "levelId": "ccb4f0b9-8e27-4cbf-9998-37ce23e56908",
-    "recordingId": "b9a07a4b-b5fa-4729-89e0-6e9f00ba9860",
-    "defaultAccent": [
-      "low",
-      "high",
-      "high",
-      "low",
-      "low"
-    ],
-    "characters": [
-      {
-        "text": "き",
-        "patterns": [
-          "pattern-souki-ki",
-          "seidaku-ki-to-gi"
-        ]
-      },
-      {
-        "text": "ん",
-        "patterns": []
-      },
-      {
-        "text": "め",
-        "patterns": []
-      },
-      {
-        "text": "だ",
-        "patterns": [
-          "seidaku-da-to-ta",
-          "pattern-souki-da"
-        ]
-      },
-      {
-        "text": "る",
-        "patterns": [
-          "pattern-u-ru",
-          "pattern-rn-308b"
-        ]
-      }
-    ],
-    "qualityCheck": null,
-    "levelVersion": "bdfbda5e78f51db9"
-  },
-  {
-    "levelId": "0d3eb58f-7be3-4d09-aaf3-ecbb7f9e3254",
-    "recordingId": "ef39e724-ed27-4025-ac83-c09840827d93",
-    "defaultAccent": [
-      "low",
-      "high",
-      "high",
-      "high"
-    ],
-    "characters": [
-      {
-        "text": "しょ",
-        "patterns": [
-          "seidaku-sho-to-jyo"
-        ]
-      },
-      {
-        "text": "う",
-        "patterns": [
-          "pattern-u-u"
-        ]
-      },
-      {
-        "text": "し",
-        "patterns": [
-          "pattern-souki-shi",
-          "seidaku-shi-to-ji"
-        ]
-      },
-      {
-        "text": "ん",
-        "patterns": []
-      }
-    ],
-    "qualityCheck": null,
-    "levelVersion": "913bc75da0737910"
+    "levelVersion": "15b3df34184c8a2a"
   },
   {
     "levelId": "b106206b-f825-464f-8cdc-bcd665c2c591",
@@ -235,7 +155,8 @@
         "text": "ぴ",
         "patterns": [
           "seidaku-pi-to-hi",
-          "seidaku-pi-to-bi"
+          "seidaku-pi-to-bi",
+          "pattern-souki-pi"
         ]
       },
       {
@@ -268,11 +189,11 @@
       }
     ],
     "qualityCheck": null,
-    "levelVersion": "d27eaa30bef5c045"
+    "levelVersion": "c3dd92d8ecca8ac9"
   },
   {
     "levelId": "723b0cae-9b95-47ff-895b-cc458170fe9f",
-    "recordingId": "688ddb68-4c91-4406-9f01-81d1ebc0cc6a",
+    "recordingId": "ec731305-aee2-4c9e-b9b4-800ceba979c3",
     "defaultAccent": [
       "low",
       "high",
@@ -329,7 +250,7 @@
       }
     ],
     "qualityCheck": null,
-    "levelVersion": "37ae8d87e9a9e7d5"
+    "levelVersion": "286fb0c66c3bc4fc"
   },
   {
     "levelId": "748ed832-3394-4d4f-98b2-530859285522",
@@ -347,7 +268,8 @@
         "patterns": [
           "pattern-souki-ka",
           "seidaku-ka-to-ga",
-          "pattern-a-ka"
+          "pattern-a-ka",
+          "pattern-a-seidaku-ka-ga"
         ]
       },
       {
@@ -375,7 +297,72 @@
       }
     ],
     "qualityCheck": null,
-    "levelVersion": "bca0920bf85ddbb8"
+    "levelVersion": "ad4f95ae7bb571c8"
+  },
+  {
+    "levelId": "934513ad-cb65-4fce-bfb8-04f86a959b03",
+    "recordingId": "e2fe1730-e6c5-4212-ad72-c8a266b54fe9",
+    "defaultAccent": [
+      "low",
+      "high",
+      "high",
+      "high",
+      "high",
+      "high",
+      "low",
+      "low"
+    ],
+    "characters": [
+      {
+        "text": "ぼ",
+        "patterns": [
+          "seidaku-bo-to-ho",
+          "seidaku-bo-to-po"
+        ]
+      },
+      {
+        "text": "う",
+        "patterns": [
+          "pattern-u-u"
+        ]
+      },
+      {
+        "text": "さ",
+        "patterns": [
+          "pattern-souki-sa",
+          "seidaku-sa-to-za",
+          "pattern-a-sa"
+        ]
+      },
+      {
+        "text": "い",
+        "patterns": []
+      },
+      {
+        "text": "く",
+        "patterns": [
+          "ku-custom",
+          "pattern-souki-ku",
+          "seidaku-ku-to-gu"
+        ]
+      },
+      {
+        "text": "ん",
+        "patterns": []
+      },
+      {
+        "text": "れ",
+        "patterns": [
+          "pattern-rn-308c"
+        ]
+      },
+      {
+        "text": "ん",
+        "patterns": []
+      }
+    ],
+    "qualityCheck": null,
+    "levelVersion": "24d4684665f9daa4"
   },
   {
     "levelId": "tutorial-mode2-curriculum",
@@ -393,7 +380,8 @@
         "patterns": [
           "pattern-souki-ka",
           "seidaku-ka-to-ga",
-          "pattern-a-ka"
+          "pattern-a-ka",
+          "pattern-a-seidaku-ka-ga"
         ]
       },
       {
@@ -423,6 +411,6 @@
       }
     ],
     "qualityCheck": null,
-    "levelVersion": "11aebdde9e366df1"
+    "levelVersion": "94d7c2ce08e582de"
   }
 ]

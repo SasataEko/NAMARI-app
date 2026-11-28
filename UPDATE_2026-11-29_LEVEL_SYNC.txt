@@ -1,0 +1,23 @@
+NAMARI 最新关卡同步 — 2026-11-29-level-sync-v5
+
+已同步项目library.json版 76 的关卡、参考答案、录音、Pattern关联和排序。
+Mode1自制题目 14；Mode2自制题目 6。
+服务端Mode1注册定义 20，Mode2注册定义 8；注册清单包括保留的内置／历史教程定义，不等同当前可玩关卡数。
+客户端public/content清单与apps-script/Levels.gs及两个JSON使用相同生成结果。
+既有模式、问卷、test/research、原始记录与Audit逻辑保留。没有修改Google Sheet列结构。
+
+部署步骤
+1. 打开现有Apps Script项目，用同名整合.gs文件的全部内容替换旧整合代码。
+   若用整合文件，不能同时保留旧拆分文件中的重复定义。
+2. 保留脚本属性SPREADSHEET_ID、SERVER_PEPPER及既有研究配置。
+3. 执行setup，再执行verifySetup（无尾部下划线）。
+4. result_version应为 2026-11-29-level-sync-v5，mode1_registry_count=20，mode2_registry_count=8。
+5. 部署 → 管理部署 → 编辑当前Web App → 新版本 → 部署。沿用现有/exec URL。
+   GitHub push不自动更新Apps Script，旧部署会拒绝修改过版本的关卡回答。
+ZIP中也提供分文件版本和清单；分文件版与整合版二选一，不可重复粘贴。
+
+本次Google数据清理
+按明确要求清除12张数据表第2行起的收集数据，保留表头、样式和00_使用说明。
+清理前Mode1Raw 4条、Mode1Audit 4条、Mode1Summary 3条；Raw 1条、Audit 1条、Mode2Summary 1条；身份映射1条。
+其余问卷／背景／反馈表本来无记录。清理后逐表检查均为0条。
+未备份；未修改浏览器本地存档。旧浏览器待发送记录若再次上传，仍可能重新写入表格。

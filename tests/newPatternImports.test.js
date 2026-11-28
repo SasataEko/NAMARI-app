@@ -7,7 +7,7 @@ const load=async path=>{const text=await fs.readFile(new URL('../public/'+path,i
 test('all supplied A and RN glyphs have independent kana associations and working morphs',async()=>{
  for(const [folder,kana]of [['pattern-A',[...'あかさたなはまやらわ']],['pattern-RN',[...'らりるれろなにぬねの']]]){
   const group=library.groups.find(g=>g.folderName===folder);assert.ok(group);
-  for(const text of kana){const glyph=library.glyphs.find(g=>g.kana===text);const patterns=glyph.patterns.filter(p=>p.groupId===group.id);assert.equal(patterns.length,1,text);const p=patterns[0];
+  for(const text of kana){const glyph=library.glyphs.find(g=>g.kana===text);const patterns=glyph.patterns.filter(p=>p.groupId===group.id&&!p.compound);assert.equal(patterns.length,1,text);const p=patterns[0];
    const normal=await load(glyph.normal),custom=await load(p.svg),original=await load(p.sourceSvg);assert.equal(normal.box,custom.box,text);assert.equal(normal.paths.length,custom.paths.length,text);
    // Derived copies only concatenate source subpaths, retaining every original contour verbatim.
    assert.equal(custom.paths.join(' '),original.paths.join(' '),text);

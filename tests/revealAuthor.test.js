@@ -31,6 +31,6 @@ test('catalogue edits preserve question and recording identities, support multip
  assert.throws(()=>upsertModeOneQuestion(library,{...draft,targetIndexes:[]}),/正解/);
 });
 test('builtin Mode2 can be edited under the original ID without duplicate playable entries',async()=>{
- const library=JSON.parse(await fs.readFile('public/content/library.json','utf8')),builtin=modeTwoAuthorQuestions(library).find(l=>l.id==='kusuri');assert.ok(builtin.audio.startsWith('assets/'));
+ const raw=JSON.parse(await fs.readFile('public/content/library.json','utf8')),library={...raw,archivedLevels:(raw.archivedLevels||[]).filter(l=>l.id!=='kusuri')},builtin=modeTwoAuthorQuestions(library).find(l=>l.id==='kusuri');assert.ok(builtin.audio.startsWith('assets/'));
  const next={...library,levels:[{...builtin,word:'くすり編集'},...library.levels.filter(l=>l.id!=='kusuri')]};const playable=playableLevels(next).filter(l=>l.id==='kusuri');assert.equal(playable.length,1);assert.equal(playable[0].word,'くすり編集');assert.equal(playable[0].recordingId,builtin.recordingId);
 });

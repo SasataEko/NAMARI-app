@@ -3,9 +3,10 @@ import {decreaseBeat,undoDecrease} from '../rhythmReduction.js';
 export const modeThreeLevel=Object.freeze({id:'mode3-abakuratto',word:'あばくらっと',morae:['あ','ば','く','ら','っ','と'],defaultAccent:['low','high','high','high','high','high'],visualExperiment:true,studyMode:'test',audio:null});
 export const modeThreeStorageKey='namari-mode3-artwork-v1';
 export const modeThreeCharacters=library=>modeThreeLevel.morae.map(text=>{const g=libraryGlyph(library,text);return {text,normal:g?.normal||null,patterns:g?.patterns||[]};});
-export function initialArtwork(level=modeThreeLevel){const morae=level.characters?.map(c=>c.text)||level.morae,n=morae.length;return {morae:[...morae],defaultAccent:[...level.defaultAccent],schemaVersion:4,gameMode:level===modeThreeLevel?'mode3':'mode2',levelId:level.id,studyMode:'test',style:'sticker',emphasis:[],glyphAngles:{},backgroundAngles:{},noticed:Array(n).fill(false),patterns:Array(n).fill(null),pitch:[...level.defaultAccent],beats:Array(n).fill(1),blanks:Array(Math.max(0,n-1)).fill(false)};}
+export function initialArtwork(level=modeThreeLevel){const morae=level.characters?.map(c=>c.text)||level.morae,n=morae.length;return {morae:[...morae],defaultAccent:[...level.defaultAccent],schemaVersion:4,gameMode:level===modeThreeLevel?'mode3':'mode2',levelId:level.id,studyMode:'test',style:'sticker',emphasis:[],glyphAngles:{},backgroundAngles:{},noticed:Array(n).fill(false),patternNotes:Array(n).fill(null),unmatchedPatterns:Array(n).fill(false),patterns:Array(n).fill(null),pitch:[...level.defaultAccent],beats:Array(n).fill(1),blanks:Array(Math.max(0,n-1)).fill(false)};}
 export function restoreArtwork(value,characters,level=modeThreeLevel){
  const next=initialArtwork(level);if(!value||value.gameMode!==next.gameMode||value.levelId!==next.levelId)return next;
+ next.patternNotes=characters.map((_,i)=>typeof value.patternNotes?.[i]==='string'?value.patternNotes[i]:null);next.unmatchedPatterns=characters.map((_,i)=>Boolean(value.unmatchedPatterns?.[i]));
  next.noticed=characters.map((_,i)=>Boolean(value.noticed?.[i]||(next.gameMode==='mode2'&&value.patterns?.[i])));
  next.patterns=characters.map((c,i)=>c.patterns.some(p=>p.id===value.patterns?.[i])?value.patterns[i]:null);
  next.pitch=next.pitch.map((p,i)=>['low','high'].includes(value.pitch?.[i])?value.pitch[i]:p);

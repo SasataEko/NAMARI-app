@@ -1,0 +1,44 @@
+NAMARI 更新说明｜2026-11-28-author-notes-v3
+
+1. 部署
+这次需要更新Apps Script，继续使用已包含问卷和group-v2的整合版本。
+替换合并脚本时只保留一份定义，不要混用旧Levels/Surveys等重复脚本；脚本属性和/exec网址保持原样。
+运行setup、verifySetup（无下划线）。verifySetup的result_version应为2026-11-28-author-notes-v3。
+更新现有Web App部署为新版本。GitHub推送不自动更新Apps Script。
+
+2. 问卷
+Mode2改为5个并列圆形1～5，端点：全くそう思わない／非常にそう思う。
+在本次体验所有当前可玩录音关卡均已提交并查看群体结果之后，下一步显示体験後アンケートへ。
+关卡数量不再固定为3；当前项目Mode2可玩6关，按全部关卡ID而非游玩顺序判断，重玩同一关不会补足其他关。
+question_version=2026-11-28-v2。服务端继续接收v1历史问卷和重试，原始历史选项不会改写。
+问卷没有预选，未回答和数值3继续不同。Mode1内容、分篇问卷与整体问卷保留。
+
+3. 关卡排序和编辑
+开发者Mode1按母音・子音／アクセント／モーラ分开，6题一页；Mode2同样分页。
+列表的↑↓调整顺序，保存到public/content/library.json的levelOrder.mode1[mode]和levelOrder.mode2。
+排序不更改level_id、recording_id或参考答案；编辑已有正解也不自行改变列表顺序。
+正解编辑分为“ことば・録音”和“正解を編集”：直接点字选Pattern卡片，音高使用上下点连线，拍使用字形和ー/ッ/减拍/恢复。
+SVG、录音、ID和本地项目保存方式沿用原有机制。
+
+4. 无匹配Pattern的自由记述
+Mode2每字提供合うパターンがない，选择后显示どんな訛りに聞こえた？输入框。
+仅点字只表示编辑选择，不再将noticed设为true。选择具体Pattern，或明确选择无匹配并输入非空描述，才记录noticed=true。
+patternNotes: 每字一个string或null，最多1000字；pattern=null时保存自由描述，不产生虚构SVG。
+原始描述仅在Raw/Audit的payload_json保存，不出现在公开群体接口或其他玩家表达列表中。
+群体统计仍把这些回答归入“形は選ばずにマーク”，不套用不相关Morph。
+无需增加或修改Google Sheet列。
+
+5. 教程和素材
+Mode1拍教程箭头指向ぷ；Mode2三个分类与重音均明确指向ら。
+教程任何步骤都可复听录音，复听不会误推进对话；日语按词分段防止词中换行，气泡宽度按长度调整。
+Mode2录音标题加大为黑色，并显示第几问；返回键回到本模式关卡列表。
+Mode1也显示关卡编号。
+已同步hi-NM2.svg与pi-NM2.svg送气音，保留原稿并重建派生预览与服务端素材清单。
+
+6. 本次数据清空
+依用户明确要求，不制作Google备份；12张数据表第2行起已清空，并逐表复读确认0条记录。
+包括SurveyResponses、Participants、ChapterRatings、ExperienceFeedback、ResearchAudit、Mode1Summary、Mode1Raw、Mode1Audit、Mode2Summary、Raw、Audit、_Identities。
+表头、表格样式及00_使用说明保留。没有变更脚本私密属性。
+清空前可读到9条逐题问卷（5份问卷），全部test，含自由记述；Mode1 15条原始/33条Audit，Mode2 11条原始/11条Audit。
+此前本地报告有1条未确认和4条待发送，用户已自行删除浏览器数据，并明确要求继续清空表格。
+此后所有网页验证使用qa-local，不写入刚清空的Google表格。

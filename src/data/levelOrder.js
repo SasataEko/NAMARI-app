@@ -1,0 +1,2 @@
+export function orderedLevels(items,ids=[]){const rank=new Map(ids.map((id,i)=>[id,i]));return items.map((item,i)=>({item,i})).sort((a,b)=>(rank.get(a.item.id)??ids.length+a.i)-(rank.get(b.item.id)??ids.length+b.i)).map(x=>x.item);}
+export function moveLevel(items,id,delta){const ids=items.map(q=>q.id),at=ids.indexOf(id),to=at+delta;if(at<0||to<0||to>=ids.length)return ids;[ids[at],ids[to]]=[ids[to],ids[at]];return ids;}

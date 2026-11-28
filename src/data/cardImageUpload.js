@@ -1,0 +1,2 @@
+export const cardImageExtensions=['.png','.jpg','.jpeg','.webp'];
+export function validateCardImage(ext,bytes){if(!cardImageExtensions.includes(ext))return;const b=new Uint8Array(bytes),ascii=(start,len)=>String.fromCharCode(...b.slice(start,start+len));const valid=ext==='.png'?b.length>=24&&[137,80,78,71,13,10,26,10].every((v,i)=>b[i]===v):ext==='.webp'?b.length>=16&&ascii(0,4)==='RIFF'&&ascii(8,4)==='WEBP':b.length>=4&&b[0]===255&&b[1]===216&&b[2]===255;if(!valid)throw Error('PNG・JPG・WebPの画像ファイルを選んでください。');}

@@ -2,6 +2,7 @@ import {initialArtwork} from './modeThreeModel.js';
 export const modeTwoInteractionVersion='mode2-make-v1';
 const rate=v=>Math.max(0,Math.min(1,Number(v)||0));
 export function validVisualMetadata(record,level){
+ if(record.patternNotes!==undefined&&(!Array.isArray(record.patternNotes)||record.patternNotes.length!==level.characters.length||record.patternNotes.some((v,i)=>v!==null&&(typeof v!=='string'||v.length>1000||record.pattern[i]!==null))))return false;
  if(record.interactionVersion===undefined)return true;
  if(record.interactionVersion!==modeTwoInteractionVersion||!Array.isArray(record.emphasis)||record.emphasis.length>2||new Set(record.emphasis).size!==record.emphasis.length)return false;
  const n=level.characters.length,keys=[];for(let i=0;i<n;i++){if(record.beats[i]>0){keys.push('base:'+i);if(record.beats[i]===2)keys.push('long:'+i);}if(record.blanks[i])keys.push('blank:'+i);}

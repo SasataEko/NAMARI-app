@@ -3,7 +3,7 @@ import path from 'node:path';
 // Run from the project root after replacing authored A / RN / aspiration SVGs.
 const file='public/content/library.json';
 const library=JSON.parse(await fs.readFile(file,'utf8'));
-const groups=new Set(library.groups.filter(g=>['pattern-A','pattern-RN','pattern-souki'].includes(g.folderName)).map(g=>g.id));
+const groups=new Set(library.groups.filter(g=>['pattern-A','pattern-RN','pattern-souki','pattern-double'].includes(g.folderName)).map(g=>g.id));
 const writes=new Map(),sources=new Set();let count=0;
 for(const glyph of library.glyphs){for(const pattern of glyph.patterns.filter(p=>groups.has(p.groupId))){
  const source=pattern.sourceSvg||pattern.svg.replace(/-morph\.svg$/,'.svg');

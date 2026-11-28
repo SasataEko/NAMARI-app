@@ -1,5 +1,5 @@
 {
-  "revision": 52,
+  "revision": 76,
   "groups": [
     {
       "id": "existing-ku",
@@ -35,6 +35,21 @@
       "folderName": "pattern-RN",
       "description": "「r」「ｎ」の舌位を混同して発音する。",
       "color": "#ffb347"
+    },
+    {
+      "id": "2a24076c-37f1-4c9a-82f0-962fad5f987b",
+      "title": "複数訛りが併存したパターン",
+      "folderName": "pattern-double",
+      "description": "二つあるいは三つのパターンが併存したレアパターン！見つかったらラッキー♪",
+      "color": "#ffe08b",
+      "cardAppearance": {
+        "type": "gradient",
+        "color": "#b0ff94",
+        "color2": "#00bceb",
+        "angle": 135,
+        "image": "uploads/cards/dd39d3b3-7183-4339-8e43-c04d86b0591d.jpeg",
+        "rare": true
+      }
     }
   ],
   "glyphs": [
@@ -107,6 +122,20 @@
           "description": "口が大きく開いた「あ」の発音",
           "svg": "assets/namari/pattern-A/ka-NM1-morph.svg",
           "sourceSvg": "assets/namari/pattern-A/ka-NM1.svg"
+        },
+        {
+          "id": "pattern-a-seidaku-ka-ga",
+          "groupId": "2a24076c-37f1-4c9a-82f0-962fad5f987b",
+          "componentGroupIds": [
+            "5eaf5c65-4ee7-4097-9b90-cd6b31895e52",
+            "pattern-seidaku"
+          ],
+          "compound": true,
+          "targetKana": "が",
+          "title": "濁って広くなった「か」",
+          "description": "「か」が「が」のように濁り、母音「あ」も広く聞こえる発音。",
+          "sourceSvg": "assets/namari/pattern-double/ga-NM1.svg",
+          "svg": "assets/namari/pattern-double/ga-NM1-morph.svg"
         }
       ],
       "normal": "assets/normal/ka.svg"
@@ -924,6 +953,14 @@
           "svg": "assets/namari/pattern-seidaku/ga-to-ka.svg",
           "renderMode": "symbol-switch",
           "targetKana": "か"
+        },
+        {
+          "id": "pattern-a-ga",
+          "groupId": "5eaf5c65-4ee7-4097-9b90-cd6b31895e52",
+          "title": "広くなった「が」",
+          "description": "「が」の母音「あ」が広く聞こえる発音。",
+          "sourceSvg": "assets/namari/pattern-A/ga-NM1.svg",
+          "svg": "assets/namari/pattern-A/ga-NM1-morph.svg"
         }
       ],
       "normal": "assets/normal/ga.svg"
@@ -1350,6 +1387,14 @@
           "svg": "assets/namari/pattern-seidaku/pi-to-bi.svg",
           "renderMode": "symbol-switch",
           "targetKana": "び"
+        },
+        {
+          "id": "pattern-souki-pi",
+          "groupId": "99b93944-37ba-49c1-b304-fcddd20ff8ef",
+          "title": "送気の強い「ぴ」",
+          "description": "子音に送気音が強くなりがちの発音",
+          "sourceSvg": "assets/namari/pattern-souki/pi-NM2.svg",
+          "svg": "assets/namari/pattern-souki/pi-NM2.svg"
         }
       ],
       "normal": "assets/normal/pi.svg"
@@ -2038,44 +2083,6 @@
       ]
     },
     {
-      "id": "ccb4f0b9-8e27-4cbf-9998-37ce23e56908",
-      "word": "きんめだる",
-      "morae": [
-        "き",
-        "ん",
-        "め",
-        "だ",
-        "る"
-      ],
-      "audio": "uploads/audio/cbc9fb5d-e353-47f1-bc0b-b102f875ee32.wav",
-      "recordingId": "b9a07a4b-b5fa-4729-89e0-6e9f00ba9860",
-      "defaultAccent": [
-        "low",
-        "high",
-        "high",
-        "low",
-        "low"
-      ]
-    },
-    {
-      "id": "0d3eb58f-7be3-4d09-aaf3-ecbb7f9e3254",
-      "word": "しょうしん",
-      "morae": [
-        "しょ",
-        "う",
-        "し",
-        "ん"
-      ],
-      "audio": "uploads/audio/83b5b997-b49d-4f06-bb48-6783fc51c65a.wav",
-      "recordingId": "ef39e724-ed27-4025-ac83-c09840827d93",
-      "defaultAccent": [
-        "low",
-        "high",
-        "high",
-        "high"
-      ]
-    },
-    {
       "id": "b106206b-f825-464f-8cdc-bcd665c2c591",
       "word": "えんぴつけずり",
       "morae": [
@@ -2111,8 +2118,8 @@
         "ど",
         "う"
       ],
-      "audio": "uploads/audio/9cadcfeb-71fa-4600-a46e-1ba10f66d5d9.wav",
-      "recordingId": "688ddb68-4c91-4406-9f01-81d1ebc0cc6a",
+      "audio": "uploads/audio/6274eebf-fc41-48bf-9531-bf28f44ed86b.wav",
+      "recordingId": "ec731305-aee2-4c9e-b9b4-800ceba979c3",
       "defaultAccent": [
         "low",
         "high",
@@ -2121,7 +2128,10 @@
         "high",
         "high",
         "high"
-      ]
+      ],
+      "referenceAudio": null,
+      "updatedAt": "2026-11-28T15:47:13.184Z",
+      "referenceRecordingId": null
     },
     {
       "id": "748ed832-3394-4d4f-98b2-530859285522",
@@ -2142,9 +2152,35 @@
         "high",
         "high"
       ]
+    },
+    {
+      "id": "934513ad-cb65-4fce-bfb8-04f86a959b03",
+      "recordingId": "e2fe1730-e6c5-4212-ad72-c8a266b54fe9",
+      "word": "ぼうさいくんれん",
+      "morae": [
+        "ぼ",
+        "う",
+        "さ",
+        "い",
+        "く",
+        "ん",
+        "れ",
+        "ん"
+      ],
+      "defaultAccent": [
+        "low",
+        "high",
+        "high",
+        "high",
+        "high",
+        "high",
+        "low",
+        "low"
+      ],
+      "audio": "uploads/audio/8552cc54-db38-4b4b-b4ae-ae9284ef2396.wav"
     }
   ],
-  "updatedAt": "2026-11-27T16:03:10.571Z",
+  "updatedAt": "2026-11-28T15:47:13.208Z",
   "archivedLevels": [
     {
       "id": "experiment-be-pe",
@@ -2187,6 +2223,63 @@
         "type": "visual_experiment"
       },
       "deletedAt": "2026-11-19T02:36:45.296Z"
+    },
+    {
+      "id": "0d3eb58f-7be3-4d09-aaf3-ecbb7f9e3254",
+      "word": "しょうしん",
+      "morae": [
+        "しょ",
+        "う",
+        "し",
+        "ん"
+      ],
+      "audio": "uploads/audio/83b5b997-b49d-4f06-bb48-6783fc51c65a.wav",
+      "recordingId": "ef39e724-ed27-4025-ac83-c09840827d93",
+      "defaultAccent": [
+        "low",
+        "high",
+        "high",
+        "high"
+      ],
+      "deletedAt": "2026-11-28T14:24:55.305Z"
+    },
+    {
+      "id": "ccb4f0b9-8e27-4cbf-9998-37ce23e56908",
+      "word": "きんめだる",
+      "morae": [
+        "き",
+        "ん",
+        "め",
+        "だ",
+        "る"
+      ],
+      "audio": "uploads/audio/cbc9fb5d-e353-47f1-bc0b-b102f875ee32.wav",
+      "recordingId": "b9a07a4b-b5fa-4729-89e0-6e9f00ba9860",
+      "defaultAccent": [
+        "low",
+        "high",
+        "high",
+        "low",
+        "low"
+      ],
+      "deletedAt": "2026-11-28T14:25:03.160Z"
+    },
+    {
+      "id": "kusuri",
+      "word": "くすり",
+      "morae": [
+        "く",
+        "す",
+        "り"
+      ],
+      "audio": "assets/kusuri-audio.mp3",
+      "recordingId": "kusuri-recording-v1",
+      "defaultAccent": [
+        "low",
+        "high",
+        "high"
+      ],
+      "deletedAt": "2026-11-28T15:40:30.706Z"
     }
   ],
   "modeOneLevels": [
@@ -2395,48 +2488,6 @@
       "source": "diy-project"
     },
     {
-      "id": "141f19c3-1774-46f8-8079-f16c48841e3d",
-      "mode": "diyAccent",
-      "chapter": "accent",
-      "word": "ぱいろっと",
-      "reading": [
-        "ぱ",
-        "い",
-        "ろ",
-        "っ",
-        "と"
-      ],
-      "pattern": [
-        "low",
-        "low",
-        "high",
-        "high",
-        "low"
-      ],
-      "targetIndexes": [],
-      "patternChoices": [],
-      "beats": [
-        1,
-        1,
-        1,
-        1,
-        1
-      ],
-      "blanks": [
-        false,
-        false,
-        false,
-        false
-      ],
-      "audio": "uploads/audio/31e302b9-b36f-400c-8d81-8cf62ed75db9.wav",
-      "audioHash": "6f9314bc0855f0dec843af711c8b845a57486975cee32d80d5ff36fe1b2a3f54",
-      "audioName": "3号パイロット.wav",
-      "recordingId": "b09e8944-6553-48c8-9d92-d580048969bd",
-      "createdAt": "2026-11-19T02:53:00.660Z",
-      "updatedAt": "2026-11-19T02:53:00.660Z",
-      "source": "diy-project"
-    },
-    {
       "id": "957231e2-93cb-446f-bea0-5618723092e7",
       "mode": "diyVowel",
       "chapter": "vowelChallenge",
@@ -2619,13 +2670,12 @@
       ],
       "targetIndexes": [
         0,
-        2,
         4
       ],
       "patternChoices": [
         "pattern-souki-ta",
         null,
-        "pattern-a-ma",
+        null,
         null,
         "seidaku-te-to-de",
         null,
@@ -2653,7 +2703,7 @@
       "audioName": "4号ダーミング‐たかまっている.wav",
       "recordingId": "b0f8089d-0dbc-41c2-b202-97434aa09582",
       "createdAt": "2026-11-27T13:28:35.077Z",
-      "updatedAt": "2026-11-27T13:36:18.650Z",
+      "updatedAt": "2026-11-28T14:46:29.658Z",
       "source": "project-author"
     },
     {
@@ -2756,17 +2806,135 @@
       "source": "project-author"
     },
     {
-      "id": "fecffa51-4a70-4f17-8ef0-d7d1948f4f8f",
-      "word": "じゅうみん",
+      "id": "1abdab28-d83c-40cc-82d2-384321267575",
+      "word": "ひかくてきに",
       "reading": [
-        "じゅ",
-        "う",
-        "み",
-        "ん"
+        "ひ",
+        "か",
+        "く",
+        "て",
+        "き",
+        "に"
       ],
-      "mode": "diyMora",
-      "chapter": "mora",
+      "mode": "diyVowel",
+      "chapter": "vowelChallenge",
       "pattern": [
+        "low",
+        "low",
+        "low",
+        "low",
+        "low",
+        "low"
+      ],
+      "targetIndexes": [
+        1,
+        3
+      ],
+      "patternChoices": [
+        null,
+        "pattern-a-seidaku-ka-ga",
+        null,
+        "seidaku-te-to-de",
+        null,
+        null
+      ],
+      "beats": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "blanks": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "audio": "uploads/audio/33058921-1183-4653-bc3d-788e13b45cc0.wav",
+      "recordingId": "7669ad3a-53be-44cb-85d3-26edc81ce17e",
+      "updatedAt": "2026-11-28T15:28:35.521Z",
+      "createdAt": "2026-11-28T15:28:35.521Z",
+      "source": "project-author"
+    },
+    {
+      "id": "ff460681-8a51-46da-a189-1bf8f0a6fdb0",
+      "word": "ひなんこうどう",
+      "reading": [
+        "ひ",
+        "な",
+        "ん",
+        "こ",
+        "う",
+        "ど",
+        "う"
+      ],
+      "mode": "diyAccent",
+      "chapter": "accent",
+      "pattern": [
+        "high",
+        "low",
+        "low",
+        "high",
+        "high",
+        "low",
+        "low"
+      ],
+      "targetIndexes": [],
+      "patternChoices": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "beats": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "blanks": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "audio": "uploads/audio/5694365e-7b8e-4e6d-a772-e35d1d033137.wav",
+      "recordingId": "c80dbef5-61bb-4924-9371-ebe469c23fcc",
+      "updatedAt": "2026-11-28T15:35:04.871Z",
+      "createdAt": "2026-11-28T15:35:04.871Z",
+      "source": "project-author"
+    },
+    {
+      "id": "86eaa3b0-bf9b-42b9-8504-78fd1ea435fd",
+      "word": "けいはつかつどう",
+      "reading": [
+        "け",
+        "い",
+        "は",
+        "つ",
+        "か",
+        "つ",
+        "ど",
+        "う"
+      ],
+      "mode": "diyAccent",
+      "chapter": "accent",
+      "pattern": [
+        "low",
+        "high",
+        "high",
+        "high",
         "low",
         "high",
         "high",
@@ -2777,25 +2945,35 @@
         null,
         null,
         null,
+        null,
+        null,
+        null,
+        null,
         null
       ],
       "beats": [
         1,
-        0,
+        1,
+        1,
+        1,
+        1,
+        1,
         1,
         1
       ],
       "blanks": [
         false,
         false,
+        false,
+        false,
+        false,
+        false,
         false
       ],
-      "audio": "uploads/audio/73a649ad-123c-4281-a669-b136fc8e144b.wav",
-      "audioHash": "e6891f9db22d8485dc6916e6006e58ba4fcf9e71ca72d4a4fafc3137c5a11161",
-      "audioName": "1号小岚-住民.wav",
-      "recordingId": "948b3934-48ed-4a6f-afd6-f27d7bc9c02a",
-      "createdAt": "2026-11-19T02:50:40.588Z",
-      "updatedAt": "2026-11-27T16:03:10.545Z",
+      "audio": "uploads/audio/28d9e1f6-49d1-4a91-a53a-677c5ec8ee35.wav",
+      "recordingId": "ffa32f6d-03cd-4066-803f-2d2ba78d0d25",
+      "updatedAt": "2026-11-28T15:36:29.694Z",
+      "createdAt": "2026-11-28T15:36:29.694Z",
       "source": "project-author"
     }
   ],
@@ -2903,6 +3081,105 @@
       "source": "diy-project",
       "localOnly": false,
       "deletedAt": "2026-11-27T15:40:18.480Z"
+    },
+    {
+      "id": "141f19c3-1774-46f8-8079-f16c48841e3d",
+      "mode": "diyAccent",
+      "chapter": "accent",
+      "word": "ぱいろっと",
+      "reading": [
+        "ぱ",
+        "い",
+        "ろ",
+        "っ",
+        "と"
+      ],
+      "pattern": [
+        "low",
+        "low",
+        "high",
+        "high",
+        "low"
+      ],
+      "targetIndexes": [],
+      "patternChoices": [],
+      "beats": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "blanks": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "audio": "uploads/audio/31e302b9-b36f-400c-8d81-8cf62ed75db9.wav",
+      "audioHash": "6f9314bc0855f0dec843af711c8b845a57486975cee32d80d5ff36fe1b2a3f54",
+      "audioName": "3号パイロット.wav",
+      "recordingId": "b09e8944-6553-48c8-9d92-d580048969bd",
+      "createdAt": "2026-11-19T02:53:00.660Z",
+      "updatedAt": "2026-11-19T02:53:00.660Z",
+      "source": "diy-project",
+      "localOnly": false,
+      "deletedAt": "2026-11-28T14:12:51.835Z"
+    },
+    {
+      "id": "fecffa51-4a70-4f17-8ef0-d7d1948f4f8f",
+      "word": "じゅうみん",
+      "reading": [
+        "じゅ",
+        "う",
+        "み",
+        "ん"
+      ],
+      "mode": "diyMora",
+      "chapter": "mora",
+      "pattern": [
+        "low",
+        "high",
+        "high",
+        "high"
+      ],
+      "targetIndexes": [],
+      "patternChoices": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "beats": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "blanks": [
+        false,
+        false,
+        false
+      ],
+      "audio": "uploads/audio/73a649ad-123c-4281-a669-b136fc8e144b.wav",
+      "audioHash": "e6891f9db22d8485dc6916e6006e58ba4fcf9e71ca72d4a4fafc3137c5a11161",
+      "audioName": "1号小岚-住民.wav",
+      "recordingId": "948b3934-48ed-4a6f-afd6-f27d7bc9c02a",
+      "createdAt": "2026-11-19T02:50:40.588Z",
+      "updatedAt": "2026-11-27T16:03:10.545Z",
+      "source": "project-author",
+      "localOnly": false,
+      "deletedAt": "2026-11-28T15:32:56.079Z"
     }
-  ]
+  ],
+  "levelOrder": {
+    "mode2": [
+      "130bfe9f-865c-4bf5-a2de-30e514330402",
+      "kusuri",
+      "748ed832-3394-4d4f-98b2-530859285522",
+      "9e584fe5-6873-4db1-9b09-d75c806d5bb4",
+      "b106206b-f825-464f-8cdc-bcd665c2c591",
+      "723b0cae-9b95-47ff-895b-cc458170fe9f"
+    ]
+  }
 }

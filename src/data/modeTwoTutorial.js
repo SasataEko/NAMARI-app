@@ -1,3 +1,4 @@
+import {orderedLevels} from './levelOrder.js';
 import {playableLevels} from './projectLibrary.js';
 import { hiragana } from './patternLibrary.js';
 export function modeTwoTutorialSource(library){
@@ -7,5 +8,5 @@ export function modeTwoTutorialSource(library){
 
 // Preserve historical tutorial definitions for stored data; the UI uses ordinary levels.
 export function orderedModeTwoLevels(library){
- return playableLevels(library).filter(l=>!l.tutorial).sort((a,b)=>Number(b.word==='かりきゅらむ')-Number(a.word==='かりきゅらむ')||Number(b.word==='くすり')-Number(a.word==='くすり'));
+ const defaults=playableLevels(library).filter(l=>!l.tutorial).sort((a,b)=>Number(b.word==='かりきゅらむ')-Number(a.word==='かりきゅらむ')||Number(b.word==='くすり')-Number(a.word==='くすり'));return orderedLevels(defaults,library.levelOrder?.mode2);
 }

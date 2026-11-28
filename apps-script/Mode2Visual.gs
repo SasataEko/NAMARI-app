@@ -2,12 +2,13 @@
 var MODE2_VISUAL_VERSION_='mode2-make-v1';
 function mode2VisualKeys_(p,l){var keys=[];l.characters.forEach(function(c,i){if(p.beats[i]>0){keys.push('base:'+i);if(p.beats[i]===2)keys.push('long:'+i);}if(p.blanks[i])keys.push('blank:'+i);});return keys;}
 function validateMode2Visual_(p,l){
+ if(p.patternNotes!==undefined&&(!Array.isArray(p.patternNotes)||p.patternNotes.length!==l.characters.length||p.patternNotes.some(function(v,i){return v!==null&&(typeof v!=='string'||v.length>1000||p.pattern[i]!==null);})))throw new Error('INVALID_PATTERN_NOTE');
  if(p.interactionVersion===undefined)return;
  if(p.interactionVersion!==MODE2_VISUAL_VERSION_||!Array.isArray(p.emphasis)||p.emphasis.length>2||new Set(p.emphasis).size!==p.emphasis.length)throw new Error('INVALID_VISUAL_RESPONSE');
  var keys=mode2VisualKeys_(p,l);if(p.emphasis.some(function(k){return keys.indexOf(k)<0;}))throw new Error('INVALID_EMPHASIS');
  ['glyphAngles','backgroundAngles'].forEach(function(field){var map=p[field]||{};if(typeof map!=='object'||Array.isArray(map)||Object.keys(map).length>l.characters.length*3)throw new Error('INVALID_VISUAL_ANGLES');Object.keys(map).forEach(function(key){var index=Number(key.split(':')[1]),v=map[key];if(!/^(base|long|blank):\d+$/.test(key)||index>=l.characters.length||!Number.isFinite(v)||(field==='glyphAngles'?(v< -10||v>10):(v<0||v>=360)))throw new Error('INVALID_VISUAL_ANGLES');});});
 }
-function mode2VisualExtras_(p,l){validateMode2Visual_(p,l);if(p.interactionVersion!==MODE2_VISUAL_VERSION_)return {};return {interactionVersion:p.interactionVersion,emphasis:p.emphasis.slice(),glyphAngles:p.glyphAngles||{},backgroundAngles:p.backgroundAngles||{}};}
+function mode2VisualExtras_(p,l){validateMode2Visual_(p,l);if(p.interactionVersion!==MODE2_VISUAL_VERSION_)return {};return {patternNotes:p.patternNotes||l.characters.map(function(){return null;}),interactionVersion:p.interactionVersion,emphasis:p.emphasis.slice(),glyphAngles:p.glyphAngles||{},backgroundAngles:p.backgroundAngles||{}};}
 function mode2VisualStats_(g,rows,l){
  var covered=rows.filter(function(p){return p.interactionVersion===MODE2_VISUAL_VERSION_&&Array.isArray(p.emphasis);}),rates={},answers={};
  covered.forEach(function(p){if(p.skipped)return;p.emphasis.forEach(function(key,i){var r=rates[key]||(rates[key]={first:0,second:0});r[i?'second':'first']+=1/covered.length;});});

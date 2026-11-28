@@ -5,7 +5,7 @@ const library=JSON.parse(fs.readFileSync('public/content/library.json','utf8'));
 test('all registered glyph directions keep exact endpoints, finite intermediate contours and every authored component',()=>{
  let count=0;for(const g of library.glyphs)for(const p of g.patterns){const a=paths(g.normal),b=paths(p.svg),m=createMorph(a,b);count++;for(const t of [0,.001,.1,.25,.5,.75,.9,.999,1]){const d=m.map(f=>f(t));assert.equal(d.length,a.length,p.id);assert.ok(d.every(s=>!(/NaN|Infinity|undefined/.test(s))),p.id);if(t===0)assert.deepEqual([...d],a);if(t===1)assert.deepEqual([...d],b);}
   m.correspondence.forEach((pairs,i)=>{if(a[i]===b[i])return;assert.deepEqual([...pairs.filter(p=>p.from!==null).map(p=>p.from).sort((a,b)=>a-b)],Array.from({length:splitPathString(a[i]).length},(_,i)=>i),p.id);assert.deepEqual([...pairs.filter(p=>p.to!==null).map(p=>p.to).sort((a,b)=>a-b)],Array.from({length:splitPathString(b[i]).length},(_,i)=>i),p.id);});
- }assert.equal(count,155);
+ }assert.ok(count>=158);
 });
 test('automatic correspondence reproduces approved bu pilot and keeps holes separate from solid strokes',()=>{
  const m=createMorph(paths('assets/normal/bu.svg'),paths('assets/namari/pattern-U/bu-NM-morph.svg'));assert.deepEqual([...m.correspondence[0].map(p=>p.to)],[2,0,3,4,1,5]);

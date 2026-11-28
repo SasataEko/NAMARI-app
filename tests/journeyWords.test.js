@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {journeyWords} from '../src/data/journeyWords.js';
+test('tutorial words and quoted kana stay whole without changing the exact dialogue',()=>{for(const text of ['モーラというのは拍のことだよ。','「ぷ」の発音と重音を比べてみよう。','アクセントと母音・子音の聞こえ方']){const words=journeyWords(text);assert.equal(words.map(w=>w.text).join(''),text);for(const token of ['モーラ','「ぷ」','重音','アクセント','母音・子音','聞こえ方'].filter(t=>text.includes(t)))assert.ok(words.some(w=>w.text===token&&w.keep));}});

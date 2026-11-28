@@ -1,5 +1,5 @@
 import {showModeTwoSurveyIfDue} from './surveyUI.js';
-import {rememberComparison,rememberFullComparison,surveySession} from './data/surveySession.js';
+import {rememberComparison,rememberFullComparison,surveySession,setModeTwoRequiredLevels} from './data/surveySession.js';
 import {saveStudyEvent} from './data/studyEvents.js';
 import {mode2SurveyDue} from './data/surveyConfig.js';
 import {openArtworkExport} from './artworkExport.js';
@@ -16,13 +16,14 @@ import './modeTwoResults.css';
 const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
 export async function mountModeTwoResult(root,{record,level,studyMode,onAgain,onNext,nextLevel,onLevelList,alive,aggregate}){
  let disposed=false,exportDispose=null,currentGroup=null,viewObserver=null,modal=null,groupDispose=null;
+ if(level.requiredLevelIds)setModeTwoRequiredLevels(studyMode,level.requiredLevelIds);
  const cleanups=[];const live=()=>!disposed&&root.isConnected&&alive();
  const dispose=()=>{disposed=true;exportDispose?.();groupDispose?.();viewObserver?.disconnect();modal?.close();cleanups.forEach(fn=>fn?.());};
  root.innerHTML='<section class="explore-results mode2-make-results mode2-group-results"><section class="mode2-answer-block mode2-average-block"><div class="mode2-answer-title"><h1>みんなの聞こえ方</h1><span data-respondents></span><button class="result-png-button" data-average-export disabled>画像を保存</button></div><div data-average-preview role="status">集計中…</div><p class="mode2-group-context" data-context></p></section><section class="mode2-answer-block mode2-personal-block"><div class="mode2-answer-title"><h2>あなたの聞こえ方</h2><button class="result-png-button" data-personal-export disabled>画像を保存</button></div><div data-personal-preview></div></section><button class="outline-button mode2-compare-button" data-compare disabled>あなたとみんなの表現を比較する</button><div class="mode2-result-actions" data-result-actions></div><p class="mode2-rate-explanation">表示されている割合は、発音の違いを感じた回答者の比率です。発音の正誤や違いの大きさを示すものではありません。</p></section>';
  const area=root.querySelector('[data-average-preview]'),personal=root.querySelector('[data-personal-preview]'),actions=root.querySelector('[data-result-actions]'),personalSave=root.querySelector('[data-personal-export]'),averageSave=root.querySelector('[data-average-export]'),compare=root.querySelector('[data-compare]');
  const again=el('button','outline-button','もう一度つくる'),next=el('button','judge-button',nextLevel?'次のことばへ →':'ことばの一覧へ');again.onclick=onAgain;next.onclick=async()=>{next.disabled=true;try{await showModeTwoSurveyIfDue(studyMode);if(live())nextLevel?onNext?.(studyMode):onLevelList?.();}finally{next.disabled=false;}};actions.append(again,next);
- const questionnaire=el('button','outline-button','体験後アンケート');questionnaire.hidden=true;questionnaire.onclick=async()=>{await showModeTwoSurveyIfDue(studyMode);questionnaire.hidden=!mode2SurveyDue(surveySession(studyMode));};actions.append(questionnaire);
- function rememberView(){if(!currentGroup?.count||record.skipped||record.sync?.status==='fixture')return;rememberComparison(studyMode,level.id,{otherAnswersAvailable:currentGroup.otherAnswersAvailable??null,source:currentGroup.source||'local'});questionnaire.hidden=!mode2SurveyDue(surveySession(studyMode));}
+ const questionnaire=el('button','outline-button','体験後アンケート');questionnaire.hidden=true;questionnaire.onclick=async()=>{await showModeTwoSurveyIfDue(studyMode);questionnaire.hidden=true;if(mode2SurveyDue(surveySession(studyMode)))next.textContent='体験後アンケートへ';};actions.append(questionnaire);
+ function rememberView(){if(!currentGroup||record.skipped||record.sync?.status==='fixture')return;rememberComparison(studyMode,level.id,{otherAnswersAvailable:currentGroup.otherAnswersAvailable??null,source:currentGroup.source||'local',groupAvailable:currentGroup.count>0});questionnaire.hidden=!mode2SurveyDue(surveySession(studyMode));}
  async function preview(host,data,options={}){const cleanup=await mountModeThree(host,{level,preview:toVisualPreview(data,level),...options});if(!live())cleanup?.();return cleanup;}
  function exportAnswer(data,host,title,suffix){exportDispose?.();exportDispose=openArtworkExport({level,artwork:data,referenceElement:host,title,fileSuffix:suffix});}
  personalSave.onclick=()=>exportAnswer(record,personal,'あなたの聞こえ方','自分');averageSave.onclick=()=>currentGroup&&exportAnswer(currentGroup,area,'みんなの聞こえ方','みんな');
@@ -54,7 +55,7 @@ export async function mountModeTwoResult(root,{record,level,studyMode,onAgain,on
  async function show(group){
   if(!live())return;groupDispose?.();currentGroup=null;area.replaceChildren();averageSave.disabled=compare.disabled=true;
   const count=Number(group.count)||0;root.querySelector('[data-respondents]').textContent=count?'回答者数 '+count+'人':'未集計';
-  if(!count){area.textContent='まだ回答が集まっていません';root.querySelector('[data-context]').textContent='';return;}
+  if(!count){currentGroup={...group,otherAnswersAvailable:false};area.textContent='まだ回答が集まっていません';root.querySelector('[data-context]').textContent='';viewObserver?.disconnect();viewObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&live()){rememberView();viewObserver.disconnect();}},{threshold:.15});viewObserver.observe(area);return;}
   currentGroup={...group,markedColoring:true};groupDispose=await preview(area,currentGroup,{displayBase:220,resultStatistics:true,onKanaClick:detail});if(!live())return;
   root.querySelector('[data-context]').textContent=group.includesViewer?(group.otherAnswersAvailable?'あなたの回答を含む':'あなたの回答を含む · ほかの回答はまだありません'):'あなたの回答はまだ集計に含まれていません';
   // A fully omitted kana still has an accessible statistics entry.

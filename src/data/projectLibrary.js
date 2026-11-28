@@ -8,5 +8,5 @@ export async function uploadAsset(file){if(directoryConnected())return directory
 export function playableLevels(library){
  const custom=library.levels.map(l=>({...l,word:hiragana(l.word),morae:l.morae.map(hiragana),audio:assetUrl(l.audio),referenceAudio:assetUrl(l.referenceAudio),characters:l.morae.map((text,i)=>{const glyph=libraryGlyph(library,text);return {id:`${l.id}-${i}`,text:hiragana(text),normal:assetUrl(glyph?.normal),features:(glyph?.patterns||[]).map(p=>({...p,svg:assetUrl(p.svg)}))};})}));
  const builtin=levels.filter(l=>!custom.some(c=>c.id===l.id)).map(l=>({...l,characters:l.characters.map(c=>{const g=libraryGlyph(library,c.text);return {...c,normal:assetUrl(g?.normal),custom:undefined,features:(g?.patterns||[]).map(p=>({...p,svg:assetUrl(p.svg)}))};})}));
- return [...builtin,...custom];
+ return [...builtin,...custom].filter(l=>!(library.archivedLevels||[]).some(q=>q.id===l.id));
 }
