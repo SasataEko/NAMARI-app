@@ -45,7 +45,7 @@ export function qualityFlags(r, level, rules) {
   // These flags never depend on agreement with the majority.
   return flags;
 }
-export async function saveExploration(record, level) {
+export async function saveExploration(record, level, {waitForSync=true}={}) {
   const rows = readRawResponses(), rules = structuredClone(level.visualExperiment?experimentRules:studyConfig.qualityRules);
   const saved = { ...studyMetadata(record.studyMode,'mode2','exploration'),...structuredClone(record), visualExperiment:!!level.visualExperiment,studyMode:level.visualExperiment?'test':record.studyMode,schemaVersion:3, recordingId:recordingIdFor(level), qualityCheck:qualityCheckFor(level), qualityRulesVersion:rules.version, qualityRulesSnapshot:rules, quality_flag:qualityFlags({...record,qualityCheck:qualityCheckFor(level)},level,rules) };
   const check=saved.qualityCheck;
@@ -60,7 +60,10 @@ export async function saveExploration(record, level) {
   localStorage.setItem(RAW_KEY,JSON.stringify(rows));
   if(saved.visualExperiment){saved.visualExperiment=true;saved.sync={status:'local',visualExperiment:true};rememberDelivery(saved,'local');return saved;}
   if(level.tutorial){saved.sync={status:'local',tutorial:true};rememberDelivery(saved,'local');return saved;}
-  try{saved.sync=await queueAndSend(saved,level);}catch(e){saved.sync={status:'pending',error:e.message};}
+  saved.sync={status:'pending'};
+  const delivery=queueAndSend(saved,level).then(sync=>{saved.sync=sync;return sync;}).catch(e=>{saved.sync={status:'pending',error:e.message};return saved.sync;});
+  Object.defineProperty(saved,'deliveryPromise',{value:delivery});
+  if(waitForSync)await delivery;
   return saved;
 }
 const optionsVersion=level=>level.levelVersion;

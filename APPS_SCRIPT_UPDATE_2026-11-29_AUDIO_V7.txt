@@ -1,0 +1,1558 @@
+// NAMARI 2026-11-29-audio-sync-v7 | setup(), verifySetup()
+
+// ===== Code.gs =====
+// Execute this project as its owner. Keep the bound spreadsheet PRIVATE.
+var RAW_HEADERS_=['submission_id','received_at','participant_id','study_mode','recording_id','level_id','level_version','noticed_json','pattern_json','pitch_json','beats_json','blanks_json','audio_played','response_ms','quality_flag_json','payload_json','game_mode','completed','accuracy','error_count','attempt_count'];
+var RULES_={version:'2026-11-11-v1',minResponseMs:1500,maxResponseMs:3600000,minListenedMs:500,excludeFlags:['invalid_response','audio_not_played','too_fast','insufficient_listening','control_trial','diagnostic'],includeSkipped:true,includeUncertain:true};
+function spreadsheet_(){var id=PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');if(!id)throw new Error('OWNER_SETUP_REQUIRED');return SpreadsheetApp.openById(id);}
+function sheet_(name){var s=spreadsheet_().getSheetByName(name);if(!s)throw new Error('OWNER_SETUP_REQUIRED');return s;}
+// Owner editor entry points have no trailing underscore. Internal compatibility aliases remain private.
+function setupSpecs_(){
+ var specs={Raw:RAW_HEADERS_,Audit:RAW_HEADERS_,_Identities:['participant_id','key_hash']};
+ if(typeof MODE1_HEADERS_!=='undefined'){
+  specs.Mode1Raw=MODE1_HEADERS_;specs.Mode1Audit=MODE1_HEADERS_;
+  specs.Mode1Summary=['study_mode','recording_id','level_id','level_version','participants','completed','completion_rate','attempts','correct','errors','accuracy','first_attempt_accuracy','unclear_feedback_count','unclear_feedback_rate','updated_at'];
+  specs.Mode2Summary=['study_mode','recording_id','level_id','level_version','participants','completed','skipped','completion_rate','accuracy','error_count','updated_at'];
+ }
+ if(typeof RESEARCH_HEADERS_!=='undefined')Object.keys(RESEARCH_HEADERS_).forEach(function(name){specs[name]=RESEARCH_HEADERS_[name];});
+ if(typeof SURVEY_HEADERS_!=='undefined')specs.SurveyResponses=SURVEY_HEADERS_;
+ return specs;
+}
+function validateSetupHeaders_(ss,specs){
+ Object.keys(specs).forEach(function(name){var s=ss.getSheetByName(name);if(!s||!s.getLastRow())return;var actual=s.getDataRange().getValues()[0],expected=specs[name];if(JSON.stringify(actual.slice(0,expected.length))!==JSON.stringify(expected))throw new Error('HEADER_MISMATCH:'+name+'; existing cells were not changed');});
+}
+function setup(){
+ var ss=spreadsheet_(),specs=setupSpecs_();validateSetupHeaders_(ss,specs);
+ // Preflight every existing header before any sheet/property mutation; never rewrite populated headers.
+ var props=PropertiesService.getScriptProperties();if(!props.getProperty('SERVER_PEPPER'))props.setProperty('SERVER_PEPPER',Utilities.getUuid()+Utilities.getUuid());
+ Object.keys(specs).forEach(function(name){var s=ss.getSheetByName(name)||ss.insertSheet(name);if(!s.getLastRow()){s.appendRow(specs[name]);s.setFrozenRows(1);}});
+ return verifySetup();
+}
+function verifySetup(){
+ var ss=spreadsheet_(),specs=setupSpecs_();validateSetupHeaders_(ss,specs);
+ var missing=Object.keys(specs).filter(function(name){var s=ss.getSheetByName(name);return !s||!s.getLastRow();});if(missing.length)throw new Error('SETUP_REQUIRED:'+missing.join(','));
+ var report={ok:true,result_version:'2026-11-29-audio-sync-v7',mode1_registry_count:typeof MODE1_MANIFEST==='undefined'?0:MODE1_MANIFEST.length,mode2_registry_count:typeof LEVEL_MANIFEST==='undefined'?0:LEVEL_MANIFEST.length,sheets:Object.keys(specs),research_enabled:typeof researchEnabled_==='function'?researchEnabled_():false};
+ console.log(JSON.stringify(report));return report;
+}
+function setup_(){return setup();}
+function rows_(name){var data=sheet_(name).getDataRange().getValues();return data.slice(1).filter(function(r){return r[0];});}
+function hex_(bytes){return bytes.map(function(b){return ('0'+((b+256)%256).toString(16)).slice(-2);}).join('');}
+function hash_(value){return hex_(Utilities.computeHmacSha256Signature(value,PropertiesService.getScriptProperties().getProperty('SERVER_PEPPER')));}
+function definition_(q){var list=typeof LEVEL_MANIFEST==='undefined'?[]:LEVEL_MANIFEST;var found=list.filter(function(l){return l.levelId===q.levelId&&l.recordingId===q.recordingId&&l.levelVersion===q.levelVersion;})[0];if(!found)throw new Error('UNKNOWN_LEVEL_VERSION');return found;}
+function validate_(p,l){
+ if(typeof validateMode2Visual_==='function')validateMode2Visual_(p,l);
+ if(p.gameMode&&p.gameMode!=='mode2')throw new Error('INVALID_GAME_MODE');
+ var n=l.characters.length;function array(v,len,predicate){return Array.isArray(v)&&v.length===len&&v.every(predicate);}
+ if(!/^[a-zA-Z0-9-]{16,80}$/.test(p.id)||!/^[a-zA-Z0-9-]{16,80}$/.test(p.participantId)||!['test','research'].includes(p.studyMode))throw new Error('INVALID_RESPONSE');
+ if(!array(p.noticed,n,function(v){return typeof v==='boolean';})||!array(p.pattern,n,function(v,i){return v===null||(p.noticed[i]&&l.characters[i].patterns.includes(v));})||!array(p.pitch,n,function(v){return v==='high'||v==='low';})||!array(p.beats,n,function(v){return v===0||v===1||v===2;})||!array(p.blanks,Math.max(0,n-1),function(v){return typeof v==='boolean';}))throw new Error('INVALID_RESPONSE');
+ if(typeof p.createdAt!=='string'||!/^\d{4}-\d{2}-\d{2}T/.test(p.createdAt)||!Number.isFinite(Date.parse(p.createdAt)))throw new Error('INVALID_TIME');
+ if(typeof p.audioPlayed!=='boolean'||!Number.isFinite(p.responseDurationMs)||p.responseDurationMs<0||!Number.isFinite(p.listenedMs)||p.listenedMs<0||!['explored','no_difference','uncertain'].includes(p.answerStatus)||typeof p.skipped!=='boolean')throw new Error('INVALID_RESPONSE');
+}
+function flags_(p,l){var f=[];if(p.diagnostic)f.push('diagnostic');if(!p.audioPlayed)f.push('audio_not_played');if(p.responseDurationMs<RULES_.minResponseMs)f.push('too_fast');if(p.responseDurationMs>RULES_.maxResponseMs)f.push('long_response');if(p.listenedMs<RULES_.minListenedMs)f.push('insufficient_listening');if(l.qualityCheck)f.push('control_trial');return f;}
+function save_(request){
+ var p=request.response,l=definition_(p);validate_(p,l);if(typeof request.participantKey!=='string'||!/^[a-zA-Z0-9-]{32,150}$/.test(request.participantKey))throw new Error('INVALID_KEY');
+ var lock=LockService.getScriptLock();lock.waitLock(20000);try{
+ if(p.studyMode==='research'){if(typeof requireResearchConsent_!=='function')throw new Error('CONSENT_EXTENSION_REQUIRED');requireResearchConsent_(p);}
+ var identities=rows_('_Identities'),identity=identities.filter(function(r){return r[0]===p.participantId;})[0],hashed=hash_(request.participantKey);
+ if(identity&&identity[1]!==hashed)throw new Error('IDENTITY_MISMATCH');
+ if(!identity)sheet_('_Identities').appendRow([p.participantId,hashed]);
+ // Request IDs are idempotent, including retries after an ambiguous network timeout.
+ if(rows_('Audit').some(function(r){return r[0]===p.id;}))return;
+ p.quality_flag=flags_(p,l);p.qualityRulesVersion=RULES_.version;p.qualityRulesSnapshot=RULES_;
+ // Store only explicit study data. Never persist the participant credential or client-supplied formulas.
+ var saved={gameMode:'mode2',completed:!p.skipped,completionStatus:p.skipped?'skipped':'completed',accuracy:null,errorCount:null,diagnostic:!!p.diagnostic,id:p.id,schemaVersion:3,participantId:p.participantId,studyMode:p.studyMode,recordingId:p.recordingId,levelId:p.levelId,levelVersion:p.levelVersion,noticed:p.noticed,pattern:p.pattern,pitch:p.pitch,beats:p.beats,blanks:p.blanks,skipped:p.skipped,answerStatus:p.answerStatus,audioPlayed:p.audioPlayed,audioCompleted:!!p.audioCompleted,audioPlayCount:Number(p.audioPlayCount)||0,listenedMs:p.listenedMs,responseDurationMs:p.responseDurationMs,createdAt:p.createdAt,quality_flag:p.quality_flag,qualityRulesVersion:RULES_.version};
+ if(typeof researchTrialExtras_==='function')Object.assign(saved,researchTrialExtras_(p));
+ if(typeof mode2VisualExtras_==='function')Object.assign(saved,mode2VisualExtras_(p,l));
+ var row=[p.id,new Date().toISOString(),p.participantId,p.studyMode,p.recordingId,p.levelId,p.levelVersion,JSON.stringify(p.noticed),JSON.stringify(p.pattern),JSON.stringify(p.pitch),JSON.stringify(p.beats),JSON.stringify(p.blanks),p.audioPlayed,p.responseDurationMs,JSON.stringify(p.quality_flag),JSON.stringify(saved),'mode2',!p.skipped,'','',''];
+ var raw=sheet_('Raw'),data=raw.getDataRange().getValues(),at=-1;
+ for(var i=1;i<data.length;i++){var r=data[i];if(r[0]===p.id){at=i+1;break;}}
+ if(at>0){var prior=JSON.parse(data[at-1][15]);if(String(p.createdAt)>=String(prior.createdAt))raw.getRange(at,1,1,row.length).setValues([row]);}else raw.appendRow(row);
+ sheet_('Audit').appendRow(row);SpreadsheetApp.flush();if(typeof refreshMode2Summary_==='function')refreshMode2Summary_(true);
+ }finally{lock.releaseLock();}
+}
+function stats_(q){
+ if(typeof refreshMode2Summary_==='function')refreshMode2Summary_();
+ var l=definition_(q);if(!['test','research'].includes(q.studyMode))throw new Error('INVALID_MODE');
+ var latest={};rows_('Raw').forEach(function(r){if(r[3]!==q.studyMode||r[4]!==l.recordingId||r[5]!==l.levelId||r[6]!==l.levelVersion)return;try{var p=JSON.parse(r[15]);p.noticed=JSON.parse(r[7]);p.pattern=JSON.parse(r[8]);p.pitch=JSON.parse(r[9]);p.beats=JSON.parse(r[10]);p.blanks=JSON.parse(r[11]);p.audioPlayed=r[12]===true;p.responseDurationMs=Number(r[13]);validate_(p,l);latest[p.id]=p;}catch(e){}});
+ var values=Object.keys(latest).map(function(k){return latest[k];}).filter(function(p){return (p.studyMode!=='research'||(typeof hasResearchConsent_==='function'&&hasResearchConsent_(p)))&&p.qualityRulesVersion===RULES_.version&&!flags_(p,l).some(function(f){return RULES_.excludeFlags.includes(f);})&&(RULES_.includeSkipped||!p.skipped)&&(RULES_.includeUncertain||p.answerStatus!=='uncertain');});
+ // Latest eligible completed response per participant; retries and edits never inflate the denominator.
+ var byParticipant={};values.forEach(function(p){if(p.skipped||p.completed===false||p.completionStatus==='incomplete')return;var prior=byParticipant[p.participantId];if(!prior||String(p.createdAt)>=String(prior.createdAt))byParticipant[p.participantId]=p;});values=Object.keys(byParticipant).map(function(k){return byParticipant[k];});
+ var count=values.length,participantIds={};values.forEach(function(p){participantIds[p.participantId]=true;});var participantCount=Object.keys(participantIds).length; // Mode2 may show an aggregate from one eligible participant, including self.
+ if(count<1)return {count:count,participantCount:participantCount,aggregationPolicy:'latest_completed_participant_v2',suppressed:true,source:'google-sheets',aggregation:'mean'};
+ var g={count:count,participantCount:participantCount,aggregationPolicy:'latest_completed_participant_v2',source:'google-sheets',aggregation:'mean',includesViewer:values.some(function(p){return p.participantId===q.viewerId;}),otherAnswersAvailable:values.some(function(p){return p.participantId!==q.viewerId;}),features:[],pattern:[],noticed:[],noticedRates:[],unspecifiedRates:[],intensity:[],featureRates:[],pitch:[],beats:[],omissionRates:[],blanks:[]};
+ var avg=function(fn){return values.reduce(function(sum,p){return sum+fn(p);},0)/count;};
+ l.characters.forEach(function(c,i){var rates={};c.patterns.forEach(function(id){rates[id]=avg(function(p){return !p.skipped&&p.pattern[i]===id?1:0;});});g.features.push(null);g.pattern.push(null);g.featureRates.push(rates);g.intensity.push(Object.keys(rates).reduce(function(sum,k){return sum+rates[k];},0));var noticed=avg(function(p){return !p.skipped&&p.noticed[i]?1:0;});g.noticed.push(noticed>0);g.noticedRates.push(noticed);g.unspecifiedRates.push(avg(function(p){return !p.skipped&&p.noticed[i]&&p.pattern[i]===null?1:0;}));g.pitch.push(avg(function(p){return (p.skipped?l.defaultAccent[i]:p.pitch[i])==='high'?1:0;}));g.beats.push(avg(function(p){return p.skipped?1:p.beats[i];}));g.omissionRates.push(avg(function(p){return !p.skipped&&p.beats[i]===0?1:0;}));if(i<l.characters.length-1)g.blanks.push(avg(function(p){return !p.skipped&&p.blanks[i]?1:0;}));});g.noticedCounts=g.noticedRates.map(function(v){return Math.round(v*count);});g.unspecifiedCounts=g.unspecifiedRates.map(function(v){return Math.round(v*count);});g.patternCounts=g.featureRates.map(function(r){var counts={};Object.keys(r).forEach(function(id){counts[id]=Math.round(r[id]*count);});return counts;});return typeof mode2VisualStats_==='function'?mode2VisualStats_(g,values,l):g;
+}
+function doPost(e){
+ var request;try{if(!e.postData||e.postData.contents.length>262144)throw new Error('INVALID_REQUEST');request=JSON.parse(e.postData.contents);if(request.action==='submit_study_event')saveStudyEvent_(request);else if(request.action==='submit_mode1')saveMode1_(request);else if(request.action==='submit'){if(e.postData.contents.length>65536)throw new Error('INVALID_REQUEST');save_(request);}else throw new Error('INVALID_ACTION');return ContentService.createTextOutput('{"ok":true}').setMimeType(ContentService.MimeType.JSON);}catch(error){
+ if(request&&request.response&&/^[a-zA-Z0-9-]{16,80}$/.test(request.response.id))CacheService.getScriptCache().put('reject:'+request.response.id,'SUBMISSION_REJECTED',120);
+ return ContentService.createTextOutput('{"ok":false}').setMimeType(ContentService.MimeType.JSON);
+ }
+}
+function doGet(e){
+ var q=e.parameter||{},callback=q.callback;
+ if(!/^namari_[a-f0-9]{16,64}$/.test(callback||''))return ContentService.createTextOutput('Invalid callback');
+ var data;try{
+ if(q.action==='stats')data={ok:true,aggregate:stats_(q)};
+ else if(q.action==='stats_mode1')data={ok:true,aggregate:mode1Stats_(q)};
+ else if(q.action==='receipt'&&/^[a-zA-Z0-9-]{16,80}$/.test(q.submissionId||'')){var received=(typeof RESEARCH_HEADERS_!=='undefined'&&spreadsheet_().getSheetByName('ResearchAudit')&&rows_('ResearchAudit').some(function(r){return r[0]===q.submissionId;}))||rows_('Audit').some(function(r){return r[0]===q.submissionId;})||(typeof MODE1_HEADERS_!=='undefined'&&rows_('Mode1Audit').some(function(r){return r[0]===q.submissionId;}));data={ok:true,received:received,rejected:!received&&!!CacheService.getScriptCache().get('reject:'+q.submissionId)};}
+ else data={ok:false,error:'INVALID_ACTION'};
+ }catch(error){data={ok:false,error:'REQUEST_FAILED'};}
+ // No endpoint exposes rows, participant IDs, credentials, update-by-row or delete.
+ var json=JSON.stringify(data).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+ return ContentService.createTextOutput(callback+'('+json+');').setMimeType(ContentService.MimeType.JAVASCRIPT);
+}
+
+// Owner-only editor action; not exposed by doGet/doPost and does not enable research.
+function setupCurrentDataSystem(){setup_();setupResearchExtension_();refreshMode1Summary_();refreshMode2Summary_();}
+
+
+// ===== Mode1.gs =====
+// Private Mode1 storage in the same owner-controlled spreadsheet. No raw-read endpoint.
+var MODE1_HEADERS_=['submission_id','received_at','participant_id','study_mode','recording_id','level_id','level_version','attempt_id','completed','correct_count','error_count','attempt_count','accuracy','first_attempt_correct','feedback_unclear','feedback_clicked_at','audio_played','response_ms','quality_flag_json','payload_json','word','chapter'];
+var MODE1_RULES_={version:'2026-11-15-mode1-v1',minResponseMs:1500,maxResponseMs:3600000,minListenedMs:500,excludeFlags:['audio_not_played','too_fast','insufficient_listening','diagnostic','unverified_definition','event_limit_reached']};
+function mode1Setup_(){var ss=spreadsheet_();['Mode1Raw','Mode1Audit','Mode1Summary'].forEach(function(name){var s=ss.getSheetByName(name)||ss.insertSheet(name);if(!s.getLastRow()){s.appendRow(name==='Mode1Summary'?['study_mode','recording_id','level_id','level_version','participants','completed','completion_rate','attempts','correct','errors','accuracy','first_attempt_accuracy','unclear_feedback_count','unclear_feedback_rate','updated_at']:MODE1_HEADERS_);s.setFrozenRows(1);}});}
+function mode1Definition_(p,allowLocal){var list=typeof MODE1_MANIFEST==='undefined'?[]:MODE1_MANIFEST;var l=list.filter(function(l){return l.levelId===p.levelId&&l.recordingId===p.recordingId&&l.levelVersion===p.levelVersion;})[0];if(l)return {definition:l.definition,verified:true};if(allowLocal&&/^local-[a-f0-9]{16}$/.test(p.levelVersion||'')&&p.mode1Definition)return {definition:p.mode1Definition,verified:false};throw new Error('UNKNOWN_LEVEL_VERSION');}
+function mode1Validate_(p,d){
+ if(p.gameMode!=='mode1'||!/^[a-zA-Z0-9-]{16,80}$/.test(p.id)||!/^[a-zA-Z0-9-]{16,80}$/.test(p.participantId)||!/^[a-zA-Z0-9-]{16,80}$/.test(p.attemptId)||!['test','research'].includes(p.studyMode)||!/^[a-zA-Z0-9_-]{1,100}$/.test(p.levelId)||!/^[a-zA-Z0-9_-]{1,120}$/.test(p.recordingId))throw new Error('INVALID_RESPONSE');
+ if(!d||!['selection','pattern','rhythm','none'].includes(d.scoring)||!Array.isArray(d.characters)||!d.characters.length||d.characters.length>30||d.characters.some(function(c){return typeof c.text!=='string'||c.text.length>12;}))throw new Error('INVALID_DEFINITION');
+ var n=d.characters.length;if(d.scoring==='selection'&&(!Array.isArray(d.targets)||!d.targets.length||d.targets.some(function(i){return !Number.isInteger(i)||i<0||i>=n;})))throw new Error('INVALID_DEFINITION');
+ if(d.scoring==='pattern'&&(!Array.isArray(d.pitch)||d.pitch.length!==n||d.pitch.some(function(v){return v!=='high'&&v!=='low';})))throw new Error('INVALID_DEFINITION');
+ if(d.scoring==='rhythm'&&(!Array.isArray(d.beats)||d.beats.length!==n||d.beats.some(function(v){return v!==0&&v!==1&&v!==2;})||!Array.isArray(d.blanks)||d.blanks.length!==n-1||d.blanks.some(function(v){return typeof v!=='boolean';})))throw new Error('INVALID_DEFINITION');
+ if(!Array.isArray(p.events)||p.events.length>256||!Number.isFinite(p.responseDurationMs)||p.responseDurationMs<0||!Number.isFinite(p.totalDurationMs)||p.totalDurationMs<p.responseDurationMs||!Number.isFinite(p.listenedMs)||p.listenedMs<0||typeof p.audioPlayed!=='boolean'||!Number.isFinite(Date.parse(p.createdAt))||!Number.isFinite(Date.parse(p.startedAt))||typeof p.completed!=='boolean')throw new Error('INVALID_RESPONSE');
+ var last=-1;p.events.forEach(function(e){if(!Number.isFinite(e.atMs)||e.atMs<last||e.atMs<0||e.atMs>p.totalDurationMs)throw new Error('INVALID_EVENTS');last=e.atMs;if(e.kind==='kana'){if(!Number.isInteger(e.index)||e.index<0||e.index>=n)throw new Error('INVALID_EVENTS');}else if(e.kind==='answer'){if(!Array.isArray(e.pitch)||e.pitch.length!==n||e.pitch.some(function(v){return v!=='high'&&v!=='low';}))throw new Error('INVALID_EVENTS');['longAfter','blankAfter'].forEach(function(key){if(e[key]&&(!Array.isArray(e[key])||e[key].length!==n||e[key].some(function(v){return typeof v!=='boolean';})))throw new Error('INVALID_EVENTS');});}else if(e.kind==='rhythm'){if(!Array.isArray(e.beats)||e.beats.length!==n||e.beats.some(function(v){return v!==0&&v!==1&&v!==2;})||!Array.isArray(e.blanks)||e.blanks.length!==n-1||e.blanks.some(function(v){return typeof v!=='boolean';}))throw new Error('INVALID_EVENTS');}else if(e.kind!=='finish'&&e.kind!=='give_up')throw new Error('INVALID_EVENTS');});
+ var revealIndex=p.events.findIndex(function(e){return e.kind==='give_up';}),revealMetrics=mode1Metrics_(p,d);if(revealIndex>=0&&(revealIndex!==p.events.length-1||!revealMetrics.gaveUp))throw new Error('INVALID_GIVE_UP');if(p.gaveUp!==undefined&&p.gaveUp!==revealMetrics.gaveUp)throw new Error('INVALID_GIVE_UP');
+ if(p.feedbackUnclear===true){if(p.feedbackSource!=='feedback_button'||!Number.isFinite(Date.parse(p.feedbackClickedAt))||Date.parse(p.feedbackClickedAt)<Date.parse(p.startedAt)||Date.parse(p.feedbackClickedAt)>Date.parse(p.createdAt)+5000)throw new Error('INVALID_FEEDBACK');}else if(p.feedbackUnclear!==null||p.feedbackClickedAt!==null||p.feedbackSource!==null)throw new Error('INVALID_FEEDBACK');
+}
+function mode1ScoreEvents_(events,definition){
+ const solved=new Set();let attempts=0,correct=0,errors=0,first=null,streak=0,revealAvailable=false,giveUp=null;
+ const complete=()=>definition.scoring==='selection'?definition.targets.length>0&&definition.targets.every(i=>solved.has(i)):['pattern','rhythm'].includes(definition.scoring)?correct>0:events.some(e=>e.kind==='finish');
+ for(const e of events){
+  if(e.kind==='give_up'){if(revealAvailable&&!complete())giveUp=e;break;}
+  let ok;
+  if(definition.scoring==='selection'&&e.kind==='kana'){if(solved.has(e.index))continue;ok=definition.targets.includes(e.index);if(ok)solved.add(e.index);}
+  else if(definition.scoring==='pattern'&&e.kind==='answer')ok=JSON.stringify(e.pitch)===JSON.stringify(definition.pitch)&&(!definition.longAfter||(JSON.stringify(e.longAfter)===JSON.stringify(definition.longAfter)&&JSON.stringify(e.blankAfter)===JSON.stringify(definition.blankAfter)));
+  else if(definition.scoring==='rhythm'&&e.kind==='rhythm')ok=JSON.stringify(e.beats)===JSON.stringify(definition.beats)&&JSON.stringify(e.blanks)===JSON.stringify(definition.blanks);
+  else continue;
+  attempts++;if(first===null)first=ok;if(ok){correct++;streak=0;}else{errors++;streak++;if(streak>=3)revealAvailable=true;}
+ }
+ const scored=definition.scoring!=='none';
+ return {attemptCount:scored?attempts:(events.filter(e=>e.kind==='answer').length||events.filter(e=>e.kind==='finish').length),correctCount:scored?correct:null,errorCount:scored?errors:null,accuracy:scored&&attempts?correct/attempts:null,firstAttemptCorrect:first,solvedCount:solved.size,completed:!giveUp&&complete(),gaveUp:Boolean(giveUp),answerRevealed:Boolean(giveUp),gaveUpAtMs:giveUp?.atMs??null,consecutiveErrorCount:streak,answerRevealAvailable:revealAvailable&&!giveUp&&!complete()};
+}
+function mode1Metrics_(p,d){return mode1ScoreEvents_(p.events,d);}
+function mode1Flags_(p,verified){var f=[];if(p.diagnostic)f.push('diagnostic');if(!p.audioPlayed)f.push('audio_not_played');if(p.responseDurationMs<MODE1_RULES_.minResponseMs)f.push('too_fast');if(p.responseDurationMs>MODE1_RULES_.maxResponseMs)f.push('long_response');if(p.listenedMs<MODE1_RULES_.minListenedMs)f.push('insufficient_listening');if(!verified)f.push('unverified_definition');if(p.events.length>=256)f.push('event_limit_reached');if(p.mode1Definition.scoring==='none')f.push('no_scoring_reference');return f;}
+function saveMode1_(request){var p=request.response,resolved=mode1Definition_(p,true),d=resolved.definition;mode1Validate_(p,d);if(typeof request.participantKey!=='string'||!/^[a-zA-Z0-9-]{32,150}$/.test(request.participantKey))throw new Error('INVALID_KEY');var lock=LockService.getScriptLock();lock.waitLock(20000);try{
+ if(p.studyMode==='research'){if(typeof requireResearchConsent_!=='function')throw new Error('CONSENT_EXTENSION_REQUIRED');requireResearchConsent_(p);}
+ var identity=rows_('_Identities').filter(function(r){return r[0]===p.participantId;})[0],hashed=hash_(request.participantKey);if(identity&&identity[1]!==hashed)throw new Error('IDENTITY_MISMATCH');if(!identity)sheet_('_Identities').appendRow([p.participantId,hashed]);
+ if(rows_('Mode1Audit').some(function(r){return r[0]===p.id;}))return;
+ var m=mode1Metrics_(p,d),saved={id:p.id,attemptId:p.attemptId,schemaVersion:1,word:String(p.word||'').slice(0,120),chapter:['vowelChallenge','accent','mora'].includes(p.chapter)?p.chapter:'unknown',gameMode:'mode1',participantId:p.participantId,studyMode:p.studyMode,recordingId:p.recordingId,levelId:p.levelId,levelVersion:p.levelVersion,startedAt:p.startedAt,createdAt:p.createdAt,events:p.events,mode1Definition:d,definitionVerified:resolved.verified,completed:m.completed,gaveUp:m.gaveUp,answerRevealed:m.answerRevealed,gaveUpAt:m.gaveUp?new Date(Date.parse(p.startedAt)+m.gaveUpAtMs).toISOString():null,answerRevealedAt:m.gaveUp?new Date(Date.parse(p.startedAt)+m.gaveUpAtMs).toISOString():null,completionStatus:m.gaveUp?'gave_up':m.completed?'completed':p.completionStatus==='abandoned'?'abandoned':'in_progress',attemptCount:m.attemptCount,correctCount:m.correctCount,errorCount:m.errorCount,accuracy:m.accuracy,firstAttemptCorrect:m.firstAttemptCorrect,feedbackUnclear:p.feedbackUnclear===true?true:null,feedbackClickedAt:p.feedbackUnclear===true?p.feedbackClickedAt:null,feedbackSource:p.feedbackUnclear===true?'feedback_button':null,cardViewCount:Number(p.cardViewCount)||0,cardCloseCount:Number(p.cardCloseCount)||0,audioPlayed:p.audioPlayed,audioCompleted:!!p.audioCompleted,audioPlayCount:Number(p.audioPlayCount)||0,listenedMs:p.listenedMs,responseDurationMs:p.responseDurationMs,totalDurationMs:p.totalDurationMs,diagnostic:!!p.diagnostic,qualityRulesVersion:MODE1_RULES_.version,qualityRulesSnapshot:MODE1_RULES_};if(typeof researchTrialExtras_==='function')Object.assign(saved,researchTrialExtras_(p));saved.events=p.events.map(function(e,i){if(e.kind!=='kana')return e;return Object.assign({},e,{clickOrder:p.events.slice(0,i+1).filter(function(v){return v.kind==='kana';}).length,targetPosition:e.index,correct:(d.targets||[]).includes(e.index)});});saved.quality_flag=mode1Flags_(saved,resolved.verified);
+ var row=[saved.id,new Date().toISOString(),saved.participantId,saved.studyMode,saved.recordingId,saved.levelId,saved.levelVersion,saved.attemptId,saved.completed,saved.correctCount,saved.errorCount,saved.attemptCount,saved.accuracy,saved.firstAttemptCorrect,saved.feedbackUnclear,saved.feedbackClickedAt,saved.audioPlayed,saved.responseDurationMs,JSON.stringify(saved.quality_flag),JSON.stringify(saved),/^[=+@\-\t\r]/.test(saved.word)?"'"+saved.word:saved.word,saved.chapter].map(function(v){return v===null?'':v;});var raw=sheet_('Mode1Raw'),data=raw.getDataRange().getValues(),at=-1;
+ for(var i=1;i<data.length;i++){var r=data[i];if(r[2]===p.participantId&&r[3]===p.studyMode&&r[4]===p.recordingId&&r[5]===p.levelId&&r[6]===p.levelVersion&&r[7]===p.attemptId){at=i+1;break;}}
+ if(at>0){var prior=JSON.parse(data[at-1][19]);if(String(p.createdAt)>=String(prior.createdAt))raw.getRange(at,1,1,row.length).setValues([row]);}else raw.appendRow(row);
+ sheet_('Mode1Audit').appendRow(row);SpreadsheetApp.flush();refreshMode1Summary_(true);
+ }finally{lock.releaseLock();}}
+function mode1Values_(q){var latest={};rows_('Mode1Raw').forEach(function(r){if(r[3]!==q.studyMode||r[4]!==q.recordingId||r[5]!==q.levelId||r[6]!==q.levelVersion)return;try{var p=JSON.parse(r[19]),resolved=mode1Definition_(p,true);mode1Validate_(p,resolved.definition);var slot=p.participantId+':'+p.attemptId,old=latest[slot];if(!old||old.createdAt<=p.createdAt)latest[slot]=p;}catch(e){}});return Object.keys(latest).map(function(k){return latest[k];}).filter(function(p){return (p.studyMode!=='research'||(typeof hasResearchConsent_==='function'&&hasResearchConsent_(p)))&&p.qualityRulesVersion===MODE1_RULES_.version&&!mode1Flags_(p,p.definitionVerified).some(function(flag){return MODE1_RULES_.excludeFlags.includes(flag);});});}
+function mode1Aggregate_(q,suppress){var values=mode1Values_(q),count=values.length,participantIds={};values.forEach(function(p){participantIds[p.participantId]=true;});var participantCount=Object.keys(participantIds).length,minCount=Math.max(3,Number(PropertiesService.getScriptProperties().getProperty('MIN_AGGREGATE_COUNT')||3));if(suppress&&participantCount<minCount)return {gameMode:'mode1',source:'google-sheets',count:count,participantCount:participantCount,suppressed:true};var scorable=values.filter(function(p){return p.accuracy!==null;}),attempts=scorable.reduce(function(sum,p){return sum+p.attemptCount;},0),correct=scorable.reduce(function(sum,p){return sum+p.correctCount;},0),errors=scorable.reduce(function(sum,p){return sum+p.errorCount;},0),completed=values.filter(function(p){return p.completed;}).length,unclear=values.filter(function(p){return p.feedbackUnclear===true;}).length;return {gameMode:'mode1',source:'google-sheets',count:count,participantCount:participantCount,aggregationPolicy:'all_attempts_v1',completedCount:completed,completionRate:count?completed/count:null,attemptCount:attempts,correctCount:correct,errorCount:errors,accuracy:attempts?correct/attempts:null,firstAttemptAccuracy:scorable.length?scorable.filter(function(p){return p.firstAttemptCorrect;}).length/scorable.length:null,unclearFeedbackCount:unclear,unclearFeedbackRate:count?unclear/count:null,gaveUpCount:values.filter(function(p){return p.gaveUp===true;}).length,gaveUpRate:count?values.filter(function(p){return p.gaveUp===true;}).length/count:null,gaveUpParticipantCount:new Set(values.filter(function(p){return p.gaveUp===true;}).map(function(p){return p.participantId;})).size};}
+function mode1Stats_(q){mode1Definition_(q,false);if(!['test','research'].includes(q.studyMode))throw new Error('INVALID_MODE');refreshMode1Summary_();return mode1Aggregate_(q,true);}
+function refreshMode1Summary_(alreadyLocked){var lock;if(!alreadyLocked){lock=LockService.getScriptLock();lock.waitLock(20000);}try{var groups={};rows_('Mode1Raw').forEach(function(r){var q={studyMode:r[3],recordingId:r[4],levelId:r[5],levelVersion:r[6]};groups[JSON.stringify(q)]=q;});var s=sheet_('Mode1Summary');var headers=s.getDataRange().getValues()[0];['responses','gave_up_count','gave_up_rate','gave_up_participants'].forEach(function(key){if(headers.indexOf(key)<0)headers.push(key);});s.clearContents();s.appendRow(headers);Object.keys(groups).forEach(function(key){var q=groups[key],g=mode1Aggregate_(q,false);s.appendRow([q.studyMode,q.recordingId,q.levelId,q.levelVersion,g.participantCount,g.completedCount,g.completionRate,g.attemptCount,g.correctCount,g.errorCount,g.accuracy,g.firstAttemptAccuracy,g.unclearFeedbackCount,g.unclearFeedbackRate,new Date().toISOString(),g.count,g.gaveUpCount,g.gaveUpRate,g.gaveUpParticipantCount].map(function(v){return v===null?'':v;}));});}finally{if(lock)lock.releaseLock();}}
+
+// Mode2 keeps subjective listening data and has no correctness score.
+function mode2SummarySetup_(){var ss=spreadsheet_(),s=ss.getSheetByName('Mode2Summary')||ss.insertSheet('Mode2Summary');if(!s.getLastRow()){s.appendRow(['study_mode','recording_id','level_id','level_version','participants','completed','skipped','completion_rate','accuracy','error_count','updated_at']);s.setFrozenRows(1);}}
+function refreshMode2Summary_(alreadyLocked){var lock;if(!alreadyLocked){lock=LockService.getScriptLock();lock.waitLock(20000);}try{var groups={},latest={};rows_('Raw').forEach(function(r){try{var p=JSON.parse(r[15]),l=definition_(p);validate_(p,l);var key=JSON.stringify([p.studyMode,p.recordingId,p.levelId,p.levelVersion,p.id]);if(!latest[key]||latest[key].createdAt<=p.createdAt)latest[key]=p;}catch(e){}});Object.keys(latest).forEach(function(key){var p=latest[key],l=definition_(p);if((p.studyMode==='research'&&(typeof hasResearchConsent_!=='function'||!hasResearchConsent_(p)))||p.qualityRulesVersion!==RULES_.version||flags_(p,l).some(function(f){return RULES_.excludeFlags.includes(f);})||(!RULES_.includeSkipped&&p.skipped)||(!RULES_.includeUncertain&&p.answerStatus==='uncertain'))return;var groupKey=JSON.stringify([p.studyMode,p.recordingId,p.levelId,p.levelVersion]);if(!groups[groupKey])groups[groupKey]={q:p,count:0,completed:0,skipped:0,participants:{}};var g=groups[groupKey];g.count++;g.participants[p.participantId]=true;if(p.skipped)g.skipped++;else g.completed++;});var s=sheet_('Mode2Summary'),headers=s.getDataRange().getValues()[0];if(headers.indexOf('responses')<0)headers.push('responses');s.clearContents();s.appendRow(headers);Object.keys(groups).forEach(function(key){var g=groups[key],p=g.q;s.appendRow([p.studyMode,p.recordingId,p.levelId,p.levelVersion,Object.keys(g.participants).length,g.completed,g.skipped,g.completed/g.count,'','',new Date().toISOString(),g.count]);});}finally{if(lock)lock.releaseLock();}}
+
+
+// ===== Mode2Visual.gs =====
+// Optional extension: no new sheets/columns; saves visual editor fields inside payload_json.
+var MODE2_VISUAL_VERSION_='mode2-make-v1';
+function mode2VisualKeys_(p,l){var keys=[];l.characters.forEach(function(c,i){if(p.beats[i]>0){keys.push('base:'+i);if(p.beats[i]===2)keys.push('long:'+i);}if(p.blanks[i])keys.push('blank:'+i);});return keys;}
+function validateMode2Visual_(p,l){
+ if(p.patternNotes!==undefined&&(!Array.isArray(p.patternNotes)||p.patternNotes.length!==l.characters.length||p.patternNotes.some(function(v,i){return v!==null&&(typeof v!=='string'||v.length>1000||p.pattern[i]!==null);})))throw new Error('INVALID_PATTERN_NOTE');
+ if(p.interactionVersion===undefined)return;
+ if(p.interactionVersion!==MODE2_VISUAL_VERSION_||!Array.isArray(p.emphasis)||p.emphasis.length>2||new Set(p.emphasis).size!==p.emphasis.length)throw new Error('INVALID_VISUAL_RESPONSE');
+ var keys=mode2VisualKeys_(p,l);if(p.emphasis.some(function(k){return keys.indexOf(k)<0;}))throw new Error('INVALID_EMPHASIS');
+ ['glyphAngles','backgroundAngles'].forEach(function(field){var map=p[field]||{};if(typeof map!=='object'||Array.isArray(map)||Object.keys(map).length>l.characters.length*3)throw new Error('INVALID_VISUAL_ANGLES');Object.keys(map).forEach(function(key){var index=Number(key.split(':')[1]),v=map[key];if(!/^(base|long|blank):\d+$/.test(key)||index>=l.characters.length||!Number.isFinite(v)||(field==='glyphAngles'?(v< -10||v>10):(v<0||v>=360)))throw new Error('INVALID_VISUAL_ANGLES');});});
+}
+function mode2VisualExtras_(p,l){validateMode2Visual_(p,l);if(p.interactionVersion!==MODE2_VISUAL_VERSION_)return {};return {patternNotes:p.patternNotes||l.characters.map(function(){return null;}),interactionVersion:p.interactionVersion,emphasis:p.emphasis.slice(),glyphAngles:p.glyphAngles||{},backgroundAngles:p.backgroundAngles||{}};}
+function mode2VisualStats_(g,rows,l){
+ var covered=rows.filter(function(p){return p.interactionVersion===MODE2_VISUAL_VERSION_&&Array.isArray(p.emphasis);}),rates={},answers={};
+ covered.forEach(function(p){if(p.skipped)return;p.emphasis.forEach(function(key,i){var r=rates[key]||(rates[key]={first:0,second:0});r[i?'second':'first']+=1/covered.length;});});
+ rows.forEach(function(p){if(p.skipped)return;var key=JSON.stringify([p.noticed||p.pattern.map(Boolean),p.pattern,p.pitch,p.beats,p.blanks,p.emphasis||[]]);if(!answers[key])answers[key]={count:0,answer:{noticed:p.noticed||p.pattern.map(Boolean),glyphAngles:p.glyphAngles||{},backgroundAngles:p.backgroundAngles||{},pattern:p.pattern,pitch:p.pitch,beats:p.beats,blanks:p.blanks,emphasis:p.emphasis||[]}};answers[key].count++;});
+ g.visualStatsVersion=1;g.emphasisCount=covered.length;g.emphasisRates=rates;g.longRates=l.characters.map(function(_,i){return rows.length?rows.reduce(function(s,p){return s+Number(!p.skipped&&p.beats[i]===2);},0)/rows.length:0;});
+ g.expressionExamples=Object.keys(answers).sort(function(a,b){return answers[b].count-answers[a].count||(a<b?-1:a>b?1:0);}).map(function(k){return {count:answers[k].count,share:answers[k].count/rows.length,answer:answers[k].answer};});g.commonExamples=g.expressionExamples.slice(0,3);return g;
+}
+
+
+// ===== Research.gs =====
+function setupResearchExtension(){return setupResearchExtension_();}
+// Additive research extension. Run setupResearchExtension explicitly as the owner.
+// Never changes the columns of Raw, Audit, Mode1Raw, Mode1Audit or the existing summaries.
+var RESEARCH_HEADERS_={
+ Participants:['participant_id','study_mode','consent_version','consented_at','consent_status','withdrawn_at','language_background','japanese_learning_experience','background_status','updated_at','app_version','payload_json'],
+ ChapterRatings:['submission_id','participant_id','study_mode','game_mode','chapter','visual_helpfulness','response_status','submitted_at','app_version','scope_id','consent_version','consented_at'],
+ ExperienceFeedback:['submission_id','participant_id','study_mode','feedback_text','response_status','submitted_at','app_version','scope_id','consent_version','consented_at'],
+ ResearchAudit:['submission_id','received_at','participant_id','study_mode','event_type','game_mode','chapter','response_status','app_version','payload_json']
+};
+function setupResearchExtension_(){
+ var ss=spreadsheet_();Object.keys(RESEARCH_HEADERS_).forEach(function(name){var s=ss.getSheetByName(name),headers=RESEARCH_HEADERS_[name];if(!s){s=ss.insertSheet(name);s.appendRow(headers);s.setFrozenRows(1);}else if(JSON.stringify(s.getDataRange().getValues()[0])!==JSON.stringify(headers))throw new Error('RESEARCH_HEADER_MISMATCH:'+name);});
+}
+function researchEnabled_(){var p=PropertiesService.getScriptProperties();return p.getProperty('RESEARCH_ENABLED')==='true'&&p.getProperty('RESEARCH_PROTOCOL_APPROVED')==='true'&&!!p.getProperty('RESEARCH_CONSENT_VERSION')&&!!p.getProperty('RESEARCH_APPROVED_AT');}
+function researchParticipant_(id,mode){var row=rows_('Participants').filter(function(r){return r[0]===id&&r[1]===mode;})[0];return row?JSON.parse(row[11]):null;}
+function requireResearchConsent_(p){
+ if(p.studyMode!=='research')return;
+ if(!researchEnabled_())throw new Error('RESEARCH_NOT_APPROVED');
+ var version=PropertiesService.getScriptProperties().getProperty('RESEARCH_CONSENT_VERSION'),participant=researchParticipant_(p.participantId,'research');
+ if(!participant||participant.consent_status!=='consented'||p.consent_version!==version||participant.consent_version!==version||p.consented_at!==participant.consented_at||!p.app_version||(p.schemaType!=='study_event'&&(!Number.isFinite(Date.parse(p.startedAt))||Date.parse(p.startedAt)<Date.parse(p.consented_at))))throw new Error('CONSENT_REQUIRED');
+}
+function hasResearchConsent_(p){try{requireResearchConsent_(p);return true;}catch(e){return false;}}
+function researchSafe_(v){return typeof v==='string'&&/^[=+@\-\t\r\n]/.test(v)?"'"+v:v===null||v===undefined?'':v;}
+function researchUpsert_(name,row,match,timeIndex){var s=sheet_(name),data=s.getDataRange().getValues();for(var i=1;i<data.length;i++)if(match(data[i])){if(!timeIndex||String(row[timeIndex])>=String(data[i][timeIndex]))s.getRange(i+1,1,1,row.length).setValues([row.map(researchSafe_)]);return;}s.appendRow(row.map(researchSafe_));}
+function researchValidateEvent_(p){
+ if(p.schemaType!=='study_event'||!/^[a-zA-Z0-9-]{16,80}$/.test(p.id||'')||!/^[a-zA-Z0-9-]{16,80}$/.test(p.participantId||'')||!['test','research'].includes(p.studyMode)||!['mode1','mode2','overall','participation'].includes(p.gameMode)||typeof p.chapter!=='string'||p.chapter.length>64||typeof p.app_version!=='string'||p.app_version.length>80||!Number.isFinite(Date.parse(p.submitted_at))||Date.parse(p.submitted_at)>Date.now()+300000||!['answered','skipped','unanswered'].includes(p.response_status))throw new Error('INVALID_STUDY_EVENT');
+ if(!['consent','background','chapter_rating','experience_feedback','withdrawal','survey','comparison_view'].includes(p.event_type))throw new Error('INVALID_STUDY_EVENT');
+ if(['chapter_rating','experience_feedback'].includes(p.event_type)&&!/^[a-zA-Z0-9-]{16,80}$/.test(p.scope_id||''))throw new Error('INVALID_SCOPE');
+ if(p.event_type==='survey')validateSurvey_(p);
+ if(p.event_type==='comparison_view'){if(p.gameMode!=='mode2'||!/^[a-zA-Z0-9-]{16,80}$/.test(p.session_id||'')||p.full_comparison_viewed!==true||typeof p.other_answers_available!=='boolean'||!Number.isInteger(p.valid_participant_count)||p.valid_participant_count<1||p.aggregation_policy!=='latest_completed_participant_v2')throw new Error('INVALID_COMPARISON_VIEW');definition_(p);}
+ if(p.event_type==='chapter_rating'&&(p.response_status==='answered'?(!Number.isInteger(p.visual_helpfulness)||p.visual_helpfulness<1||p.visual_helpfulness>5):p.visual_helpfulness!==null))throw new Error('INVALID_RATING');
+ if(p.event_type==='experience_feedback'&&(p.response_status==='answered'?(typeof p.feedback_text!=='string'||!p.feedback_text.trim()||p.feedback_text.length>2000):p.feedback_text!==null))throw new Error('INVALID_FEEDBACK');
+ if(p.event_type==='background'){
+  if(![null,'japanese_native','chinese_native','other'].includes(p.language_background)||![null,'not_applicable','none','under_1_year','1_3_years','3_5_years','over_5_years'].includes(p.japanese_learning_experience))throw new Error('INVALID_BACKGROUND');
+  if(p.response_status!=='answered'&&(p.language_background!==null||p.japanese_learning_experience!==null))throw new Error('INVALID_BACKGROUND');
+ }
+ if(p.event_type==='consent'&&(p.consent_given!==true||p.response_status!=='answered'||typeof p.consent_version!=='string'||p.consent_version.length>100||!Number.isFinite(Date.parse(p.consented_at))||Date.parse(p.consented_at)>Date.parse(p.submitted_at)+5000))throw new Error('INVALID_CONSENT');
+}
+function saveStudyEvent_(request){
+ var p=request.response;researchValidateEvent_(p);if(typeof request.participantKey!=='string'||!/^[a-zA-Z0-9-]{32,150}$/.test(request.participantKey))throw new Error('INVALID_KEY');
+ if(p.studyMode==='research'&&p.event_type!=='withdrawal'){
+  if(p.event_type==='consent'){if(!researchEnabled_()||p.consent_version!==PropertiesService.getScriptProperties().getProperty('RESEARCH_CONSENT_VERSION'))throw new Error('RESEARCH_NOT_APPROVED');}
+  else requireResearchConsent_(p);
+ }
+ var lock=LockService.getScriptLock();lock.waitLock(20000);try{
+  if(p.studyMode==='research'&&!['consent','withdrawal'].includes(p.event_type))requireResearchConsent_(p);
+  var identity=rows_('_Identities').filter(function(r){return r[0]===p.participantId;})[0],hashed=hash_(request.participantKey);if(identity&&identity[1]!==hashed)throw new Error('IDENTITY_MISMATCH');
+  if(!identity)sheet_('_Identities').appendRow([p.participantId,hashed]);
+  if(rows_('ResearchAudit').some(function(r){return r[0]===p.id;}))return;
+  var clean=JSON.parse(JSON.stringify(p));delete clean.local_only;delete clean.sync;
+  if(p.event_type==='survey')saveSurveyRows_(p);
+  else if(['consent','background','withdrawal'].includes(p.event_type)){
+   var prior=researchParticipant_(p.participantId,p.studyMode)||{},state=Object.assign({},prior,{participant_id:p.participantId,study_mode:p.studyMode,app_version:p.app_version});
+   if(p.event_type==='consent'&&String(p.submitted_at)>=String(prior.consent_event_at||prior.withdrawn_at||'')){state.consent_version=p.consent_version;state.consented_at=p.consented_at;state.consent_status='consented';state.withdrawn_at=null;state.consent_event_at=p.submitted_at;}
+   if(p.event_type==='withdrawal'&&String(p.submitted_at)>=String(prior.consent_event_at||'')){state.consent_status='withdrawn';state.withdrawn_at=p.submitted_at;state.consent_event_at=p.submitted_at;}
+   if(p.event_type==='background'&&String(p.submitted_at)>=String(prior.background_submitted_at||'')){state.language_background=p.language_background;state.japanese_learning_experience=p.japanese_learning_experience;state.background_status=p.response_status;state.background_submitted_at=p.submitted_at;}
+   state.updated_at=[p.submitted_at,prior.updated_at||''].sort().pop();
+   researchUpsert_('Participants',[state.participant_id,state.study_mode,state.consent_version,state.consented_at,state.consent_status,state.withdrawn_at,state.language_background,state.japanese_learning_experience,state.background_status,state.updated_at,state.app_version,JSON.stringify(state)],function(r){return r[0]===p.participantId&&r[1]===p.studyMode;});
+  }else if(p.event_type==='chapter_rating')researchUpsert_('ChapterRatings',[p.id,p.participantId,p.studyMode,p.gameMode,p.chapter,p.visual_helpfulness,p.response_status,p.submitted_at,p.app_version,p.scope_id,p.consent_version,p.consented_at],function(r){return r[1]===p.participantId&&r[2]===p.studyMode&&r[9]===p.scope_id;},7);
+  else if(p.event_type==='experience_feedback')researchUpsert_('ExperienceFeedback',[p.id,p.participantId,p.studyMode,p.feedback_text,p.response_status,p.submitted_at,p.app_version,p.scope_id,p.consent_version,p.consented_at],function(r){return r[1]===p.participantId&&r[2]===p.studyMode&&r[7]===p.scope_id;},5);
+  sheet_('ResearchAudit').appendRow([p.id,new Date().toISOString(),p.participantId,p.studyMode,p.event_type,p.gameMode,p.chapter,p.response_status,p.app_version,JSON.stringify(clean)].map(researchSafe_));SpreadsheetApp.flush();
+ }finally{lock.releaseLock();}
+}
+function researchTrialExtras_(p){
+ var out={};['session_id','startedAt','consent_version','consented_at','app_version','tutorial_completed','tutorial_version','tutorial_status','reference_audio_play_count','learner_audio_play_count','reference_comparison_used','reference_before_visual_count','reference_after_visual_count','learner_before_visual_count','learner_after_visual_count'].forEach(function(key){if(p[key]!==undefined)out[key]=p[key];});return out;
+}
+function targetClickAnalysis_(p,d){
+ var rows=[],seen={},errors=0,order=0;var targets=d.targets||[];
+ (p.events||[]).forEach(function(e){if(e.kind!=='kana')return;order++;var correct=targets.includes(e.index),review=!!seen[e.index];rows.push({position:e.index,click_order:order,correct:correct,relative_ms:e.atMs,review:review,first_identification:correct&&!review,errors_preceding:errors});if(correct)seen[e.index]=true;else errors++;});return rows;
+}
+// Owner-only derived views. Existing raw tables are read, never rewritten.
+function refreshResearchAnalysis_(){
+ var ss=spreadsheet_(),trialHeaders=['submission_id','participant_id','study_mode','game_mode','chapter','recording_id','level_id','level_version','audio_play_count','listened_ms','card_view_count','card_close_count','completion_status','tutorial_completed','tutorial_version','app_version','consent_version','consented_at','consent_verified','quality_flag_json','reference_audio_play_count','learner_audio_play_count','reference_comparison_used'],clickHeaders=['submission_id','participant_id','study_mode','recording_id','level_id','level_version','target_position','click_order','correct','relative_ms','review','first_identification','errors_preceding'];
+ var trials=[],clicks=[];['Mode1Raw','Raw'].forEach(function(name){rows_(name).forEach(function(row){try{var p=JSON.parse(row[name==='Mode1Raw'?19:15]),verified=false;try{if(p.studyMode==='research'){requireResearchConsent_(p);verified=true;}}catch(e){}
+ trials.push([p.id,p.participantId,p.studyMode,p.gameMode||'mode2',p.chapter||'exploration',p.recordingId,p.levelId,p.levelVersion,p.audioPlayCount,p.listenedMs,p.cardViewCount,p.cardCloseCount,p.completionStatus||(p.skipped?'skipped':p.completed?'completed':'unknown'),p.tutorial_completed,p.tutorial_version,p.app_version,p.consent_version,p.consented_at,verified,JSON.stringify(p.quality_flag||[]),p.reference_audio_play_count,p.learner_audio_play_count,p.reference_comparison_used]);
+ if(name==='Mode1Raw')targetClickAnalysis_(p,p.mode1Definition||{}).forEach(function(c){clicks.push([p.id,p.participantId,p.studyMode,p.recordingId,p.levelId,p.levelVersion,c.position,c.click_order,c.correct,c.relative_ms,c.review,c.first_identification,c.errors_preceding]);});
+ }catch(e){}});});
+ [['TrialAnalysis',trialHeaders,trials],['TargetClickAnalysis',clickHeaders,clicks]].forEach(function(spec){var s=ss.getSheetByName(spec[0]);if(s&&JSON.stringify(s.getDataRange().getValues()[0])!==JSON.stringify(spec[1]))throw new Error('ANALYSIS_HEADER_MISMATCH:'+spec[0]);if(!s)s=ss.insertSheet(spec[0]);s.clearContents();s.appendRow(spec[1]);spec[2].forEach(function(row){s.appendRow(row.map(researchSafe_));});s.setFrozenRows(1);});
+}
+
+
+// ===== Surveys.gs =====
+function setupSurveyExtension(){return setupSurveyExtension_();}
+// Additive only: run setupSurveyExtension once, then deploy a new Web App version.
+var SURVEY_HEADERS_=['response_id','participant_id','session_id','mode','survey_type','chapter','question_id','question_version','answer_value','free_text','completed_level_count','timestamp','dataset_type','response_status','comparison_viewed','other_answers_available','app_version','consent_version','consented_at','payload_json','submission_id'];
+var SURVEY_QUESTIONS_={vowelChallenge:['m1_chapter_vowel'],accent:['m1_chapter_accent'],mora:['m1_chapter_mora'],mode1:['m1_notice','m1_location','m1_understand'],mode2:['m2_express','m2_diversity','m2_notice']};
+function setupSurveyExtension_(){var ss=spreadsheet_(),s=ss.getSheetByName('SurveyResponses');if(!s){s=ss.insertSheet('SurveyResponses');s.appendRow(SURVEY_HEADERS_);s.setFrozenRows(1);}else if(JSON.stringify(s.getDataRange().getValues()[0])!==JSON.stringify(SURVEY_HEADERS_))throw new Error('SURVEY_HEADER_MISMATCH');}
+function validateSurvey_(p){
+ var ids=SURVEY_QUESTIONS_[p.survey_type==='chapter'?p.chapter:p.gameMode];
+ if(!['mode1','mode2'].includes(p.gameMode)||!['chapter','overall'].includes(p.survey_type)||(p.survey_type==='chapter'&&(p.gameMode!=='mode1'||!['vowelChallenge','accent','mora'].includes(p.chapter)))||(p.survey_type==='overall'&&p.chapter!=='not_applicable')||!/^[a-zA-Z0-9-]{16,80}$/.test(p.session_id||'')||p.scope_id!==p.session_id||!['2026-11-28-v1','2026-11-28-v2'].includes(p.question_version)||!ids||!Array.isArray(p.answers)||p.answers.length!==ids.length||!Number.isInteger(p.completed_level_count)||p.completed_level_count<0||typeof p.free_text!=='string'||p.free_text.length>2000)throw new Error('INVALID_SURVEY');
+ if(p.gameMode==='mode2'&&(p.comparison_viewed!==true||![true,false,null].includes(p.other_answers_available)))throw new Error('INVALID_COMPARISON');
+ if(p.full_comparison_viewed!==undefined&&p.full_comparison_viewed!==null&&typeof p.full_comparison_viewed!=='boolean')throw new Error('INVALID_COMPARISON');
+ p.answers.forEach(function(a,i){if(a.question_id!==ids[i]||(p.response_status==='answered'?!(a.answer_value==='cannot_judge'||Number.isInteger(a.answer_value)&&a.answer_value>=1&&a.answer_value<=5):a.answer_value!=='unanswered'))throw new Error('INVALID_SURVEY_ANSWER');});
+}
+function saveSurveyRows_(p){
+ // Called inside the existing identity/consent-checked script lock. Stable scope prevents double counting even under a new retry ID.
+ var existing=rows_('SurveyResponses').filter(function(r){return r[1]===p.participantId&&r[2]===p.session_id&&r[3]===p.gameMode&&r[4]===p.survey_type&&r[5]===p.chapter&&r[7]===p.question_version&&r[12]===p.studyMode;});
+ p.answers.forEach(function(a){if(existing.some(function(r){return r[6]===a.question_id;}))return;
+ sheet_('SurveyResponses').appendRow([p.id+'-'+a.question_id,p.participantId,p.session_id,p.gameMode,p.survey_type,p.chapter,a.question_id,p.question_version,a.answer_value,p.free_text,p.completed_level_count,p.submitted_at,p.studyMode,p.response_status,p.comparison_viewed,p.other_answers_available,p.app_version,p.consent_version,p.consented_at,JSON.stringify(p),p.id].map(researchSafe_));});
+}
+
+
+
+// ===== Levels.gs =====
+var LEVEL_MANIFEST = [
+  {
+    "levelId": "kusuri",
+    "recordingId": "kusuri-recording-v1",
+    "defaultAccent": [
+      "low",
+      "high",
+      "high"
+    ],
+    "characters": [
+      {
+        "text": "く",
+        "patterns": [
+          "ku-custom",
+          "pattern-souki-ku",
+          "seidaku-ku-to-gu"
+        ]
+      },
+      {
+        "text": "す",
+        "patterns": [
+          "pattern-u-su",
+          "pattern-souki-su",
+          "seidaku-su-to-zu"
+        ]
+      },
+      {
+        "text": "り",
+        "patterns": [
+          "pattern-rn-308a"
+        ]
+      }
+    ],
+    "qualityCheck": null,
+    "levelVersion": "2b87a87e96488783"
+  },
+  {
+    "levelId": "9e584fe5-6873-4db1-9b09-d75c806d5bb4",
+    "recordingId": "652a38c4-4f16-47af-a88f-7a69e2d4b58a",
+    "defaultAccent": [
+      "low",
+      "high",
+      "high",
+      "low",
+      "low"
+    ],
+    "characters": [
+      {
+        "text": "ゆ",
+        "patterns": [
+          "pattern-u-yu"
+        ]
+      },
+      {
+        "text": "で",
+        "patterns": [
+          "seidaku-de-to-te"
+        ]
+      },
+      {
+        "text": "た",
+        "patterns": [
+          "pattern-souki-ta",
+          "seidaku-ta-to-da",
+          "pattern-a-ta"
+        ]
+      },
+      {
+        "text": "ま",
+        "patterns": [
+          "pattern-a-ma"
+        ]
+      },
+      {
+        "text": "ご",
+        "patterns": [
+          "seidaku-go-to-ko"
+        ]
+      }
+    ],
+    "qualityCheck": null,
+    "levelVersion": "78f09354599994a6"
+  },
+  {
+    "levelId": "130bfe9f-865c-4bf5-a2de-30e514330402",
+    "recordingId": "70998250-cba8-40a1-99a3-d65ce1a72243",
+    "defaultAccent": [
+      "low",
+      "high",
+      "high",
+      "low",
+      "low"
+    ],
+    "characters": [
+      {
+        "text": "か",
+        "patterns": [
+          "pattern-souki-ka",
+          "seidaku-ka-to-ga",
+          "pattern-a-ka",
+          "pattern-a-seidaku-ka-ga"
+        ]
+      },
+      {
+        "text": "り",
+        "patterns": [
+          "pattern-rn-308a"
+        ]
+      },
+      {
+        "text": "きゅ",
+        "patterns": [
+          "seidaku-kyu-to-gyu"
+        ]
+      },
+      {
+        "text": "ら",
+        "patterns": [
+          "pattern-a-ra",
+          "pattern-rn-3089"
+        ]
+      },
+      {
+        "text": "む",
+        "patterns": [
+          "pattern-u-mu"
+        ]
+      }
+    ],
+    "qualityCheck": null,
+    "levelVersion": "f9d23f0cdc8b9cca"
+  },
+  {
+    "levelId": "b106206b-f825-464f-8cdc-bcd665c2c591",
+    "recordingId": "5b658ae3-0561-4d68-8296-7b271fee110d",
+    "defaultAccent": [
+      "low",
+      "high",
+      "high",
+      "high",
+      "high",
+      "low",
+      "low"
+    ],
+    "characters": [
+      {
+        "text": "え",
+        "patterns": []
+      },
+      {
+        "text": "ん",
+        "patterns": []
+      },
+      {
+        "text": "ぴ",
+        "patterns": [
+          "seidaku-pi-to-hi",
+          "seidaku-pi-to-bi",
+          "pattern-souki-pi"
+        ]
+      },
+      {
+        "text": "つ",
+        "patterns": [
+          "pattern-u-tsu",
+          "pattern-souki-tsu",
+          "seidaku-tsu-to-du"
+        ]
+      },
+      {
+        "text": "け",
+        "patterns": [
+          "pattern-souki-ke",
+          "seidaku-ke-to-ge"
+        ]
+      },
+      {
+        "text": "ず",
+        "patterns": [
+          "seidaku-zu-to-su",
+          "pattern-u-zu"
+        ]
+      },
+      {
+        "text": "り",
+        "patterns": [
+          "pattern-rn-308a"
+        ]
+      }
+    ],
+    "qualityCheck": null,
+    "levelVersion": "f379b355fbd8a66e"
+  },
+  {
+    "levelId": "723b0cae-9b95-47ff-895b-cc458170fe9f",
+    "recordingId": "5a92ba5b-2ef7-4f4d-be23-a9b53fc5e5f8",
+    "defaultAccent": [
+      "low",
+      "high",
+      "high",
+      "high",
+      "high",
+      "high",
+      "high"
+    ],
+    "characters": [
+      {
+        "text": "ひ",
+        "patterns": [
+          "pattern-souki-hi",
+          "seidaku-hi-to-bi",
+          "seidaku-hi-to-pi"
+        ]
+      },
+      {
+        "text": "な",
+        "patterns": [
+          "pattern-a-na",
+          "pattern-rn-306a"
+        ]
+      },
+      {
+        "text": "ん",
+        "patterns": []
+      },
+      {
+        "text": "こ",
+        "patterns": [
+          "pattern-souki-ko",
+          "seidaku-ko-to-go"
+        ]
+      },
+      {
+        "text": "う",
+        "patterns": [
+          "pattern-u-u"
+        ]
+      },
+      {
+        "text": "ど",
+        "patterns": [
+          "seidaku-do-to-to"
+        ]
+      },
+      {
+        "text": "う",
+        "patterns": [
+          "pattern-u-u"
+        ]
+      }
+    ],
+    "qualityCheck": null,
+    "levelVersion": "df9ae417f4ecdc96"
+  },
+  {
+    "levelId": "748ed832-3394-4d4f-98b2-530859285522",
+    "recordingId": "90dc3fc5-b51f-4b51-8c01-e9c0495fdf4f",
+    "defaultAccent": [
+      "low",
+      "high",
+      "high",
+      "high",
+      "high"
+    ],
+    "characters": [
+      {
+        "text": "か",
+        "patterns": [
+          "pattern-souki-ka",
+          "seidaku-ka-to-ga",
+          "pattern-a-ka",
+          "pattern-a-seidaku-ka-ga"
+        ]
+      },
+      {
+        "text": "の",
+        "patterns": [
+          "pattern-rn-306e"
+        ]
+      },
+      {
+        "text": "う",
+        "patterns": [
+          "pattern-u-u"
+        ]
+      },
+      {
+        "text": "せ",
+        "patterns": [
+          "pattern-souki-se",
+          "seidaku-se-to-ze"
+        ]
+      },
+      {
+        "text": "い",
+        "patterns": []
+      }
+    ],
+    "qualityCheck": null,
+    "levelVersion": "ad4f95ae7bb571c8"
+  },
+  {
+    "levelId": "934513ad-cb65-4fce-bfb8-04f86a959b03",
+    "recordingId": "794eb6e7-a06c-4bf0-8730-69e6e798f5a5",
+    "defaultAccent": [
+      "low",
+      "high",
+      "high",
+      "high",
+      "high",
+      "high",
+      "low",
+      "low"
+    ],
+    "characters": [
+      {
+        "text": "ぼ",
+        "patterns": [
+          "seidaku-bo-to-ho",
+          "seidaku-bo-to-po"
+        ]
+      },
+      {
+        "text": "う",
+        "patterns": [
+          "pattern-u-u"
+        ]
+      },
+      {
+        "text": "さ",
+        "patterns": [
+          "pattern-souki-sa",
+          "seidaku-sa-to-za",
+          "pattern-a-sa"
+        ]
+      },
+      {
+        "text": "い",
+        "patterns": []
+      },
+      {
+        "text": "く",
+        "patterns": [
+          "ku-custom",
+          "pattern-souki-ku",
+          "seidaku-ku-to-gu"
+        ]
+      },
+      {
+        "text": "ん",
+        "patterns": []
+      },
+      {
+        "text": "れ",
+        "patterns": [
+          "pattern-rn-308c"
+        ]
+      },
+      {
+        "text": "ん",
+        "patterns": []
+      }
+    ],
+    "qualityCheck": null,
+    "levelVersion": "4773aacd93908e36"
+  },
+  {
+    "levelId": "tutorial-mode2-curriculum",
+    "recordingId": "tutorial-mode2-curriculum-recording-v1",
+    "defaultAccent": [
+      "low",
+      "high",
+      "high",
+      "low",
+      "low"
+    ],
+    "characters": [
+      {
+        "text": "か",
+        "patterns": [
+          "pattern-souki-ka",
+          "seidaku-ka-to-ga",
+          "pattern-a-ka",
+          "pattern-a-seidaku-ka-ga"
+        ]
+      },
+      {
+        "text": "り",
+        "patterns": [
+          "pattern-rn-308a"
+        ]
+      },
+      {
+        "text": "きゅ",
+        "patterns": [
+          "seidaku-kyu-to-gyu"
+        ]
+      },
+      {
+        "text": "ら",
+        "patterns": [
+          "pattern-a-ra",
+          "pattern-rn-3089"
+        ]
+      },
+      {
+        "text": "む",
+        "patterns": [
+          "pattern-u-mu"
+        ]
+      }
+    ],
+    "qualityCheck": null,
+    "levelVersion": "571edff2e4ac331e"
+  }
+];
+var MODE1_MANIFEST = [
+  {
+    "levelId": "kusuri",
+    "recordingId": "kusuri-recording-v1",
+    "levelVersion": "aa27bdb178451b5a",
+    "definition": {
+      "scoring": "selection",
+      "targets": [
+        0
+      ],
+      "characters": [
+        {
+          "text": "く"
+        },
+        {
+          "text": "す"
+        },
+        {
+          "text": "り"
+        }
+      ],
+      "patternChoices": [
+        "ku-custom",
+        null,
+        null
+      ]
+    }
+  },
+  {
+    "levelId": "builtin-accent",
+    "recordingId": "builtin-accent-recording-v1",
+    "levelVersion": "unscored-v1",
+    "definition": {
+      "scoring": "none",
+      "characters": [
+        {
+          "text": "か"
+        },
+        {
+          "text": "り"
+        },
+        {
+          "text": "きゅ"
+        },
+        {
+          "text": "ら"
+        },
+        {
+          "text": "む"
+        }
+      ]
+    }
+  },
+  {
+    "levelId": "builtin-mora",
+    "recordingId": "builtin-mora-recording-v1",
+    "levelVersion": "unscored-v1",
+    "definition": {
+      "scoring": "none",
+      "characters": [
+        {
+          "text": "か"
+        },
+        {
+          "text": "り"
+        },
+        {
+          "text": "きゅ"
+        },
+        {
+          "text": "ら"
+        },
+        {
+          "text": "む"
+        }
+      ]
+    }
+  },
+  {
+    "levelId": "tutorial-kusuri",
+    "recordingId": "kusuri-recording-v1",
+    "levelVersion": "b2f0ee54342b75f8",
+    "definition": {
+      "scoring": "selection",
+      "characters": [
+        {
+          "text": "く"
+        },
+        {
+          "text": "す"
+        },
+        {
+          "text": "り"
+        }
+      ],
+      "targets": [
+        0
+      ],
+      "patternChoices": [
+        "ku-custom",
+        null,
+        null
+      ]
+    }
+  },
+  {
+    "levelId": "tutorial-karada",
+    "recordingId": "tutorial-karada-recording-v1",
+    "levelVersion": "0373168f5f11a3ca",
+    "definition": {
+      "scoring": "pattern",
+      "characters": [
+        {
+          "text": "か"
+        },
+        {
+          "text": "ら"
+        },
+        {
+          "text": "だ"
+        }
+      ],
+      "pitch": [
+        "high",
+        "low",
+        "low"
+      ]
+    }
+  },
+  {
+    "levelId": "tutorial-ranpu",
+    "recordingId": "tutorial-ranpu-recording-v1",
+    "levelVersion": "0323767098b3aeb3",
+    "definition": {
+      "scoring": "rhythm",
+      "characters": [
+        {
+          "text": "ら"
+        },
+        {
+          "text": "ん"
+        },
+        {
+          "text": "ぷ"
+        }
+      ],
+      "beats": [
+        1,
+        1,
+        2
+      ],
+      "blanks": [
+        false,
+        false
+      ]
+    }
+  },
+  {
+    "levelId": "08077b62-c9ae-40f1-b7de-3a7b7af0e0e7",
+    "recordingId": "256456a5-95df-48a0-b46f-f19480f2e24b",
+    "levelVersion": "52b81a7ff482f241",
+    "definition": {
+      "scoring": "rhythm",
+      "characters": [
+        {
+          "text": "け"
+        },
+        {
+          "text": "い"
+        },
+        {
+          "text": "ぞ"
+        },
+        {
+          "text": "く"
+        },
+        {
+          "text": "て"
+        },
+        {
+          "text": "き"
+        },
+        {
+          "text": "に"
+        }
+      ],
+      "beats": [
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "blanks": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  },
+  {
+    "levelId": "120f86f6-fcb3-4d15-bb26-0a1a50a950f2",
+    "recordingId": "f790db38-042f-47f7-a8e0-dab2b8a1f277",
+    "levelVersion": "1448baee6459642e",
+    "definition": {
+      "scoring": "rhythm",
+      "characters": [
+        {
+          "text": "しょ"
+        },
+        {
+          "text": "う"
+        },
+        {
+          "text": "し"
+        },
+        {
+          "text": "ん"
+        }
+      ],
+      "beats": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "blanks": [
+        false,
+        false,
+        false
+      ]
+    }
+  },
+  {
+    "levelId": "cfc14c7e-c144-43b9-8fa4-507d6d325c4e",
+    "recordingId": "aa55eaf3-c837-4a10-b97e-b269e959cddb",
+    "levelVersion": "8dabaa310ba60629",
+    "definition": {
+      "scoring": "selection",
+      "characters": [
+        {
+          "text": "い"
+        },
+        {
+          "text": "ち"
+        },
+        {
+          "text": "ぶ"
+        }
+      ],
+      "targets": [
+        2
+      ],
+      "patternChoices": [
+        null,
+        null,
+        "pattern-u-bu"
+      ]
+    }
+  },
+  {
+    "levelId": "c7c1772c-815a-43aa-8d70-4ffb0a67719e",
+    "recordingId": "8655c73f-0913-4376-980d-98a064fe9079",
+    "levelVersion": "504f886c57df744f",
+    "definition": {
+      "scoring": "pattern",
+      "characters": [
+        {
+          "text": "く"
+        },
+        {
+          "text": "す"
+        },
+        {
+          "text": "り"
+        }
+      ],
+      "pitch": [
+        "low",
+        "high",
+        "low"
+      ]
+    }
+  },
+  {
+    "levelId": "70bb338d-6da5-4069-8764-06f031ff9ea1",
+    "recordingId": "69723208-45e6-4d80-9378-762ff51292b2",
+    "levelVersion": "9daa21b6967ee632",
+    "definition": {
+      "scoring": "rhythm",
+      "characters": [
+        {
+          "text": "か"
+        },
+        {
+          "text": "り"
+        },
+        {
+          "text": "きゅ"
+        },
+        {
+          "text": "ら"
+        },
+        {
+          "text": "む"
+        }
+      ],
+      "beats": [
+        1,
+        1,
+        1,
+        2,
+        1
+      ],
+      "blanks": [
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  },
+  {
+    "levelId": "957231e2-93cb-446f-bea0-5618723092e7",
+    "recordingId": "957231e2-93cb-446f-bea0-5618723092e7-recording-v1",
+    "levelVersion": "7b94dd865b4cc21c",
+    "definition": {
+      "scoring": "selection",
+      "characters": [
+        {
+          "text": "ぱ"
+        },
+        {
+          "text": "い"
+        },
+        {
+          "text": "ろ"
+        },
+        {
+          "text": "っ"
+        },
+        {
+          "text": "と"
+        }
+      ],
+      "targets": [
+        0
+      ],
+      "patternChoices": [
+        "seidaku-pa-to-ba",
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  {
+    "levelId": "77701bec-890c-40b5-a506-5fc07d31edf5",
+    "recordingId": "77701bec-890c-40b5-a506-5fc07d31edf5-recording-v1",
+    "levelVersion": "3ef4e01de664aeec",
+    "definition": {
+      "scoring": "selection",
+      "characters": [
+        {
+          "text": "え"
+        },
+        {
+          "text": "ん"
+        },
+        {
+          "text": "ぴ"
+        },
+        {
+          "text": "つ"
+        },
+        {
+          "text": "け"
+        },
+        {
+          "text": "ず"
+        },
+        {
+          "text": "り"
+        }
+      ],
+      "targets": [
+        2
+      ],
+      "patternChoices": [
+        null,
+        null,
+        "seidaku-pi-to-bi",
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  {
+    "levelId": "3ed1e5ee-cf5a-457b-be09-f398937cb33f",
+    "recordingId": "f6536080-ac3b-4965-9748-e6d591ee6250",
+    "levelVersion": "66307f9585b07e8d",
+    "definition": {
+      "scoring": "pattern",
+      "characters": [
+        {
+          "text": "き"
+        },
+        {
+          "text": "ん"
+        },
+        {
+          "text": "め"
+        },
+        {
+          "text": "だ"
+        },
+        {
+          "text": "る"
+        }
+      ],
+      "pitch": [
+        "low",
+        "high",
+        "high",
+        "high",
+        "low"
+      ]
+    }
+  },
+  {
+    "levelId": "19026ae6-0e0d-4ade-b6c5-5133fb0c7a4e",
+    "recordingId": "3217e966-f52b-4bd6-aa96-ff3b829e3a8b",
+    "levelVersion": "04cfe6298f9d4c4c",
+    "definition": {
+      "scoring": "selection",
+      "characters": [
+        {
+          "text": "た"
+        },
+        {
+          "text": "か"
+        },
+        {
+          "text": "ま"
+        },
+        {
+          "text": "っ"
+        },
+        {
+          "text": "て"
+        },
+        {
+          "text": "い"
+        },
+        {
+          "text": "る"
+        }
+      ],
+      "targets": [
+        0,
+        4
+      ],
+      "patternChoices": [
+        "pattern-souki-ta",
+        null,
+        null,
+        null,
+        "seidaku-te-to-de",
+        null,
+        null
+      ]
+    }
+  },
+  {
+    "levelId": "bdc876d0-13be-424f-b700-ba542120b1c3",
+    "recordingId": "eef6a689-4ebe-49a4-80cb-f5f71765ef1a",
+    "levelVersion": "f98a9dd19cbe81e0",
+    "definition": {
+      "scoring": "selection",
+      "characters": [
+        {
+          "text": "で"
+        },
+        {
+          "text": "て"
+        },
+        {
+          "text": "い"
+        },
+        {
+          "text": "ま"
+        },
+        {
+          "text": "す"
+        }
+      ],
+      "targets": [
+        0,
+        1
+      ],
+      "patternChoices": [
+        "seidaku-de-to-te",
+        "pattern-souki-te",
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  {
+    "levelId": "ea472ee3-9db9-43e2-b787-d7fa42009799",
+    "recordingId": "83781f7b-313c-4c51-9b4d-2859f5a3d667",
+    "levelVersion": "f7fc6b06e59914bc",
+    "definition": {
+      "scoring": "pattern",
+      "characters": [
+        {
+          "text": "と"
+        },
+        {
+          "text": "お"
+        },
+        {
+          "text": "り"
+        },
+        {
+          "text": "み"
+        },
+        {
+          "text": "ち"
+        }
+      ],
+      "pitch": [
+        "high",
+        "low",
+        "low",
+        "low",
+        "low"
+      ]
+    }
+  },
+  {
+    "levelId": "1abdab28-d83c-40cc-82d2-384321267575",
+    "recordingId": "117ccf3f-2680-4de8-8333-489b449b0a6d",
+    "levelVersion": "483cb3add10e3798",
+    "definition": {
+      "scoring": "selection",
+      "characters": [
+        {
+          "text": "ひ"
+        },
+        {
+          "text": "か"
+        },
+        {
+          "text": "く"
+        },
+        {
+          "text": "て"
+        },
+        {
+          "text": "き"
+        },
+        {
+          "text": "に"
+        }
+      ],
+      "targets": [
+        1,
+        3
+      ],
+      "patternChoices": [
+        null,
+        "pattern-a-seidaku-ka-ga",
+        null,
+        "seidaku-te-to-de",
+        null,
+        null
+      ]
+    }
+  },
+  {
+    "levelId": "ff460681-8a51-46da-a189-1bf8f0a6fdb0",
+    "recordingId": "c80dbef5-61bb-4924-9371-ebe469c23fcc",
+    "levelVersion": "2910f48fbbbba895",
+    "definition": {
+      "scoring": "pattern",
+      "characters": [
+        {
+          "text": "ひ"
+        },
+        {
+          "text": "な"
+        },
+        {
+          "text": "ん"
+        },
+        {
+          "text": "こ"
+        },
+        {
+          "text": "う"
+        },
+        {
+          "text": "ど"
+        },
+        {
+          "text": "う"
+        }
+      ],
+      "pitch": [
+        "high",
+        "low",
+        "low",
+        "high",
+        "high",
+        "low",
+        "low"
+      ]
+    }
+  },
+  {
+    "levelId": "86eaa3b0-bf9b-42b9-8504-78fd1ea435fd",
+    "recordingId": "56e4affb-53fe-424b-bdd6-8f221c9e6766",
+    "levelVersion": "05d49d0d92788837",
+    "definition": {
+      "scoring": "pattern",
+      "characters": [
+        {
+          "text": "け"
+        },
+        {
+          "text": "い"
+        },
+        {
+          "text": "は"
+        },
+        {
+          "text": "つ"
+        },
+        {
+          "text": "か"
+        },
+        {
+          "text": "つ"
+        },
+        {
+          "text": "ど"
+        },
+        {
+          "text": "う"
+        }
+      ],
+      "pitch": [
+        "low",
+        "high",
+        "high",
+        "high",
+        "low",
+        "high",
+        "high",
+        "high"
+      ]
+    }
+  }
+];
+
+
+// ===== ResearchGuide.gs =====
+// Owner-only helper. Adds a first-page guide; never changes research data or sharing.
+// Copy this file into the existing bound Apps Script project and run installResearchGuide_ once.
+// This private function does not require a new Web App deployment.
+function installResearchGuide_(){
+ var ss=spreadsheet_(),name='00_使用说明',sheet=ss.getSheetByName(name);
+ if(sheet&&sheet.getLastRow()>0){ss.setActiveSheet(sheet);ss.moveActiveSheet(1);return '说明页已存在，保留原内容并移到第一位。';}
+ if(!sheet)sheet=ss.insertSheet(name);
+ var rows=[
+  [
+    "研究数据使用说明｜先看这里",
+    "",
+    ""
+  ],
+  [
+    "要做什么",
+    "去哪里 / 重点列",
+    "说明"
+  ],
+  [
+    "一、先区分模式和数据用途",
+    "",
+    ""
+  ],
+  [
+    "test 与 research",
+    "两张原始表都是 D study_mode",
+    "お試し = test，研究参加 = research。选择会随本次回答上传；不是按本地/GitHub网址、语言档案或是否真实玩家自动判断。"
+  ],
+  [
+    "正式收集前",
+    "游戏中的「データモード」",
+    "开始回答前选择「研究参加」。历史 test 不会自动转成 research，也不要改成正式数据来凑样本。"
+  ],
+  [
+    "Mode1 与 Mode2",
+    "Mode1Raw / Raw",
+    "Mode1 是找特征的闯关；Mode2 是表达听感。两模式独立统计，test/research 再分别统计。"
+  ],
+  [
+    "先看总体",
+    "Mode1Summary / Mode2Summary",
+    "每行对应一种 study_mode、录音、题目和版本。只含符合当前纳入规则的数据；旧版本和未登记DIY可能不在当前汇总中。"
+  ],
+  [
+    "二、查看 Mode1",
+    "",
+    ""
+  ],
+  [
+    "Mode1 汇总",
+    "Mode1Summary：A 数据用途；E 人数；F 通关数；G 通关率",
+    "再看 J 错误总次数、K 正确率、L 首次正确率、M 主动说不懂的人数。人数按每题计，不能跨题直接相加当总受试者人数。"
+  ],
+  [
+    "Mode1 当前回答",
+    "Mode1Raw：D study_mode；U word；V chapter",
+    "先按 test/research、题目和版本筛选。该表是一位参与者对同一录音/题目/版本的最新回答，不是每点击一次就一行。"
+  ],
+  [
+    "通关与作答",
+    "Mode1Raw：I completed；J correct_count；K error_count；L attempt_count；M accuracy",
+    "M 是正确次数 ÷ 有效作答次数，0.5 = 50%。重看已答对文字不计作答；答错后再次点击仍计一次。"
+  ],
+  [
+    "首次是否答对",
+    "Mode1Raw：N first_attempt_correct",
+    "TRUE = 本次挑战首次作答正确。与反复尝试后通关是两个不同指标。"
+  ],
+  [
+    "看不懂的反馈",
+    "Mode1Raw：O feedback_unclear；P feedback_clicked_at",
+    "只有主动点击「この訛りがようわかんない」才记录 TRUE。空白表示未反馈，不能当作已经理解。关闭卡片不会提交此反馈。"
+  ],
+  [
+    "录音、时间、质量",
+    "Mode1Raw：Q audio_played；R response_ms；S quality_flag_json",
+    "Q 看是否播放；R 单位毫秒，5000 = 5秒；S 看质量标记。没有标准答案的题，正确率和错误次数为空，不是0。"
+  ],
+  [
+    "追溯一次挑战",
+    "Mode1Raw / Mode1Audit：C participant_id；F level_id；G level_version；H attempt_id；T payload_json",
+    "C 是浏览器匿名ID；H 是本次挑战ID；T 是完整记录。Audit 同一 H 可能有成绩和后续反馈等多个版本，不要逐行当作新玩家。"
+  ],
+  [
+    "三、查看 Mode2",
+    "",
+    ""
+  ],
+  [
+    "Mode2 汇总",
+    "Mode2Summary：A 数据用途；E 人数；F 完成；G 跳过；H 完成率",
+    "Mode2 不设正确率。完整听感分布需要从 Raw 分析，不把群体平均当成标准答案。"
+  ],
+  [
+    "Mode2 听感选择",
+    "Raw：H noticed_json；I pattern_json；J pitch_json；K beats_json；L blanks_json",
+    "依照假名顺序保存：H 是否标记；I 具体Pattern；J 高低；K 每拍长度；L 字间附加拍。标记但没选Pattern也有效。"
+  ],
+  [
+    "Mode2 质量与原文",
+    "Raw：D study_mode；M audio_played；N response_ms；O quality_flag_json；P payload_json；Q game_mode；R completed",
+    "O 是质量标记；P 是完整回答；Q 标明 mode2。R 只是是否完成/跳过，不代表答对/答错。"
+  ],
+  [
+    "为什么原始行数比汇总人数多",
+    "quality_flag_json 与 payload_json",
+    "未播放、听得太短、作答太快、诊断记录、未登记DIY等按既定规则处理。原始记录保留，不按是否与多数人一致来删。"
+  ],
+  [
+    "四、删除、恢复与刷新",
+    "",
+    ""
+  ],
+  [
+    "只让记录退出当前统计",
+    "先备份，再在 Mode1Raw / Raw 中删除对应整条数据行",
+    "可以直接操作。先筛选并核对 study_mode、participant_id、recording_id、level_id、level_version。保留第1行表头和全部列名。"
+  ],
+  [
+    "不要只改这些地方",
+    "Summary 数字；quality_flag_json；单个成绩列",
+    "Summary 会重算；仅改单个指标、质量标记或 test/research 单元格可能与完整JSON不一致。不要用它们伪造修正或排除。"
+  ],
+  [
+    "删除 Raw 不等于彻底清除",
+    "Mode1Audit / Audit 仍有历史",
+    "当前汇总不从 Audit 自动恢复；未来分析也不能把删掉的记录重新从 Audit 算进去。建议另记删除日期、ID范围和原因。此教程没有替你删除任何记录。"
+  ],
+  [
+    "需要彻底清除某人的数据",
+    "先确认范围，再处理 Raw、Audit 和浏览器待发队列",
+    "这是另一种操作。新的回答或未接收的待发记录仍可能写入；不要为了清数据而删除 _Identities 或修改 SERVER_PEPPER。"
+  ],
+  [
+    "删行后更新显示",
+    "Apps Script：refreshMode1Summary_ / refreshMode2Summary_",
+    "游戏下次读取统计或有新提交时会重算。表内 Summary 想立即更新，就手动运行相应函数；不必重新部署。"
+  ],
+  [
+    "备份与维护",
+    "研究者的受限 Google 表格",
+    "删除前用「文件 → 下载」备份，或保留受限副本。不要改 Raw/Audit 的表名、表头和列顺序；_Identities 由程序维护。"
+  ],
+  [
+    "五、新窗口继续分析",
+    "",
+    ""
+  ],
+  [
+    "交给新聊天",
+    "项目根目录：研究数据分析衔接.md",
+    "告诉助手先读该文档和当前 Apps Script，再确认研究问题、数据范围与纳入规则。可以提供受限连接或导出的数据，不能只给Summary就推断所有听感。"
+  ],
+  [
+    "分析时先说清",
+    "Mode1或Mode2；research或test；题目/录音/版本；时间范围",
+    "一般先分析 research。跨版本、跨模式、反复挑战、质量排除和删除记录都要明确口径，不能直接把全部行混起来。"
+  ],
+  [
+    "匿名ID的边界",
+    "participant_id 是浏览器标识，不是实名账号",
+    "同一浏览器切换中/日档案仍可能是同一个匿名ID；换设备或清存储可能产生新ID。母语/实验分组目前未写入云端，不能从ID推断。"
+  ],
+  [
+    "版本与来源",
+    "说明更新：2026-11-15",
+    "依据项目当前 Code.gs、Mode1.gs、关卡清单和客户端保存逻辑编写。正式分析时以实际数据表头及当时规则为准。"
+  ]
+];
+ sheet.getRange(1,1,rows.length,3).setValues(rows).setWrap(true).setVerticalAlignment('top').setFontFamily('Arial').setFontSize(11).setFontColor('#191919').setBackground('#ffffff');
+ sheet.setColumnWidth(1,190);sheet.setColumnWidth(2,340);sheet.setColumnWidth(3,690);sheet.setFrozenRows(2);
+ sheet.getRange(1,1,1,3).merge().setBackground('#ffffff').setFontColor('#191919').setFontSize(18).setFontWeight('bold');
+ sheet.getRange(2,1,1,3).setBackground('#e5e5e5').setFontWeight('bold');
+ rows.forEach(function(row,i){if(i>1&&!row[1]&&!row[2])sheet.getRange(i+1,1,1,3).merge().setBackground('#f2f2f2').setFontWeight('bold').setFontSize(12);});
+ sheet.autoResizeRows(1,rows.length);sheet.setRowHeight(1,46);sheet.setRowHeight(2,30);
+ ss.setActiveSheet(sheet);ss.moveActiveSheet(1);SpreadsheetApp.flush();return '已在第一个工作表创建使用说明，没有修改原始数据。';
+}

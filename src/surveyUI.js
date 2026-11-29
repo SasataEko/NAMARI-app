@@ -1,4 +1,4 @@
-import {submissionNotice,boundedSubmission} from './submissionNotice.js';
+import {submissionNotice} from './submissionNotice.js';
 import {questionsFor,ratingChoicesFor,freeTextPrompts,surveyConfig,allChaptersFinished,mode2SurveyDue} from './data/surveyConfig.js';
 import {surveySession,surveyDraft,saveSurveyDraft} from './data/surveySession.js';
 import {saveStudyEvent} from './data/studyEvents.js';
@@ -25,10 +25,13 @@ export async function showSurvey({gameMode='mode1',chapter=null,studyMode='test'
  const refresh=()=>{submit.disabled=busy||questions.some(q=>!choicesForMode.some(([value])=>value===saved.answers[q.id]));};
  const finish=()=>{d.close();d.remove();active=null;resolve(saved);};
  async function send(skipped=false){if(busy)return;busy=true;refresh();actions.querySelectorAll('button').forEach(b=>b.disabled=true);fieldsets.forEach(f=>f.disabled=true);const textArea=d.querySelector('textarea');if(textArea)textArea.disabled=true;status.textContent='保存しています…';
- let success=false;try{if(!saved.payload){const current=surveySession(sessionMode),views=Object.values(current.mode2Views);saved.payload={id:saved.id,submitted_at:new Date().toISOString(),event_type:'survey',studyMode,gameMode,chapter:chapter||'not_applicable',scope_id:current.id,session_id:current.id,question_version:surveyConfig.version,survey_type:chapter?'chapter':'overall',response_status:skipped?'skipped':'answered',answers:questions.map(q=>({question_id:q.id,answer_value:skipped?'unanswered':saved.answers[q.id]})),free_text:skipped?'':saved.freeText,completed_level_count:gameMode==='mode1'?Object.keys(current.completed).filter(id=>!id.startsWith('tutorial-')&&(!chapter||current.completed[id].chapter===chapter)).length:Object.keys(current.mode2Views).length,comparison_viewed:gameMode==='mode2'?views.some(v=>v.viewed):null,other_answers_available:gameMode==='mode2'?(views.some(v=>v.otherAnswersAvailable===true)?true:views.every(v=>v.otherAnswersAvailable===false)?false:null):null,comparison_views:gameMode==='mode2'?current.mode2Views:null,full_comparison_viewed:gameMode==='mode2'?views.some(v=>v.fullComparisonViewed):null,local_only:localPreview};persist();}
- const record=await boundedSubmission(saveStudyEvent(saved.payload,{waitForSync:true}));saved.sync=record.sync;if(record.sync?.status!=='synced'&&!(localPreview&&record.sync?.status==='local'))throw Error('送信確認待ち');
- success=true;
- }catch(e){saved.sync={status:'pending',error:e.message};}finally{saved.done=true;try{persist();}catch{}finish();submissionNotice(success);}}
+ try{if(!saved.payload){const current=surveySession(sessionMode),views=Object.values(current.mode2Views);saved.payload={id:saved.id,submitted_at:new Date().toISOString(),event_type:'survey',studyMode,gameMode,chapter:chapter||'not_applicable',scope_id:current.id,session_id:current.id,question_version:surveyConfig.version,survey_type:chapter?'chapter':'overall',response_status:skipped?'skipped':'answered',answers:questions.map(q=>({question_id:q.id,answer_value:skipped?'unanswered':saved.answers[q.id]})),free_text:skipped?'':saved.freeText,completed_level_count:gameMode==='mode1'?Object.keys(current.completed).filter(id=>!id.startsWith('tutorial-')&&(!chapter||current.completed[id].chapter===chapter)).length:Object.keys(current.mode2Views).length,comparison_viewed:gameMode==='mode2'?views.some(v=>v.viewed):null,other_answers_available:gameMode==='mode2'?(views.some(v=>v.otherAnswersAvailable===true)?true:views.every(v=>v.otherAnswersAvailable===false)?false:null):null,comparison_views:gameMode==='mode2'?current.mode2Views:null,full_comparison_viewed:gameMode==='mode2'?views.some(v=>v.fullComparisonViewed):null,local_only:localPreview};persist();}
+ const sending=saveStudyEvent(saved.payload,{waitForSync:true});
+ saved.sync={status:'pending'};saved.done=true;persist();finish();submissionNotice(null);
+ // The local payload and stable ID are saved before closing; receipt confirmation runs in the background.
+ void sending.then(record=>{saved.sync=record.sync;try{persist();}catch{}submissionNotice(record.sync?.status==='synced'||localPreview&&record.sync?.status==='local');}).catch(e=>{saved.sync={status:'pending',error:e.message};try{persist();}catch{}submissionNotice(false);});
+ }catch(e){saved.sync={status:'pending',error:e.message};saved.done=true;try{persist();}catch{}finish();submissionNotice(false);}}
+
  submit.onclick=()=>send();actions.append(submit);if(saved.payload){fieldsets.forEach(f=>f.disabled=true);const textArea=d.querySelector('textarea');if(textArea)textArea.disabled=true;}
  refresh();d.addEventListener('cancel',e=>e.preventDefault());document.body.append(d);d.showModal();return result;
 }

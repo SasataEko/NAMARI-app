@@ -1,0 +1,30 @@
+NAMARI 録音・送信更新 2026-11-29-audio-sync-v7
+
+library revision 92。录音已更新：11个关卡，共11个音频文件。
+Mode1 けいぞくてきに → uploads/audio/c7a426c7-9616-44ca-8a6b-7da2515bbcd9.wav
+Mode1 いちぶ → uploads/audio/185d595e-0248-4ae7-b9db-95b50e7946bc.wav
+Mode1 くすり → uploads/audio/e112b0aa-4d26-4e63-b91a-cbdb0b7030d7.mp3
+Mode1 きんめだる → uploads/audio/6224528a-ffe6-47b8-bd1d-847c3360f577.wav
+Mode1 たかまっている → uploads/audio/c78e5ee0-8a51-41ae-bf36-a61256970c79.mp3
+Mode1 ひかくてきに → uploads/audio/6c1e5d88-75bf-48e4-9a17-526acc346ec2.mp3
+Mode1 けいはつかつどう → uploads/audio/615dc71a-ac4e-4612-97e8-9a6f360dcd7f.wav
+Mode2 かりきゅらむ → uploads/audio/a8c0df7c-dd03-4930-94e3-5cede456145b.mp3
+Mode2 えんぴつけずり → uploads/audio/12b47c0b-975b-4209-a6da-cd44d758c3d5.mp3
+Mode2 ひなんこうどう → uploads/audio/22320111-f1a0-49df-99bc-35d1b2389a96.mp3
+Mode2 ぼうさいくんれん → uploads/audio/664d46ad-62a5-4d94-a081-cbf39124e2c2.mp3
+
+最新脚本：APPS_SCRIPT_UPDATE_2026-11-29_AUDIO_V7.txt（完整合并代码，可直接全选复制）。
+1. 在现有Apps Script项目替换旧合并代码；合并版与拆分版二选一，不保留重复函数。
+2. 保留现有SPREADSHEET_ID、SERVER_PEPPER和研究审批属性，不清空表格。
+3. 运行setup，再运行verifySetup（无末尾下划线）。
+4. result_version应为2026-11-29-audio-sync-v7，Mode1登记20项，Mode2登记8项，包含历史和教程定义。
+5. 部署→管理部署→编辑当前Web App→新版本→部署。保留原/exec URL。
+本次换过录音的recording_id和level_version以作者保存的配置为准，旧部署不能接收新版本回答。
+没有新增或改写Sheet列，不将旧test数据转换为research，不修改旧回答的录音身份。
+
+问卷排查：12秒界面等待上限早于后台回执确认，因此原先可能误报失败；已有问卷收件回执已只读核实为received:true。
+新行为：问卷、感想点击回答后立即关闭并提示「送信中…」，收到回执后提示成功；网络失败／未确认时提示设置内补送。
+Mode2提交后立即显示个人结果，后台上传成功后刷新群体结果；Mode1原先已采用异步上传。
+补送先查回执，已到达的回答不重复POST；同一个回答正在发送时共用原请求，ID、原始内容和test/research不改变。
+Mode2教程accent步骤只允许「ら」上方的high按钮，复听和撤回仍可操作。
+研究同意步骤保留必须确认的规则，不因本次后台发送修改而绕过。

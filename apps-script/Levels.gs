@@ -83,7 +83,7 @@ var LEVEL_MANIFEST = [
   },
   {
     "levelId": "130bfe9f-865c-4bf5-a2de-30e514330402",
-    "recordingId": "8d78a141-3435-4c45-a7eb-bccdfc9c64bc",
+    "recordingId": "70998250-cba8-40a1-99a3-d65ce1a72243",
     "defaultAccent": [
       "low",
       "high",
@@ -128,11 +128,11 @@ var LEVEL_MANIFEST = [
       }
     ],
     "qualityCheck": null,
-    "levelVersion": "15b3df34184c8a2a"
+    "levelVersion": "f9d23f0cdc8b9cca"
   },
   {
     "levelId": "b106206b-f825-464f-8cdc-bcd665c2c591",
-    "recordingId": "428152f6-e686-42de-972a-e11688bbe750",
+    "recordingId": "5b658ae3-0561-4d68-8296-7b271fee110d",
     "defaultAccent": [
       "low",
       "high",
@@ -189,11 +189,11 @@ var LEVEL_MANIFEST = [
       }
     ],
     "qualityCheck": null,
-    "levelVersion": "c3dd92d8ecca8ac9"
+    "levelVersion": "f379b355fbd8a66e"
   },
   {
     "levelId": "723b0cae-9b95-47ff-895b-cc458170fe9f",
-    "recordingId": "ec731305-aee2-4c9e-b9b4-800ceba979c3",
+    "recordingId": "5a92ba5b-2ef7-4f4d-be23-a9b53fc5e5f8",
     "defaultAccent": [
       "low",
       "high",
@@ -250,7 +250,7 @@ var LEVEL_MANIFEST = [
       }
     ],
     "qualityCheck": null,
-    "levelVersion": "286fb0c66c3bc4fc"
+    "levelVersion": "df9ae417f4ecdc96"
   },
   {
     "levelId": "748ed832-3394-4d4f-98b2-530859285522",
@@ -301,7 +301,7 @@ var LEVEL_MANIFEST = [
   },
   {
     "levelId": "934513ad-cb65-4fce-bfb8-04f86a959b03",
-    "recordingId": "e2fe1730-e6c5-4212-ad72-c8a266b54fe9",
+    "recordingId": "794eb6e7-a06c-4bf0-8730-69e6e798f5a5",
     "defaultAccent": [
       "low",
       "high",
@@ -362,7 +362,7 @@ var LEVEL_MANIFEST = [
       }
     ],
     "qualityCheck": null,
-    "levelVersion": "24d4684665f9daa4"
+    "levelVersion": "4773aacd93908e36"
   },
   {
     "levelId": "tutorial-mode2-curriculum",
@@ -411,7 +411,7 @@ var LEVEL_MANIFEST = [
       }
     ],
     "qualityCheck": null,
-    "levelVersion": "94d7c2ce08e582de"
+    "levelVersion": "571edff2e4ac331e"
   }
 ];
 var MODE1_MANIFEST = [
@@ -573,8 +573,8 @@ var MODE1_MANIFEST = [
   },
   {
     "levelId": "08077b62-c9ae-40f1-b7de-3a7b7af0e0e7",
-    "recordingId": "f398a8ab-a7aa-4916-83cc-736dc019edcb",
-    "levelVersion": "a7a0743f9edae63c",
+    "recordingId": "256456a5-95df-48a0-b46f-f19480f2e24b",
+    "levelVersion": "52b81a7ff482f241",
     "definition": {
       "scoring": "rhythm",
       "characters": [
@@ -654,8 +654,8 @@ var MODE1_MANIFEST = [
   },
   {
     "levelId": "cfc14c7e-c144-43b9-8fa4-507d6d325c4e",
-    "recordingId": "02a90a4e-7f1a-43b8-8b4e-91939b70c9a9",
-    "levelVersion": "2d1647530a03f080",
+    "recordingId": "aa55eaf3-c837-4a10-b97e-b269e959cddb",
+    "levelVersion": "8dabaa310ba60629",
     "definition": {
       "scoring": "selection",
       "characters": [
@@ -681,8 +681,8 @@ var MODE1_MANIFEST = [
   },
   {
     "levelId": "c7c1772c-815a-43aa-8d70-4ffb0a67719e",
-    "recordingId": "2572210f-7d1f-421e-8805-45868d41022a",
-    "levelVersion": "58d44b0b51a3780d",
+    "recordingId": "8655c73f-0913-4376-980d-98a064fe9079",
+    "levelVersion": "504f886c57df744f",
     "definition": {
       "scoring": "pattern",
       "characters": [
@@ -821,8 +821,8 @@ var MODE1_MANIFEST = [
   },
   {
     "levelId": "3ed1e5ee-cf5a-457b-be09-f398937cb33f",
-    "recordingId": "35ff9d0b-927b-4971-ae16-e0b5a476e271",
-    "levelVersion": "92f3221bc9f6db88",
+    "recordingId": "f6536080-ac3b-4965-9748-e6d591ee6250",
+    "levelVersion": "66307f9585b07e8d",
     "definition": {
       "scoring": "pattern",
       "characters": [
@@ -853,8 +853,8 @@ var MODE1_MANIFEST = [
   },
   {
     "levelId": "19026ae6-0e0d-4ade-b6c5-5133fb0c7a4e",
-    "recordingId": "b0f8089d-0dbc-41c2-b202-97434aa09582",
-    "levelVersion": "2b9ef4f0c55a7c64",
+    "recordingId": "3217e966-f52b-4bd6-aa96-ff3b829e3a8b",
+    "levelVersion": "04cfe6298f9d4c4c",
     "definition": {
       "scoring": "selection",
       "characters": [
@@ -965,8 +965,8 @@ var MODE1_MANIFEST = [
   },
   {
     "levelId": "1abdab28-d83c-40cc-82d2-384321267575",
-    "recordingId": "7669ad3a-53be-44cb-85d3-26edc81ce17e",
-    "levelVersion": "ded4370e567ee3b9",
+    "recordingId": "117ccf3f-2680-4de8-8333-489b449b0a6d",
+    "levelVersion": "483cb3add10e3798",
     "definition": {
       "scoring": "selection",
       "characters": [
@@ -1045,8 +1045,8 @@ var MODE1_MANIFEST = [
   },
   {
     "levelId": "86eaa3b0-bf9b-42b9-8504-78fd1ea435fd",
-    "recordingId": "ffa32f6d-03cd-4066-803f-2d2ba78d0d25",
-    "levelVersion": "90e8221a15652ef0",
+    "recordingId": "56e4affb-53fe-424b-bdd6-8f221c9e6766",
+    "levelVersion": "05d49d0d92788837",
     "definition": {
       "scoring": "pattern",
       "characters": [

@@ -1,3 +1,4 @@
+import {submissionNotice} from './submissionNotice.js';
 import {mountModeThree} from './modeThree.js';
 import {mountModeTwoResult} from './modeTwoResult.js';
 import {modeTwoInteractionVersion} from './data/modeTwoVisual.js';
@@ -247,7 +248,7 @@ export function mountExploration(root, { level, profileId, studyMode = studyConf
   }
   async function submit(skipped){
     if(busy||!ready)return;tutorialTour?.dispose();state.answerStatus=hasChanges()?'explored':'no_difference';accountAudio();busy=true;delete status.dataset.idle;status.textContent='回答を保存・送信しています…';editor.querySelectorAll('button,input').forEach(b=>b.disabled=true);
-    try{const record={visualExperiment:!!level.visualExperiment,...studyMetadata(studyMode,'mode2','exploration'),...comparison.snapshot(audioMetrics.audioPlayCount),id:crypto.randomUUID(),schemaVersion:3,gameMode:'mode2',completed:!skipped,accuracy:null,errorCount:null,levelId:level.id,profileId,participantId:anonymousId,studyMode,startedAt,responseDurationMs:Math.round(performance.now()-started),...audioMetrics,createdAt:new Date().toISOString(),skipped,...structuredClone(state)};const saved=await saveExploration(record,level);if(alive())renderResult(saved);}catch{busy=false;status.textContent='保存できませんでした。もう一度お試しください。';renderEditor();}
+    try{const record={visualExperiment:!!level.visualExperiment,...studyMetadata(studyMode,'mode2','exploration'),...comparison.snapshot(audioMetrics.audioPlayCount),id:crypto.randomUUID(),schemaVersion:3,gameMode:'mode2',completed:!skipped,accuracy:null,errorCount:null,levelId:level.id,profileId,participantId:anonymousId,studyMode,startedAt,responseDurationMs:Math.round(performance.now()-started),...audioMetrics,createdAt:new Date().toISOString(),skipped,...structuredClone(state)};const saved=await saveExploration(record,level,{waitForSync:false});if(saved.deliveryPromise){submissionNotice(null);void saved.deliveryPromise.then(sync=>{if(sync.status!=='local')submissionNotice(sync.status==='synced');});}if(alive())renderResult(saved);}catch{busy=false;status.textContent='保存できませんでした。もう一度お試しください。';renderEditor();}
   }
   function openWordPreview(data,title,trigger){
     const dialog=document.createElement('dialog');dialog.className='word-preview-dialog';const heading=document.createElement('h2');heading.textContent=title;const stage=makeStage(data);delete stage.dataset.resultRows;stage.dataset.enlarged='true';const close=document.createElement('button');close.className='outline-button';close.textContent='閉じる';

@@ -1,5 +1,5 @@
 {
-  "revision": 77,
+  "revision": 92,
   "groups": [
     {
       "id": "existing-ku",
@@ -2072,15 +2072,16 @@
         "ら",
         "む"
       ],
-      "audio": "uploads/audio/e1494519-3987-4966-86df-6f0f0184ba0d.wav",
-      "recordingId": "8d78a141-3435-4c45-a7eb-bccdfc9c64bc",
+      "audio": "uploads/audio/a8c0df7c-dd03-4930-94e3-5cede456145b.mp3",
+      "recordingId": "70998250-cba8-40a1-99a3-d65ce1a72243",
       "defaultAccent": [
         "low",
         "high",
         "high",
         "low",
         "low"
-      ]
+      ],
+      "updatedAt": "2026-11-29T08:25:28.583Z"
     },
     {
       "id": "b106206b-f825-464f-8cdc-bcd665c2c591",
@@ -2094,8 +2095,8 @@
         "ず",
         "り"
       ],
-      "audio": "uploads/audio/5591134f-413f-418f-ab7d-efe28ba45ab5.wav",
-      "recordingId": "428152f6-e686-42de-972a-e11688bbe750",
+      "audio": "uploads/audio/12b47c0b-975b-4209-a6da-cd44d758c3d5.mp3",
+      "recordingId": "5b658ae3-0561-4d68-8296-7b271fee110d",
       "defaultAccent": [
         "low",
         "high",
@@ -2104,7 +2105,8 @@
         "high",
         "low",
         "low"
-      ]
+      ],
+      "updatedAt": "2026-11-29T08:22:19.771Z"
     },
     {
       "id": "723b0cae-9b95-47ff-895b-cc458170fe9f",
@@ -2118,8 +2120,8 @@
         "ど",
         "う"
       ],
-      "audio": "uploads/audio/6274eebf-fc41-48bf-9531-bf28f44ed86b.wav",
-      "recordingId": "ec731305-aee2-4c9e-b9b4-800ceba979c3",
+      "audio": "uploads/audio/22320111-f1a0-49df-99bc-35d1b2389a96.mp3",
+      "recordingId": "5a92ba5b-2ef7-4f4d-be23-a9b53fc5e5f8",
       "defaultAccent": [
         "low",
         "high",
@@ -2130,7 +2132,7 @@
         "high"
       ],
       "referenceAudio": null,
-      "updatedAt": "2026-11-28T15:47:13.184Z",
+      "updatedAt": "2026-11-29T08:26:04.403Z",
       "referenceRecordingId": null
     },
     {
@@ -2155,7 +2157,7 @@
     },
     {
       "id": "934513ad-cb65-4fce-bfb8-04f86a959b03",
-      "recordingId": "e2fe1730-e6c5-4212-ad72-c8a266b54fe9",
+      "recordingId": "794eb6e7-a06c-4bf0-8730-69e6e798f5a5",
       "word": "ぼうさいくんれん",
       "morae": [
         "ぼ",
@@ -2177,10 +2179,11 @@
         "low",
         "low"
       ],
-      "audio": "uploads/audio/8552cc54-db38-4b4b-b4ae-ae9284ef2396.wav"
+      "audio": "uploads/audio/664d46ad-62a5-4d94-a081-cbf39124e2c2.mp3",
+      "updatedAt": "2026-11-29T08:19:04.671Z"
     }
   ],
-  "updatedAt": "2026-11-28T16:37:58.015Z",
+  "updatedAt": "2026-11-29T08:33:08.717Z",
   "archivedLevels": [
     {
       "id": "experiment-be-pe",
@@ -2285,8 +2288,6 @@
   "modeOneLevels": [
     {
       "id": "08077b62-c9ae-40f1-b7de-3a7b7af0e0e7",
-      "mode": "diyMora",
-      "chapter": "mora",
       "word": "けいぞくてきに",
       "reading": [
         "け",
@@ -2297,7 +2298,19 @@
         "き",
         "に"
       ],
+      "mode": "diyMora",
+      "chapter": "mora",
       "pattern": [
+        "low",
+        "low",
+        "low",
+        "low",
+        "low",
+        "low",
+        "low"
+      ],
+      "targetIndexes": [],
+      "patternChoices": [
         null,
         null,
         null,
@@ -2306,8 +2319,6 @@
         null,
         null
       ],
-      "targetIndexes": [],
-      "patternChoices": [],
       "beats": [
         1,
         0,
@@ -2325,13 +2336,13 @@
         false,
         false
       ],
-      "audio": "uploads/audio/000f04c7-ed67-46f9-ba0e-03d7a16b6666.wav",
+      "audio": "uploads/audio/c7a426c7-9616-44ca-8a6b-7da2515bbcd9.wav",
       "audioHash": "57d27ee7f89bf54745f069b0bcee2f61f6a3a228b524aaa2dd6800787fb7372b",
       "audioName": "1号小岚-継続的に.wav",
-      "recordingId": "f398a8ab-a7aa-4916-83cc-736dc019edcb",
+      "recordingId": "256456a5-95df-48a0-b46f-f19480f2e24b",
       "createdAt": "2026-11-19T03:55:47.765Z",
-      "updatedAt": "2026-11-19T03:55:47.765Z",
-      "source": "diy-project"
+      "updatedAt": "2026-11-29T08:16:20.581Z",
+      "source": "project-author"
     },
     {
       "id": "120f86f6-fcb3-4d15-bb26-0a1a50a950f2",
@@ -2373,18 +2384,18 @@
     },
     {
       "id": "cfc14c7e-c144-43b9-8fa4-507d6d325c4e",
-      "mode": "diyVowel",
-      "chapter": "vowelChallenge",
       "word": "いちぶ",
       "reading": [
         "い",
         "ち",
         "ぶ"
       ],
+      "mode": "diyVowel",
+      "chapter": "vowelChallenge",
       "pattern": [
-        null,
-        null,
-        null
+        "low",
+        "low",
+        "low"
       ],
       "targetIndexes": [
         2
@@ -2403,31 +2414,35 @@
         false,
         false
       ],
-      "audio": "uploads/audio/ddc3f2ae-7d61-4208-b4de-0c24b35322e4.wav",
+      "audio": "uploads/audio/185d595e-0248-4ae7-b9db-95b50e7946bc.wav",
       "audioHash": "37530c2ea1d43af1331568a8dd85a7dc1a0b6bff37a780313da19024238ec074",
       "audioName": "1号小岚-一部.wav",
-      "recordingId": "02a90a4e-7f1a-43b8-8b4e-91939b70c9a9",
+      "recordingId": "aa55eaf3-c837-4a10-b97e-b269e959cddb",
       "createdAt": "2026-11-19T03:05:14.027Z",
-      "updatedAt": "2026-11-19T03:53:37.790Z",
-      "source": "diy-project"
+      "updatedAt": "2026-11-29T08:13:45.224Z",
+      "source": "project-author"
     },
     {
       "id": "c7c1772c-815a-43aa-8d70-4ffb0a67719e",
-      "mode": "diyAccent",
-      "chapter": "accent",
       "word": "くすり",
       "reading": [
         "く",
         "す",
         "り"
       ],
+      "mode": "diyAccent",
+      "chapter": "accent",
       "pattern": [
         "low",
         "high",
         "low"
       ],
       "targetIndexes": [],
-      "patternChoices": [],
+      "patternChoices": [
+        null,
+        null,
+        null
+      ],
       "beats": [
         1,
         1,
@@ -2437,18 +2452,16 @@
         false,
         false
       ],
-      "audio": "uploads/audio/b4a97e38-032d-4396-a11d-20dbe87248fc.wav",
+      "audio": "uploads/audio/e112b0aa-4d26-4e63-b91a-cbdb0b7030d7.mp3",
       "audioHash": "853c7082af1ecf5c401ed4049a3b034c59d267c7c3f586eafe349c76f964bcab",
       "audioName": "12号くすり.wav",
-      "recordingId": "2572210f-7d1f-421e-8805-45868d41022a",
+      "recordingId": "8655c73f-0913-4376-980d-98a064fe9079",
       "createdAt": "2026-11-19T03:03:47.467Z",
-      "updatedAt": "2026-11-19T03:03:47.467Z",
-      "source": "diy-project"
+      "updatedAt": "2026-11-29T08:29:17.692Z",
+      "source": "project-author"
     },
     {
       "id": "70bb338d-6da5-4069-8764-06f031ff9ea1",
-      "mode": "diyMora",
-      "chapter": "mora",
       "word": "かりきゅらむ",
       "reading": [
         "か",
@@ -2457,15 +2470,23 @@
         "ら",
         "む"
       ],
+      "mode": "diyMora",
+      "chapter": "mora",
       "pattern": [
+        "low",
+        "low",
+        "low",
+        "low",
+        "low"
+      ],
+      "targetIndexes": [],
+      "patternChoices": [
         null,
         null,
         null,
         null,
         null
       ],
-      "targetIndexes": [],
-      "patternChoices": [],
       "beats": [
         1,
         1,
@@ -2484,8 +2505,8 @@
       "audioName": "９号カリキュラム.wav",
       "recordingId": "69723208-45e6-4d80-9378-762ff51292b2",
       "createdAt": "2026-11-19T03:01:29.851Z",
-      "updatedAt": "2026-11-19T03:02:11.627Z",
-      "source": "diy-project"
+      "updatedAt": "2026-11-29T08:16:39.718Z",
+      "source": "project-author"
     },
     {
       "id": "957231e2-93cb-446f-bea0-5618723092e7",
@@ -2637,12 +2658,12 @@
         false,
         false
       ],
-      "audio": "uploads/audio/7cc5974e-b8fa-4f21-9d7a-d19668eb35c7.wav",
+      "audio": "uploads/audio/6224528a-ffe6-47b8-bd1d-847c3360f577.wav",
       "audioHash": "c03e1040f96eb407099b3d7c1d6e867e20c26d13521933b049fe2cf708d61c7d",
       "audioName": "９号金メダル.wav",
-      "recordingId": "35ff9d0b-927b-4971-ae16-e0b5a476e271",
+      "recordingId": "f6536080-ac3b-4965-9748-e6d591ee6250",
       "createdAt": "2026-11-19T02:54:18.636Z",
-      "updatedAt": "2026-11-27T13:29:20.943Z",
+      "updatedAt": "2026-11-29T08:30:45.657Z",
       "source": "project-author"
     },
     {
@@ -2698,12 +2719,12 @@
         false,
         false
       ],
-      "audio": "uploads/audio/1ec07677-48e4-4207-9aee-19452178cc16.wav",
+      "audio": "uploads/audio/c78e5ee0-8a51-41ae-bf36-a61256970c79.mp3",
       "audioHash": null,
       "audioName": "4号ダーミング‐たかまっている.wav",
-      "recordingId": "b0f8089d-0dbc-41c2-b202-97434aa09582",
+      "recordingId": "3217e966-f52b-4bd6-aa96-ff3b829e3a8b",
       "createdAt": "2026-11-27T13:28:35.077Z",
-      "updatedAt": "2026-11-28T14:46:29.658Z",
+      "updatedAt": "2026-11-29T08:05:44.112Z",
       "source": "project-author"
     },
     {
@@ -2753,8 +2774,8 @@
       "audioHash": null,
       "audioName": "15号織雪文章_出ています.wav",
       "recordingId": "eef6a689-4ebe-49a4-80cb-f5f71765ef1a",
-      "updatedAt": "2026-11-27T15:39:15.635Z",
       "createdAt": "2026-11-27T15:39:15.635Z",
+      "updatedAt": "2026-11-29T08:33:08.694Z",
       "source": "project-author"
     },
     {
@@ -2853,10 +2874,10 @@
         false,
         false
       ],
-      "audio": "uploads/audio/33058921-1183-4653-bc3d-788e13b45cc0.wav",
-      "recordingId": "7669ad3a-53be-44cb-85d3-26edc81ce17e",
-      "updatedAt": "2026-11-28T15:28:35.521Z",
+      "audio": "uploads/audio/6c1e5d88-75bf-48e4-9a17-526acc346ec2.mp3",
+      "recordingId": "117ccf3f-2680-4de8-8333-489b449b0a6d",
       "createdAt": "2026-11-28T15:28:35.521Z",
+      "updatedAt": "2026-11-29T08:14:23.313Z",
       "source": "project-author"
     },
     {
@@ -2970,10 +2991,10 @@
         false,
         false
       ],
-      "audio": "uploads/audio/28d9e1f6-49d1-4a91-a53a-677c5ec8ee35.wav",
-      "recordingId": "ffa32f6d-03cd-4066-803f-2d2ba78d0d25",
-      "updatedAt": "2026-11-28T15:36:29.694Z",
+      "audio": "uploads/audio/615dc71a-ac4e-4612-97e8-9a6f360dcd7f.wav",
+      "recordingId": "56e4affb-53fe-424b-bdd6-8f221c9e6766",
       "createdAt": "2026-11-28T15:36:29.694Z",
+      "updatedAt": "2026-11-29T08:32:06.586Z",
       "source": "project-author"
     }
   ],
@@ -3180,7 +3201,17 @@
       "9e584fe5-6873-4db1-9b09-d75c806d5bb4",
       "b106206b-f825-464f-8cdc-bcd665c2c591",
       "723b0cae-9b95-47ff-895b-cc458170fe9f"
-    ]
+    ],
+    "mode1": {
+      "diyAccent": [
+        "tutorial-karada",
+        "c7c1772c-815a-43aa-8d70-4ffb0a67719e",
+        "3ed1e5ee-cf5a-457b-be09-f398937cb33f",
+        "86eaa3b0-bf9b-42b9-8504-78fd1ea435fd",
+        "ea472ee3-9db9-43e2-b787-d7fa42009799",
+        "ff460681-8a51-46da-a189-1bf8f0a6fdb0"
+      ]
+    }
   },
   "dataCollection": {
     "mode": "test"

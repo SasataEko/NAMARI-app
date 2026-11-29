@@ -1,9 +1,9 @@
-export const journeyVersion='2026.11.29-ra-guide-v6';
+export const journeyVersion='2026.11.29-ra-high-guide-v7';
 const steps={
  listen:{text:'まずは録音を一度、最後まで聞いてみよう。',event:'listened',waitForClick:true,next:'pitchIntro'},
  pitchIntro:{text:'アクセントから調整してみよう！',centered:true,next:'pitchAudio'},
  pitchAudio:{text:'録音はここで再生できるよ',allow:['.m3-audio-button'],replay:true,point:'.m3-audio-button',highlight:['.m3-canvas','.m3-audio-button'],next:'pitchTry'},
- pitchTry:{text:'「ら」の上下の点で、音の高さを変えてみよう。',event:'pitch',next:'pitchSeen',allow:['.m3-control-column[data-node-key="base:3"] .accent-dot','.m3-audio-button','.edit-undo'],point:'.m3-control-column[data-node-key="base:3"]',highlight:['.m3-canvas','.m3-pitch-grid']},
+ pitchTry:{text:'「ら」の上の点をタップして、高くしてみよう。',event:'pitch',next:'pitchSeen',allow:['.m3-control-column[data-node-key="base:3"] .accent-dot[data-pitch="high"]','.m3-audio-button','.edit-undo'],point:'.m3-control-column[data-node-key="base:3"] .accent-dot[data-pitch="high"]',highlight:['.m3-canvas','.m3-pitch-grid']},
  pitchSeen:{text:'文字の背景が上下に動いたね！',next:'emphasisIntro'},
  emphasisIntro:{text:'高低だけでは表せない強さを感じたら、重音を加えてみよう。',next:'emphasisTry'},
  emphasisTry:{text:'「ら」をタップして、重音をつけてみよう。',event:'emphasis',next:'emphasisSeen',allow:['.m3-kana[data-key="base:3"]'],point:'.m3-kana[data-key="base:3"]'},

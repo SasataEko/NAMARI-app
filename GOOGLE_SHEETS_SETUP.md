@@ -1,3 +1,5 @@
+> 最新录音更新：使用 APPS_SCRIPT_UPDATE_2026-11-29_AUDIO_V7.txt，版本 2026-11-29-audio-sync-v7。部署步骤见 UPDATE_2026-11-29_AUDIO_RECEIPT.txt。问卷提交立即关闭、后台发送。
+
 > 2026-11-28 最新更新：使用 APPS_SCRIPT_UPDATE_2026-11-28.txt。编辑器中运行 setup（没有下划线），会安全补建包含问卷在内的缺失工作表，保留已有数据、表头与额外列。运行 verifySetup 查看清单。旧文中“默认本地”“最低3人”等描述为早期记录；当前以实际collection.json、MODE1/LEVEL_MANIFEST及脚本规则为准。
 > 2026-11-19 更新：重复作答按每次提交/挑战统计；0拍、最新素材和新统计规则的部署步骤见 APPS_SCRIPT_UPDATE_2026-11-19.txt。以下早期“同参与者仅计一次”等描述已由此规则替代。
 

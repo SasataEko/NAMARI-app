@@ -83,7 +83,7 @@
   },
   {
     "levelId": "130bfe9f-865c-4bf5-a2de-30e514330402",
-    "recordingId": "8d78a141-3435-4c45-a7eb-bccdfc9c64bc",
+    "recordingId": "70998250-cba8-40a1-99a3-d65ce1a72243",
     "defaultAccent": [
       "low",
       "high",
@@ -128,11 +128,11 @@
       }
     ],
     "qualityCheck": null,
-    "levelVersion": "15b3df34184c8a2a"
+    "levelVersion": "f9d23f0cdc8b9cca"
   },
   {
     "levelId": "b106206b-f825-464f-8cdc-bcd665c2c591",
-    "recordingId": "428152f6-e686-42de-972a-e11688bbe750",
+    "recordingId": "5b658ae3-0561-4d68-8296-7b271fee110d",
     "defaultAccent": [
       "low",
       "high",
@@ -189,11 +189,11 @@
       }
     ],
     "qualityCheck": null,
-    "levelVersion": "c3dd92d8ecca8ac9"
+    "levelVersion": "f379b355fbd8a66e"
   },
   {
     "levelId": "723b0cae-9b95-47ff-895b-cc458170fe9f",
-    "recordingId": "ec731305-aee2-4c9e-b9b4-800ceba979c3",
+    "recordingId": "5a92ba5b-2ef7-4f4d-be23-a9b53fc5e5f8",
     "defaultAccent": [
       "low",
       "high",
@@ -250,7 +250,7 @@
       }
     ],
     "qualityCheck": null,
-    "levelVersion": "286fb0c66c3bc4fc"
+    "levelVersion": "df9ae417f4ecdc96"
   },
   {
     "levelId": "748ed832-3394-4d4f-98b2-530859285522",
@@ -301,7 +301,7 @@
   },
   {
     "levelId": "934513ad-cb65-4fce-bfb8-04f86a959b03",
-    "recordingId": "e2fe1730-e6c5-4212-ad72-c8a266b54fe9",
+    "recordingId": "794eb6e7-a06c-4bf0-8730-69e6e798f5a5",
     "defaultAccent": [
       "low",
       "high",
@@ -362,7 +362,7 @@
       }
     ],
     "qualityCheck": null,
-    "levelVersion": "24d4684665f9daa4"
+    "levelVersion": "4773aacd93908e36"
   },
   {
     "levelId": "tutorial-mode2-curriculum",
@@ -411,6 +411,6 @@
       }
     ],
     "qualityCheck": null,
-    "levelVersion": "94d7c2ce08e582de"
+    "levelVersion": "571edff2e4ac331e"
   }
 ]

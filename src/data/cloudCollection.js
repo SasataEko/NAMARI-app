@@ -27,10 +27,16 @@ export async function attachLevelVersion(record,level){
  const entry=list.find(l=>l.levelId===level.id&&l.recordingId===record.recordingId);
  if(!entry){if(record.gameMode==='mode1'&&record.mode1Definition){const bytes=new TextEncoder().encode(JSON.stringify({levelId:record.levelId,recordingId:record.recordingId,definition:record.mode1Definition}));const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(b=>b.toString(16).padStart(2,'0')).join('');return {...record,levelVersion:'local-'+hash.slice(0,16)};}throw new Error('新しい問題はmanifestを生成してから公開してください');}return {...record,levelVersion:entry.levelVersion};
 }
-export async function sendPending(id){
+const sendingById=new Map();
+export function sendPending(id,options){if(sendingById.has(id))return sendingById.get(id);const work=sendPendingInternal(id,options).finally(()=>sendingById.delete(id));sendingById.set(id,work);return work;}
+async function sendPendingInternal(id,{checkReceiptFirst=false}={}){
  const config=await collectionConfig();if(!config.enabled)return {status:'local'};
  const item=readOutbox().find(r=>r.id===id);if(!item)return {status:'synced'};
  await assertResearchUpload(item);
+ const acknowledge=()=>{rememberDelivery(item,'synced');writeOutbox(readOutbox().filter(r=>r.id!==id));return {status:'synced'};};
+ // A previous POST can have succeeded after the UI stopped waiting. Reconcile before retrying.
+ if(checkReceiptFirst){try{const prior=await jsonp(config.endpoint,{action:'receipt',submissionId:id},6000);if(prior.ok&&prior.received)return acknowledge();}catch{}}
+
  const controller=new AbortController(),postTimer=setTimeout(()=>controller.abort(),12000);
  // A simple text/plain POST avoids a preflight. Opaque fetch success is NOT an acknowledgement.
  try{await fetch(config.endpoint,{method:'POST',mode:'no-cors',credentials:'omit',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:item.schemaType==='study_event'?'submit_study_event':item.gameMode==='mode1'?'submit_mode1':'submit',participantKey:credential(),response:item}),signal:controller.signal});}catch{}finally{clearTimeout(postTimer);}
@@ -38,12 +44,12 @@ export async function sendPending(id){
  let lastError;
  while(Date.now()<deadline){
    try{const receipt=await jsonp(config.endpoint,{action:'receipt',submissionId:id},Math.min(10000,Math.max(500,deadline-Date.now())));
-   if(receipt.rejected)throw Object.assign(new Error('回答を受け付けられませんでした。問題バージョン・サーバー設定を管理者に確認してください。'),{rejected:true});
-   if(receipt.ok&&receipt.received){rememberDelivery(item,'synced');writeOutbox(readOutbox().filter(r=>r.id!==id));return {status:'synced'};}
+   if(receipt.rejected)throw Object.assign(new Error('回答を受け付けられませんでした。問題バージョン・サーバー設定を管理者に確認してください。'),{rejected:true,code:'SUBMISSION_REJECTED'});
+   if(receipt.ok&&receipt.received)return acknowledge();
    }catch(e){lastError=e;if(e.rejected)throw e;}
    await new Promise(resolve=>setTimeout(resolve,1000));
  }
- throw lastError||new Error('保存の確認がまだ取れていません。回答は端末に保管され、再送できます。');
+ throw Object.assign(lastError||new Error('保存の確認がまだ取れていません。回答は端末に保管され、再送できます。'),{code:'RECEIPT_PENDING'});
 }
 async function queueAndSendInternal(record,level){
  if(record.visualExperiment||level?.visualExperiment)return {status:'local',visualExperiment:true};
@@ -58,7 +64,7 @@ async function queueAndSendInternal(record,level){
 export async function retryPending(record,level){
  const queue=readOutbox();let index=queue.findIndex(r=>r.id===record.id);if(index<0){queue.push({...record,levelVersion:null});index=queue.length-1;}
  if(index>=0&&!queue[index].levelVersion){queue[index]=queue[index].schemaType==='study_event'?{...queue[index],levelVersion:queue[index].app_version}:await attachLevelVersion(queue[index],level);writeOutbox(queue);}
- return sendPending(record.id);
+ return sendPending(record.id,{checkReceiptFirst:true});
 }
 export async function cloudAggregate(level,options){
  const config=await collectionConfig();const request=await attachLevelVersion({recordingId:level.recordingId||`${level.id}-recording-v1`},level);

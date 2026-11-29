@@ -42,7 +42,7 @@ test('compact bubbles use the gap beside controls instead of returning to the pa
 
 import {placeJourneyArrow} from '../src/data/journeyArrow.js';
 test('region arrows sit outside the target and the recording introduction no longer points to undo',()=>{
- const m=createJourneyModel();m.notify('listened');m.advance();assert.equal(m.step.centered,true);m.advance();assert.equal(m.step.point,'.m3-audio-button');assert.equal(m.step.points,undefined);m.advance();assert.equal(m.step.point,'.m3-control-column[data-node-key="base:3"]');assert.ok(m.step.highlight.includes('.m3-pitch-grid'));
+ const m=createJourneyModel();m.notify('listened');m.advance();assert.equal(m.step.centered,true);m.advance();assert.equal(m.step.point,'.m3-audio-button');assert.equal(m.step.points,undefined);m.advance();assert.equal(m.step.point,'.m3-control-column[data-node-key="base:3"] .accent-dot[data-pitch="high"]');assert.ok(m.step.highlight.includes('.m3-pitch-grid'));
  const target={left:12,top:200,right:378,bottom:500,width:366,height:300},note={left:60,top:100,right:330,bottom:170,width:270,height:70};
  const p=placeJourneyArrow({target,note,width:390,height:844,size:32});assert.ok(p.y+32<=target.top);assert.equal(p.angle,90);assert.ok(p.dy>0);assert.equal(p.dx,0);
 });

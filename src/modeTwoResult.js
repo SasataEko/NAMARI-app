@@ -65,6 +65,7 @@ export async function mountModeTwoResult(root,{record,level,studyMode,onAgain,on
  }
  async function load(){try{await show(aggregate||await getExplorationAggregate(level,{studyMode}));}catch{if(live()){area.textContent='集計を読み込めませんでした';const b=el('button','outline-button','もう一度読み込む');b.onclick=()=>{b.disabled=true;void load();};area.append(b);root.querySelector('[data-respondents]').textContent='未取得';}}}
  await load();if(!live())return dispose;
+ if(record.deliveryPromise)void record.deliveryPromise.then(sync=>{if(live()&&sync.status==='synced')void load();});
  if(record.sync?.status==='pending'){const b=el('button','outline-button','保存を確認・再送');b.onclick=async()=>{b.disabled=true;try{record.sync=await retryPending(record,level);if(live()){b.remove();await load();}}catch{b.disabled=false;}};actions.append(b);}
  if(currentGroup&&record.tutorial_version===journeyVersion&&record.tutorial_status==='completed'&&level.word==='かりきゅらむ'){
   const key='namari-mode2-result-guide:group-v2:'+journeyVersion+':'+(record.participantId||'local');let seen=false;try{seen=localStorage.getItem(key)==='1';}catch{}if(!seen){resultJourney=mountModeTwoResultJourney(root,()=>{try{localStorage.setItem(key,'1');}catch{}},{hasGroup:currentGroup.count>0});cleanups.push(resultJourney);}
