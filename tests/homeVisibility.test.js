@@ -1,3 +1,4 @@
+import {titleCover} from '../src/titleCover.js';
 import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import fs from 'node:fs/promises';
 import {developerModeVisible} from '../src/data/localAuthoringVisibility.js';
 test('developer UI is visible in local environments and absent in public production',()=>{
@@ -10,9 +11,9 @@ test('real home renderer retains Mode2 and prominent feedback, removes Mode3 and
  assert.ok(start>=0&&end>start);assert.ok(!source.includes('renderModeThree'));
  for(const local of [false,true]){
   const app={innerHTML:'',querySelector:()=>({addEventListener(){}})};
-  const context=vm.createContext({app,profileHeader:()=>'',bottomNav:()=>'',bindNav(){},navigate(){},developerModeVisible:()=>local});
+  const context=vm.createContext({titleCover,app,profileHeader:()=>'',bottomNav:()=>'',bindNav(){},navigate(){},developerModeVisible:()=>local});
   new vm.Script(renderer+'\nrenderHome()').runInContext(context);
-  assert.ok(app.innerHTML.includes('data-nav="exploration"'));assert.ok(app.innerHTML.includes('home-feedback-button'));assert.ok(app.innerHTML.includes('感想を聞かせてください'));
+  assert.ok(app.innerHTML.includes('data-nav="exploration"'));assert.ok(app.innerHTML.includes('home-feedback-button'));assert.ok(app.innerHTML.includes('感想を教えて'));
   assert.ok(!app.innerHTML.includes('data-nav="modeThree"'));assert.equal(app.innerHTML.includes('data-nav="developer"'),local);
  }
  const developer=source.slice(source.indexOf('function renderDeveloper() {'),source.indexOf('\nasync function renderExploration()'));

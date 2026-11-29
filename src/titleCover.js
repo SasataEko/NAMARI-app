@@ -1,0 +1,4 @@
+import {assetUrl} from './data/projectLibrary.js';
+export const gameTitle='化ける言葉 - NAMARI-';
+const layers=[['back','back',0],['circle','circle',1],['card-a','card-a',2],['card-rne','card-rne',3],['card-mu','card-mu',4],['star-left','star-left',5],['star-right','star-right',6],['title-namari','namari',10]];
+export function titleCover(){return '<section class="home-visual"><h1 class="home-wordmark"><img src="'+assetUrl('assets/title/display/title.png')+'" alt="'+gameTitle+'" fetchpriority="high" decoding="async" width="4279" height="1708"></h1><div class="home-scene-slot"><section class="floating-cover home-illustration" aria-label="訛りの文字とカードが浮かぶタイトルイラスト">'+layers.map(([file,name,z])=>'<img class="title-layer title-layer-'+name+'" data-title-layer="'+name+'" src="'+assetUrl('assets/title/display/'+file+'.png')+'" alt="" aria-hidden="true" draggable="false" decoding="async" style="--layer:'+z+'">').join('')+'</section></div></section>';}

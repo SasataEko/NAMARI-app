@@ -1,3 +1,4 @@
+import {submissionNotice,boundedSubmission} from './submissionNotice.js';
 import {showSurvey} from './surveyUI.js';
 import {participantId} from './data/participantIdentity.js';
 import {loadResearchProtocol,researchReady,activeConsent,storeConsent,consentState,APP_VERSION} from './data/researchState.js';
@@ -49,8 +50,8 @@ export async function experienceFeedback(studyMode='test',{localPreview=false}={
   const scope=crypto.randomUUID(),base={event_type:'experience_feedback',studyMode,gameMode:'overall',chapter:'experience',scope_id:scope,feedback_text:null,local_only:localPreview};saveStudyEvent({...base,response_status:'unanswered'});
   const d=dialog('体験の感想（任意）');const languageNote=paragraph(d.body,'用中文填写也可以哦。');languageNote.className='feedback-language-note';languageNote.lang='zh-CN';paragraph(d.body,'視覚表現によって気づいた発音の特徴や、わかりにくかった点があれば教えてください。');paragraph(d.body,'氏名・連絡先など個人が特定される内容は書かないでください。');
   const text=document.createElement('textarea');text.maxLength=2000;text.rows=5;text.setAttribute('aria-label','体験の感想');d.body.append(text);
-  const save=async status=>{d.actions.querySelectorAll('button').forEach(b=>b.disabled=true);const record=await saveStudyEvent({...base,response_status:status,feedback_text:status==='answered'?text.value.trim():null});d.close(record);};
-  button(d.actions,'スキップ',()=>save('skipped'));const submit=button(d.actions,'感想を送る',()=>save('answered'),true);submit.disabled=true;text.oninput=()=>submit.disabled=!text.value.trim();return d.finished;
+  const save=async status=>{d.actions.querySelectorAll('button').forEach(b=>b.disabled=true);try{const record=await boundedSubmission(saveStudyEvent({...base,response_status:status,feedback_text:status==='answered'?text.value.trim():null},{waitForSync:true}));d.close(record);submissionNotice(['synced','local'].includes(record.sync?.status));}catch{d.close(null);submissionNotice(false);}};
+  const submit=button(d.actions,'回答する',()=>save('answered'),true);submit.disabled=true;text.oninput=()=>submit.disabled=!text.value.trim();return d.finished;
 }
 export async function withdrawParticipation(){
   const c=consentState('research'),d=dialog('研究参加を中止');paragraph(d.body,'以後の正式データの送信を停止します。既に保存された記録の扱いは研究者に相談してください。');paragraph(d.body,'あなたの匿名ID：'+participantId());

@@ -9,7 +9,7 @@ colors:
   surface-container: '#f0eee7'
   surface-container-high: '#eae8e1'
   surface-container-highest: '#e4e2dc'
-  on-surface: '#1b1c18'
+  on-surface: '#080887'
   on-surface-variant: '#4e4632'
   inverse-surface: '#30312c'
   inverse-on-surface: '#f3f1ea'
@@ -46,7 +46,7 @@ colors:
   on-tertiary-fixed: '#001a41'
   on-tertiary-fixed-variant: '#004494'
   background: '#fbf9f2'
-  on-background: '#1b1c18'
+  on-background: '#080887'
   surface-variant: '#e4e2dc'
 typography:
   headline-xl:
@@ -138,7 +138,7 @@ The target audience seeks deliberate daily organization, expressive visual note-
 
 The palette is anchored by warm oatmeal paper neutrals that form the foundational canvas. Content hierarchy is achieved by color-blocking through a distinct family of five solid accent tones: Lemon Yellow (`#F5C400`), Crimson Rose (`#E73A59`), Sky Blue (`#3A86FF`), Lavender Lilac (`#C4B5FD`), and Mint Green (`#38D399`). These flat color blocks serve as semantic containers, folder tabs, or expressive message nodes.
 
-Text contrast uses deep sumi ink tones (`#191919` for primary headings, `#5A5852` for secondary metadata) rather than pure digital black, preserving the tactile paper character. Overlays, cards, and bottom navigation bars utilize crisp off-white (`#FFFFFF`) or cream parchment (`#F3F1E8`) to float seamlessly above the base neutral canvas (`#F7F5EE`). For dark surfaces or editorial callout states, a rich matte charcoal (`#141414`) replaces the canvas while retaining vivid saturated container accents.
+Text contrast uses the brand deep blue (`#080887` for primary headings and controls, `#191919` for explanatory body copy, `#5A5852` for secondary metadata) rather than pure digital black, preserving the tactile paper character. Overlays, cards, and bottom navigation bars utilize crisp off-white (`#FFFFFF`) or cream parchment (`#F3F1E8`) to float seamlessly above the base neutral canvas (`#F7F5EE`). For dark surfaces or editorial callout states, a rich matte charcoal (`#141414`) replaces the canvas while retaining vivid saturated container accents.
 
 ## Typography
 
@@ -162,7 +162,7 @@ The design language favors large organic curvatures, soft folder silhouettes, an
 ## Components
 
 ### Buttons & Action Controls
-- **Primary Buttons:** High-contrast pill containers (`border-radius: 9999px`) in solid sumi black (`#191919`) with warm white text, or vibrant accents (Rose or Sky Blue). No borders or gradient fills.
+- **Primary Buttons:** High-contrast pill containers (`border-radius: 9999px`) in solid brand deep blue (`#080887`) with warm white text, or vibrant accents (Rose or Sky Blue). No borders or gradient fills.
 - **Icon / Auxiliary Buttons:** Off-white or muted oatmeal pills (`#ECEAE0`) hosting minimalist mono-line glyphs.
 
 ### Cards & Stationery Folders
@@ -176,4 +176,10 @@ The design language favors large organic curvatures, soft folder silhouettes, an
 - Recessed pill fields styled in `#EDEAE1` or crisp `#FFFFFF` with no outer border strokes. Placeholder text set in warm stone gray (`#8A877E`).
 
 ### Floating Bottom Navigation Bar
-- A detached floating pill container centered above the bottom safe area. Styled in semi-translucent crisp white (`rgba(255, 255, 255, 0.85)` with `backdrop-filter: blur(16px)`), holding flat icon tabs and an elevated circular black active pill indicator.
+- A detached floating pill container centered above the bottom safe area. Styled in semi-translucent crisp white (`rgba(255, 255, 255, 0.85)` with `backdrop-filter: blur(16px)`), holding flat icon tabs and an elevated deep blue active pill indicator.
+## NAMARI title and outline update — 2026-11-29
+- Product/browser title: 化ける言葉 - NAMARI-。
+- Primary dark ink and sticker outside outline: #080887. Explanatory body/tutorial copy retains neutral #191919 or its existing neutral tone.
+- Sticker widths remain 7.75px outside / 5.17px white; ordinary SVGs, edited SVGs, beat markers, cards and PNG exports share the same outside colour. Do not edit source Morph paths.
+- Home wordmark uses the supplied title.png (the author's YDW バナナスリップplus lettering); no font substitution or new font distribution.
+- Cover assets: public/assets/title/. back at z0, title-namari at z10; other layers drift with independent periods and negative phase delays. The explicitly requested title-cover drift remains enabled even under reduced-motion defaults; other interface motion keeps its existing policy.

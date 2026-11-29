@@ -1,4 +1,4 @@
-export const journeyVersion='2026.11.28-ra-guide-v5';
+export const journeyVersion='2026.11.29-ra-guide-v6';
 const steps={
  listen:{text:'まずは録音を一度、最後まで聞いてみよう。',event:'listened',waitForClick:true,next:'pitchIntro'},
  pitchIntro:{text:'アクセントから調整してみよう！',centered:true,next:'pitchAudio'},
@@ -14,14 +14,14 @@ const steps={
  pitchReady:{text:'ここからは自由に調整できるよ。決まったら「母音・子音の判断へ」進もう。',point:'.m3-save',next:'pitchFree'},
  pitchFree:{event:'next:patterns',next:'patternsIntro',free:true},
  patternsIntro:{text:'次は、母音・子音の聞こえ方をかたちにしてみよう。',next:'patternsSelect'},
- patternsSelect:{text:'「ら」をタップしてみよう。',event:'select',next:'patternsTry',allow:['.m3-kana'],point:'.m3-canvas',regionPoint:true},
+ patternsSelect:{text:'「ら」をタップしてみよう。',event:'select',next:'patternsTry',allow:['.m3-kana[data-key="base:3"]'],point:'.m3-kana[data-key="base:3"]'},
  patternsTry:{text:'カードを選んで、文字の変化を見てみよう。',event:'pattern',next:'patternsAnimating',allow:['.m3-choice[data-pattern-id]:not([data-pattern-id=""])','.m3-kana[data-key="base:3"]','.m3-audio-button','.edit-undo'],point:'.m3-options',regionPoint:true},
  patternsAnimating:{text:'文字が変わるところを見てみよう。',event:'morphDone',waitForClick:true,next:'patternsSeen'},
  patternsSeen:{text:'文字の形が変わったね！自由に試して、決まったらモーラへ進もう。',next:'patternsFree'},
  patternsFree:{event:'next:duration',next:'durationIntro',free:true},
  durationIntro:{text:'最後に、聞こえた拍の長さをつくってみよう。',next:'durationSelect'},
- durationSelect:{text:'「ら」の拍を変えてみよう。',event:'select',next:'durationTry',allow:['.m3-kana'],point:'.m3-canvas',regionPoint:true},
- durationTry:{text:'「ー」か「ッ」で1拍ふやして、「−1拍」で減らせるよ。試してみよう。',event:'beat',next:'durationSeen',allow:['.beat-choice','.m3-kana','.m3-audio-button','.edit-undo'],point:'.beat-choice-list',regionPoint:true},
+ durationSelect:{text:'「ら」の拍を変えてみよう。',event:'select',next:'durationTry',allow:['.m3-kana[data-key="base:3"]'],point:'.m3-kana[data-key="base:3"]'},
+ durationTry:{text:'「ー」か「ッ」で1拍ふやして、「−1拍」で減らせるよ。試してみよう。',event:'beat',next:'durationSeen',allow:['.beat-choice','.m3-kana[data-key="base:3"]','.m3-audio-button','.edit-undo'],point:'.beat-choice-list',regionPoint:true},
  durationSeen:{text:'拍が変わったね！',next:'durationSubmit'},
  durationSubmit:{point:'.m3-save',text:'自由に調整して「こう聞こえた」で提出すると、みんなの結果も見られるよ。',next:'durationFree'},
  durationFree:{finished:true,free:true}

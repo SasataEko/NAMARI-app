@@ -21,7 +21,7 @@ test('delivery report separates modes and study modes, deduplicates Mode1 revisi
  storage.setItem('kotoba-mode1-responses-v1',JSON.stringify(rows));storage.setItem('kotoba-exploration-raw-v3',JSON.stringify([{id:'m2',studyMode:'test'},{id:'m2r',gameMode:'mode2',studyMode:'research'}]));storage.setItem('kotoba-cloud-outbox-v1',JSON.stringify([rows[1],{id:'event',schemaType:'study_event',gameMode:'overall'}]));
  rememberDelivery(rows[0],'synced',null,storage);rememberDelivery({id:'m2'},'synced',null,storage);
  let summary=deliverySummary(storage);assert.deepEqual(summary[0],{gameMode:'mode1',studyMode:'test',total:2,synced:0,pending:1,local:1,unknown:0});assert.equal(summary[1].unknown,1);assert.equal(summary[2].synced,1);assert.equal(summary[3].unknown,1);
- rememberDelivery(rows[1],'synced',null,storage);summary=deliverySummary(storage);assert.equal(summary[0].synced,1);assert.equal(summary[0].pending,0);assert.equal(deliveryEntries(storage).length,5);
+ rememberDelivery(rows[1],'synced',null,storage);summary=deliverySummary(storage);assert.equal(summary[0].synced,1);assert.equal(summary[0].pending,0);assert.equal(deliveryEntries(storage).length,6);assert.equal(summary.find(r=>r.gameMode==='survey'&&r.studyMode==='test').pending,1);
  assert.equal(JSON.parse(storage.getItem('kotoba-mode1-responses-v1')).length,4);
 });
 test('profile screen offers a return only after a valid profile exists and first navigation stays gated',async()=>{

@@ -8,7 +8,7 @@
 .m3-badge{font-size:10px;letter-spacing:.09em;background:#e5dcff;padding:7px 9px;border-radius:9px;white-space:nowrap;font-weight:800}
 .mode-three button{cursor:pointer;touch-action:manipulation}
 .mode-three button:focus-visible{outline:3px solid #8662d8;outline-offset:3px}
-.m3-save{background:#241f32;color:white;border:0;padding:11px 18px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;min-height:40px}
+.m3-save{background:var(--ink,#080887);color:white;border:0;padding:11px 18px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;min-height:40px}
 .m3-canvas{flex:1;min-height:150px;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;isolation:isolate;border:1px solid #e5dfd0;border-radius:28px;background:#fffdf8;overflow:visible;padding:20px 8px 30px}
 .m3-canvas::before,.m3-canvas::after{position:absolute;color:#c7b4ed;font-size:22px;z-index:-1;pointer-events:none}.m3-canvas::before{content:'✧';top:14px;left:18px}.m3-canvas::after{content:'✦';right:18px;bottom:12px;font-size:16px;color:#ffb22d}
 .m3-tones{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
@@ -21,7 +21,7 @@
 .m3-caption{position:absolute;bottom:9px;margin:0!important;font-size:10px;letter-spacing:.06em;color:#81766e;pointer-events:none}
 .mode-three svg path,.mode-three svg text{stroke-linejoin:round;stroke-linecap:round}
 /* Fixed CSS-pixel widths match the former largest glyph (130.5 / 202.08 scale). */
-.mode-three .m3-outline{fill:#282332;stroke:#282332;stroke-width:var(--sticker-outline-width,7.75px)}
+.mode-three .m3-outline{fill:var(--sticker-outline-color,#080887);stroke:var(--sticker-outline-color,#080887);stroke-width:var(--sticker-outline-width,7.75px)}
 .mode-three .m3-white{fill:white;stroke:white;stroke-width:var(--sticker-white-width,5.17px)}
 .mode-three .m3-outline>path,.mode-three .m3-outline>text,
 .mode-three .m3-white>path,.mode-three .m3-white>text{vector-effect:non-scaling-stroke}

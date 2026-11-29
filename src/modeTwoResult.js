@@ -15,7 +15,7 @@ import './modeTwoMake.css';
 import './modeTwoResults.css';
 const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
 export async function mountModeTwoResult(root,{record,level,studyMode,onAgain,onNext,nextLevel,onLevelList,alive,aggregate}){
- let disposed=false,exportDispose=null,currentGroup=null,viewObserver=null,modal=null,groupDispose=null;
+ let disposed=false,exportDispose=null,currentGroup=null,viewObserver=null,modal=null,groupDispose=null,resultJourney=null;
  if(level.requiredLevelIds)setModeTwoRequiredLevels(studyMode,level.requiredLevelIds);
  const cleanups=[];const live=()=>!disposed&&root.isConnected&&alive();
  const dispose=()=>{disposed=true;exportDispose?.();groupDispose?.();viewObserver?.disconnect();modal?.close();cleanups.forEach(fn=>fn?.());};
@@ -28,7 +28,7 @@ export async function mountModeTwoResult(root,{record,level,studyMode,onAgain,on
  function exportAnswer(data,host,title,suffix){exportDispose?.();exportDispose=openArtworkExport({level,artwork:data,referenceElement:host,title,fileSuffix:suffix});}
  personalSave.onclick=()=>exportAnswer(record,personal,'あなたの聞こえ方','自分');averageSave.onclick=()=>currentGroup&&exportAnswer(currentGroup,area,'みんなの聞こえ方','みんな');
  cleanups.push(await preview(personal,record,{displayBase:120}));if(!live())return dispose;personalSave.disabled=false;
- function dialog(title){modal?.close();const d=el('dialog','mode2-comparison-dialog'),head=el('header'),h=el('h2','',title),close=el('button','outline-button','閉じる');close.onclick=()=>d.close();head.append(h,close);d.append(head);document.body.append(d);d.addEventListener('close',()=>{d.querySelectorAll('.mode-three').forEach(n=>n.modeThreeSession?.dispose());d.remove();if(modal===d)modal=null;},{once:true});d.addEventListener('click',e=>{if(e.target===d)d.close();});d.showModal();modal=d;return d;}
+ function dialog(title){modal?.close();const d=el('dialog','mode2-comparison-dialog'),head=el('header'),h=el('h2','',title),close=el('button','outline-button','閉じる');close.dataset.resultDetailClose='';close.onclick=()=>d.close();head.append(h,close);d.append(head);document.body.append(d);d.addEventListener('close',()=>{d.querySelectorAll('.mode-three').forEach(n=>n.modeThreeSession?.dispose());d.remove();if(modal===d)modal=null;},{once:true});d.addEventListener('click',e=>{if(e.target===d)d.close();});d.showModal();modal=d;return d;}
  async function detail(index){
   if(!currentGroup?.count)return;const stats=kanaStatistics(currentGroup,index),d=dialog('「'+level.characters[index].text+'」の聞こえ方');
   const label=el('p','','違いを感じた人の割合'),value=el('strong','mode2-detail-rate',Math.round(stats.rate*100)+'%');label.append(value);d.append(label,el('p','',stats.marked+'人 / '+stats.total+'人'));
@@ -37,6 +37,7 @@ export async function mountModeTwoResult(root,{record,level,studyMode,onAgain,on
   for(const p of stats.patterns){const f=variants.find(f=>f.id===p.id),b=el('button','mode2-pattern-stat');b.append(el('span','',f?.label||f?.title||f?.name||p.id),el('b','',p.count+'人 · '+Math.round(p.rate*100)+'%'));b.onclick=async()=>{previewHost?.modeThreeSession?.dispose();if(!previewHost){previewHost=el('div','mode2-detail-art');d.append(previewHost);}const featureRates=currentGroup.featureRates.map((rates,i)=>i===index?{[p.id]:p.rate}:rates);await preview(previewHost,{...currentGroup,featureRates},{displayBase:105});};d.append(b);}
   d.append(el('p','mode2-unspecified','形は選ばずにマーク：'+stats.unspecified+'人'+(stats.total?' · '+Math.round(stats.unspecified/stats.total*100)+'%':'')));
   if(!stats.patterns.length)d.append(el('p','','選ばれた形はまだありません。'));
+  resultJourney?.detailOpened(d);d.addEventListener('close',()=>resultJourney?.detailClosed(),{once:true});
  }
  async function rememberFull(){
   const s=surveySession(studyMode);rememberFullComparison(studyMode,level.id);
@@ -66,7 +67,7 @@ export async function mountModeTwoResult(root,{record,level,studyMode,onAgain,on
  await load();if(!live())return dispose;
  if(record.sync?.status==='pending'){const b=el('button','outline-button','保存を確認・再送');b.onclick=async()=>{b.disabled=true;try{record.sync=await retryPending(record,level);if(live()){b.remove();await load();}}catch{b.disabled=false;}};actions.append(b);}
  if(currentGroup&&record.tutorial_version===journeyVersion&&record.tutorial_status==='completed'&&level.word==='かりきゅらむ'){
-  const key='namari-mode2-result-guide:group-v2:'+journeyVersion+':'+(record.participantId||'local');let seen=false;try{seen=localStorage.getItem(key)==='1';}catch{}if(!seen)cleanups.push(mountModeTwoResultJourney(root,()=>{try{localStorage.setItem(key,'1');}catch{}}));
+  const key='namari-mode2-result-guide:group-v2:'+journeyVersion+':'+(record.participantId||'local');let seen=false;try{seen=localStorage.getItem(key)==='1';}catch{}if(!seen){resultJourney=mountModeTwoResultJourney(root,()=>{try{localStorage.setItem(key,'1');}catch{}},{hasGroup:currentGroup.count>0});cleanups.push(resultJourney);}
  }
  return dispose;
 }

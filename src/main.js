@@ -1,3 +1,5 @@
+import {titleCover} from './titleCover.js';
+import {publishedStudyMode} from './data/publishedStudyMode.js';
 import {cardAttributes} from './data/cardAppearance.js';
 import {orderedLevels} from './data/levelOrder.js';
 import {showSurvey,showModeOneOverallIfDue} from './surveyUI.js';
@@ -47,6 +49,8 @@ import { listDiyQuestions, saveDiyQuestion, deleteDiyQuestion, restoreDiyQuestio
 
 import { loadProfiles, loadSettings, profiles, saveProfile, saveSettings } from './data/profileStore.js';
 
+import './titleCover.css';
+
 const app = document.querySelector('#app');
 try{applyTestReset(localStorage);}catch(error){console.warn('お試し記録のリセットを完了できませんでした。',error.message);}
 installViewportLayout(app);
@@ -57,11 +61,12 @@ let activeTutorial=null;
 let disposeModeOne=null;const legacyAutoplaySessions=new WeakSet();let disposeLegacyAutoplay=null,disposeLegacyCompact=null;
 let modeOneCurrentId=null;
 let legacyModeOneStats=null,legacyModeOneScreen=null;
-let modeOneStudyMode=localStorage.getItem('kotoba-mode1-study-mode')==='research'?'research':'test';
+let modeOneStudyMode='test';
 let moraFinished=false;
 let diyPatternChoices=[];
 const currentCards=()=>libraryCards(sharedLibrary);
-async function refreshLibrary(){sharedLibrary=await readLibrary();return sharedLibrary;}
+window.addEventListener('namari-data-mode-change',event=>{modeOneStudyMode=event.detail.mode;if(sharedLibrary)sharedLibrary.dataCollection={...sharedLibrary.dataCollection,mode:event.detail.mode};});
+async function refreshLibrary(){sharedLibrary=await readLibrary();modeOneStudyMode=publishedStudyMode(sharedLibrary);return sharedLibrary;}
 
 
 let profileRecords = loadProfiles();
@@ -164,7 +169,7 @@ function render() {
 }
 
 function profileHeader() {
-  return `<header class="app-header"><button class="brand-button" data-action="home"><span class="brand-mark">訛</span><span><b>化ける言語</b><small>PHONETIC TYPO PLAY</small></span></button><div class="header-actions"><span class="streak-pill">✦　${profileRecordCount()} 記録</span><button class="profile-chip" data-action="profiles" aria-label="学習プロフィールを切り替える"><span>${activeProfile?.initial || '？'}</span>${activeProfile?.name || 'プロフィール'}</button></div></header>`;
+  return `<header class="app-header"><button class="brand-button" data-action="home"><span class="brand-mark">訛</span><span><b>化ける言葉</b><small>PHONETIC TYPO PLAY</small></span></button><div class="header-actions"><span class="streak-pill">✦　${profileRecordCount()} 記録</span><button class="profile-chip" data-action="profiles" aria-label="学習プロフィールを切り替える"><span>${activeProfile?.initial || '？'}</span>${activeProfile?.name || 'プロフィール'}</button></div></header>`;
 }
 
 function titleReturn() {
@@ -175,14 +180,14 @@ function bottomNav(active) {
   if(screen!=='home')return '';
   const items = [
     ['collection', '▣', '図鑑'],
-    ['diy', '✳', 'DIYモード'],
+    ['diy', '✳', 'DIY'],
     ['settings', '☷', '設定'],
   ];
   return `<nav class="bottom-nav" aria-label="メインメニュー">${items.map(([id, icon, label]) => `<button class="nav-item ${active === id ? 'active' : ''}" data-nav="${id}"><span class="nav-icon">${icon}</span><span>${label}</span></button>`).join('')}</nav>`;
 }
 
 function bindNav(active) {
-  app.querySelectorAll('[data-end-experience]').forEach(button=>button.onclick=async()=>{const mode=localStorage.getItem('kotoba-last-study-mode')==='research'?'research':'test';if(mode==='research'&&!await ensureParticipation('research'))return;await experienceFeedback(mode);});
+  app.querySelectorAll('[data-end-experience]').forEach(button=>button.onclick=async()=>{const mode=publishedStudyMode(sharedLibrary);if(mode==='research'&&!await ensureParticipation('research'))return;await experienceFeedback(mode);});
   app.querySelectorAll('[data-nav]').forEach((button) => button.addEventListener('click', () => navigate(button.dataset.nav)));
   app.querySelectorAll('[data-action="home"]').forEach((button) => button.addEventListener('click', () => navigate('home')));
   app.querySelectorAll('[data-action="profiles"]').forEach((button) => button.addEventListener('click', () => navigate('profiles')));
@@ -205,11 +210,11 @@ function navigate(next) {
 }
 
 function renderProfiles() {
-  app.innerHTML = `<main class="page-shell profile-page">${activeProfile?'<button class="title-return" data-back="home">← メインメニューへ戻る</button>':''}<div class="profile-top"><span class="brand-mark">訛</span><span class="serif-label">Learning Profile / SLOT</span></div><section class="profile-intro"><p class="eyebrow">SAVE DATA SELECTION</p><h1>学習プロフィールを<br>選んでください</h1><p>選んだプロフィールごとに、学習状況と図鑑の記録を保存します。<br>チャレンジ内容はどちらも同じです。</p></section><div class="profile-options">${profiles.map((profile) => {
+  app.innerHTML = `<main class="page-shell profile-page">${activeProfile?'<button class="title-return" data-back="home">← メインメニューへ戻る</button>':''}<div class="profile-top"><span class="brand-mark">訛</span><span class="serif-label">Learning Profile / SLOT</span></div><section class="profile-intro"><p class="eyebrow">SAVE DATA SELECTION</p><h1>学習プロフィールを<br>選んでください</h1><p>選んだプロフィールごとに、学習状況を保存します。<br>チャレンジ内容はどちらも同じです。</p></section><div class="profile-options">${profiles.map((profile) => {
     const data = readProfile(profile.id);
     const done = profileRecordCount(data);
     const chosen = profile.id === activeProfileId;
-    return `<button class="profile-option ${chosen ? 'selected' : ''}" data-select-profile="${profile.id}"><span class="profile-initial">${profile.initial}</span><span class="profile-option-check">${chosen ? '✓' : '↗'}</span><b>${profile.name}</b><small>${profile.slot}</small><span class="profile-progress-label">${done ? `${done} RECORD${done > 1 ? 'S' : ''}` : 'NEW PROFILE'}<span>図鑑 ${currentCards().filter(c=>data.collectedCards?.includes(c.id)).length}/${currentCards().length}</span></span><span class="progress-track"><i style="width:${Math.min(done * 18, 100)}%"></i></span></button>`;
+    return `<button class="profile-option ${chosen ? 'selected' : ''}" data-select-profile="${profile.id}"><span class="profile-initial">${profile.initial}</span><span class="profile-option-check">${chosen ? '✓' : '↗'}</span><b>${profile.name}</b><small>${profile.slot}</small><span class="profile-progress-label">${done ? `${done} RECORD${done > 1 ? 'S' : ''}` : 'NEW PROFILE'}</span><span class="progress-track"><i style="width:${Math.min(done * 18, 100)}%"></i></span></button>`;
   }).join('')}</div><p class="profile-note">いつでも右上のプロフィールボタンから切り替えられます。</p></main>`;
   const returnHome=app.querySelector('[data-back="home"]');if(returnHome)returnHome.onclick=()=>navigate('home');
   app.querySelectorAll('[data-select-profile]').forEach((button) => button.addEventListener('click', () => {
@@ -226,9 +231,8 @@ function renderProfiles() {
 }
 
 function renderHome() {
-  app.innerHTML = `<main class="page-shell">${profileHeader()}<section class="cover-intro"><p class="cover-eyebrow">PHONETIC TYPO PLAY</p><h1>化ける言語</h1><p>発音のちがいを、かたちでみつける。</p></section><section class="floating-cover" aria-label="訛をテーマにしたゲームカバー"><span class="float-card float-card-yellow">高<br>低</span><span class="float-card float-card-blue">あ</span><span class="float-card float-card-pink">声</span><span class="float-card float-card-white">A</span><span class="cover-kanji">訛</span><span class="cover-spark spark-one">✳</span><span class="cover-spark spark-two">·</span></section><div class="home-mode-stack"><button class="home-mode-button home-mode-one" data-action="challenge"><span>Mode1：　訛りを見つける</span><span aria-hidden="true">↗</span></button><button class="home-mode-button home-mode-two" data-nav="exploration"><span>Mode2：　みんなと聞き比べる</span><span aria-hidden="true">↗</span></button>${developerModeVisible()?'<button class="home-mode-button home-mode-developer" data-nav="developer"><span>開発者モード</span><span aria-hidden="true">↗</span></button>':''}</div><button class="home-feedback-button" data-end-experience>感想を聞かせてください</button><section class="archive-section"><div class="section-heading"><div><p class="eyebrow">COLLECTION & MODE</p><h2>アーカイブ & モード</h2></div></div><div class="archive-circles"><button class="archive-circle circle-blue" data-nav="collection"><i>▣</i><b>図鑑</b><small>五十音・パターン</small></button><button class="archive-circle circle-lavender" data-nav="diy"><i>✳</i><b>DIYモード</b><small>字形をつくる</small></button><button class="archive-circle circle-neutral" data-nav="settings"><i>⚙</i><b>設定</b><small>音・振動</small></button></div></section>${bottomNav('')}</main>`;
-  bindNav('');
-  app.querySelector('[data-action="challenge"]').addEventListener('click', () => navigate('challenges'));
+  app.innerHTML=`<main class="page-shell namari-home">${profileHeader()}${titleCover()}<div class="home-actions"><div class="home-mode-stack"><button class="home-mode-button home-mode-one" data-action="challenge">Mode1：　訛りを見つける</button><button class="home-mode-button home-mode-two" data-nav="exploration">Mode2：　みんなと聞き比べる</button></div><button class="home-feedback-button" data-end-experience>感想を教えて</button>${developerModeVisible()?'<button class="home-mode-button home-mode-developer home-developer-button" data-nav="developer">開発者モード</button>':''}</div>${bottomNav('')}</main>`;
+  bindNav('');app.querySelector('[data-action="challenge"]').addEventListener('click',()=>navigate('challenges'));
 }
 
 function renderDeveloper() {
@@ -243,9 +247,9 @@ async function renderExploration() {
   try{const library=await readLibrary();if(!root.isConnected)return;
     const available=orderedModeTwoLevels(library);
     root.innerHTML='<section class="library-intro"><h1>聴くことばを選ぼう</h1><p class="mode-explanation">このモードでは、訛りについて感じたことを自由に表現し、みんなの選択と見比べられます。正解はありません。</p><button class="text-action" data-mode-info>モードの説明をもう一度見る</button></section><div class="mode2-level-grid"></div>';
-    const feedbackButton=document.createElement('button');feedbackButton.className='text-action';feedbackButton.textContent='体験を終えて感想を書く（任意）';feedbackButton.onclick=async()=>{const mode=localStorage.getItem('kotoba-last-study-mode')==='research'?'research':'test';if(mode==='research'&&!await ensureParticipation('research'))return;await experienceFeedback(mode);};root.append(feedbackButton);
+    const feedbackButton=document.createElement('button');feedbackButton.className='text-action';feedbackButton.textContent='体験を終えて感想を書く（任意）';feedbackButton.onclick=async()=>{const mode=publishedStudyMode(sharedLibrary);if(mode==='research'&&!await ensureParticipation('research'))return;await experienceFeedback(mode);};root.append(feedbackButton);
     root.querySelector('[data-mode-info]').onclick=()=>showModeIntro('mode2',{force:true});
-    const play=async(index,studyMode='test')=>{if(studyMode==='research'&&!await ensureParticipation('research'))return;localStorage.setItem('kotoba-last-study-mode',studyMode);root.explorationSession?.dispose?.();const back=app.querySelector('.title-return');back.innerHTML='<span aria-hidden="true">←</span> 問題一覧へ戻る';const replacement=back.cloneNode(true);back.replaceWith(replacement);replacement.onclick=renderExploration;mountExploration(root,{level:{...available[index],levelNumber:index+1,levelTotal:available.length,requiredLevelIds:available.filter(l=>!l.visualExperiment).map(l=>l.id)},profileId:activeProfileId,studyMode,nextLevel:available[index+1],onNext:mode=>play(index+1,mode),onSkipTutorial:()=>available[index+1]?play(index+1,studyMode):renderExploration(),onLevelList:renderExploration});};
+    const play=async(index,studyMode=publishedStudyMode(library))=>{if(studyMode==='research'&&!await ensureParticipation('research'))return;localStorage.setItem('kotoba-last-study-mode',studyMode);root.explorationSession?.dispose?.();const back=app.querySelector('.title-return');back.innerHTML='<span aria-hidden="true">←</span> 問題一覧へ戻る';const replacement=back.cloneNode(true);back.replaceWith(replacement);replacement.onclick=renderExploration;mountExploration(root,{level:{...available[index],levelNumber:index+1,levelTotal:available.length,requiredLevelIds:available.filter(l=>!l.visualExperiment).map(l=>l.id)},profileId:activeProfileId,studyMode,nextLevel:available[index+1],onNext:mode=>play(index+1,mode),onSkipTutorial:()=>available[index+1]?play(index+1,studyMode):renderExploration(),onLevelList:renderExploration});};
     available.forEach((l,index)=>{const button=document.createElement('button');button.className='mode2-level-tile';const number=document.createElement('span'),word=document.createElement('b');number.textContent=String(index+1).padStart(2,'0');word.textContent=l.word;word.title=l.word;button.setAttribute('aria-label',number.textContent+' '+l.word+(l.visualExperiment?'（音声なし・表示実験）':''));button.append(number,word);if(l.tutorial){const note=document.createElement('small');note.textContent='チュートリアル';button.append(note);}if(l.visualExperiment){const note=document.createElement('small');note.textContent='音声なし・実験';button.append(note);}button.onclick=()=>play(index);root.querySelector('.mode2-level-grid').append(button);});
   }catch(e){root.textContent=e.message;}
 }
@@ -313,8 +317,8 @@ function appendModeOneNext(enabled){
 }
 async function renderChapterLevels(){
  const [title]=chapterTitles[challengeChapter]||chapterTitles.vowelChallenge;
- app.innerHTML=`<main class="page-shell challenge-select-page">${profileHeader()}<section class="category-intro"><button class="back-circle" data-back="challenges" aria-label="篇の選択へ戻る">←</button><div><p class="eyebrow">MODE 1</p><h1>${title}</h1><p>挑戦する問題を選んでください。</p><label>データモード <select data-mode1-study><option value="test">お試し</option><option value="research">研究参加</option></select></label></div></section><div class="chapter-level-list" data-chapter-list>読み込み中…</div>${bottomNav('')}</main>`;
- bindNav('');const modeSelect=app.querySelector('[data-mode1-study]');modeSelect.value=modeOneStudyMode;modeSelect.onchange=async()=>{if(modeSelect.value==='research'&&!await ensureParticipation('research')){modeSelect.value=modeOneStudyMode;return;}modeOneStudyMode=modeSelect.value;localStorage.setItem('kotoba-mode1-study-mode',modeOneStudyMode);};const list=app.querySelector('[data-chapter-list]');
+ app.innerHTML=`<main class="page-shell challenge-select-page">${profileHeader()}<section class="category-intro"><button class="back-circle" data-back="challenges" aria-label="篇の選択へ戻る">←</button><div><p class="eyebrow">MODE 1</p><h1>${title}</h1><p>挑戦する問題を選んでください。</p></div></section><div class="chapter-level-list" data-chapter-list>読み込み中…</div>${bottomNav('')}</main>`;
+ bindNav('');const list=app.querySelector('[data-chapter-list]');
  try{[diyQuestions,diyDeletedQuestions]=await Promise.all([listDiyQuestions(),listDiyQuestions({deleted:true})]);await refreshLibrary();if(!list.isConnected)return;const items=chapterItems();list.innerHTML=items.map((item,i)=>`<button class="diy-saved-question chapter-level-card" data-level-index="${i}"><span class="diy-saved-glyph">${String(i+1).padStart(2,'0')}</span><span><b>${escapeHtml(item.word)}</b>${item.tutorial?'<small>'+escapeHtml(item.summary)+'</small>':''}</span><i>挑戦 ↗</i></button>`).join('');list.querySelectorAll('[data-level-index]').forEach(b=>b.onclick=()=>openChapterItem(items[Number(b.dataset.levelIndex)]));}catch{list.textContent='問題を読み込めませんでした。もう一度開いてください。';}
 }
 
@@ -366,8 +370,8 @@ function renderCollection() {
 }
 function renderSettings() {
   app.innerHTML = `<main class="page-shell settings-page">${profileHeader()}${titleReturn()}<section class="page-heading"><p class="eyebrow">PREFERENCES</p><h1>設定</h1><p>プレイ中の音と振動を調整できます。</p></section><section class="settings-panel"><div class="settings-row"><span class="setting-symbol symbol-blue">⌁</span><div><b>振動フィードバック</b><small>間違えた位置を選んだときに軽く振動します</small></div><button class="toggle ${settings.vibration ? 'on' : ''}" role="switch" aria-checked="${settings.vibration}" data-setting="vibration" aria-label="振動フィードバック"><i></i></button></div><div class="settings-row"><span class="setting-symbol symbol-coral">♫</span><div><b>効果音</b><small>正解・不正解の操作音を再生します</small></div><button class="toggle ${settings.sfx ? 'on' : ''}" role="switch" aria-checked="${settings.sfx}" data-setting="sfx" aria-label="効果音"><i></i></button></div><div class="settings-row setting-static"><span class="setting-symbol">◖))</span><div><b>問題の音声</b><small>聞き分け問題の音声はいつでも再生できます</small></div><span class="always-on">ON</span></div></section><section class="settings-profile"><div><p class="eyebrow">CURRENT LEARNING SLOT</p><h2>学習プロフィール</h2><p>進捗はプロフィールごとに別々に保存されます。</p></div><button class="profile-switch" data-action="profiles">${activeProfile.initial}　${activeProfile.name}　↗</button></section><p class="settings-footnote">設定はこの端末に保存されます（端末間の同期なし）。</p>${bottomNav('settings')}</main>`;
-  const researchPanel=document.createElement('section');researchPanel.className='study-settings';researchPanel.innerHTML='<h2>研究参加</h2><p>正式参加は確認済みの研究説明への同意後に開始します。</p><p data-anonymous-id></p><button class="outline-button" data-research-info>研究説明と参加設定</button><button class="text-action" data-research-test>説明フローを試す（test）</button><button class="text-action" data-study-forms>評価と感想を試す（test・端末のみ）</button><button class="text-action" data-research-withdraw>研究参加を中止</button>';app.querySelector('main').append(researchPanel);researchPanel.querySelector('[data-anonymous-id]').textContent='匿名ID：'+participantId();researchPanel.querySelector('[data-research-info]').onclick=()=>ensureParticipation('research');researchPanel.querySelector('[data-research-test]').onclick=()=>ensureParticipation('test',{preview:true});researchPanel.querySelector('[data-study-forms]').onclick=async()=>{await chapterRating({gameMode:'mode1',chapter:'preview',studyMode:'test',localPreview:true});await experienceFeedback('test',{localPreview:true});};researchPanel.querySelector('[data-research-withdraw]').onclick=()=>withdrawParticipation();
-  mountDeliverySettings(app.querySelector('main'));bindNav('settings');
+  if(publishedStudyMode(sharedLibrary)==='research'){const panel=document.createElement('section');panel.className='study-settings';panel.innerHTML='<h2>研究参加</h2><p data-anonymous-id></p><button class="outline-button" data-research-info>研究説明を見る</button><button class="text-action" data-research-withdraw>研究参加を中止</button>';app.querySelector('main').append(panel);panel.querySelector('[data-anonymous-id]').textContent='匿名ID：'+participantId();panel.querySelector('[data-research-info]').onclick=()=>ensureParticipation('research');panel.querySelector('[data-research-withdraw]').onclick=()=>withdrawParticipation();}
+   mountDeliverySettings(app.querySelector('main'));bindNav('settings');
   app.querySelectorAll('[data-setting]').forEach((button) => button.addEventListener('click', () => {
     const key = button.dataset.setting;
     settings[key] = !settings[key];
@@ -736,7 +740,7 @@ async function renderMorphGame(){
 }
 async function renderModeOneQuestion(question,backTarget){
  if(!question.tutorial&&modeOneStudyMode==='research'&&!await ensureParticipation('research'))return;
- app.innerHTML=`<main class="page-shell morph-page">${profileHeader()}<section class="morph-heading"><button class="back-circle" data-back="${backTarget}" aria-label="問題一覧へ戻る">←</button><div><p class="eyebrow">MODE 1 / 母音＆子音篇</p><h1>発音の特徴を見つけよう</h1></div></section>${question.tutorial?'<p class="mode-one-study-label">チュートリアル · 練習データ</p>':''}<div data-mode-one>図鑑を読み込んでいます…</div>${bottomNav(backTarget==='diy'?'diy':'')}</main>`;bindNav(backTarget==='diy'?'diy':'');const target=app.querySelector('[data-mode-one]');const number=document.createElement('p');number.className='game-level-number';number.textContent='第'+(chapterItems().findIndex(i=>i.id===question.id)+1)+'問 / '+chapterItems().length;target.before(number);
+ app.innerHTML=`<main class="page-shell morph-page">${profileHeader()}<section class="morph-heading"><button class="back-circle" data-back="${backTarget}" aria-label="問題一覧へ戻る">←</button><div><p class="eyebrow">MODE 1 / 母音＆子音篇</p><h1>どこが訛っているの？</h1></div></section>${question.tutorial?'<p class="mode-one-study-label">チュートリアル · 練習データ</p>':''}<div data-mode-one>図鑑を読み込んでいます…</div>${bottomNav(backTarget==='diy'?'diy':'')}</main>`;bindNav(backTarget==='diy'?'diy':'');const target=app.querySelector('[data-mode-one]');const number=document.createElement('p');number.className='game-level-number';number.textContent='第'+(chapterItems().findIndex(i=>i.id===question.id)+1)+'問 / 共'+chapterItems().length+'問';target.before(number);
  try{const library=await refreshLibrary();if(!target.isConnected)return;const next=backTarget==='chapterLevels'?nextChapterItem(chapterItems(),modeOneCurrentId):null;disposeModeOne=mountModeOne(target,{library,question,profileId:activeProfileId,studyMode:modeOneStudyMode,onSkipTutorial:()=>tutorialContinuation().go(),nextWord:next?.word,nextLabel:question.tutorial?tutorialContinuation().label:!next&&backTarget==='chapterLevels'?modeOneChapterLabel(challengeChapter):null,onNext:question.tutorial?tutorialContinuation().go:backTarget==='chapterLevels'?advanceModeOne:()=>navigate('home'),onSolved:patternId=>{profileData.morphComplete=true;unlockCards([patternId]);persistProfile();},onCorrect:()=>{if(settings.sfx)playCorrectFeedback();},onWrong:()=>{if(settings.vibration&&navigator.vibrate)navigator.vibrate(65);if(settings.sfx)playWrongFeedback();}});}catch{if(target.isConnected)target.textContent='図鑑を読み込めませんでした。もう一度開いてください。';}
 }
 

@@ -1,5 +1,5 @@
 {
-  "revision": 76,
+  "revision": 77,
   "groups": [
     {
       "id": "existing-ku",
@@ -2180,7 +2180,7 @@
       "audio": "uploads/audio/8552cc54-db38-4b4b-b4ae-ae9284ef2396.wav"
     }
   ],
-  "updatedAt": "2026-11-28T15:47:13.208Z",
+  "updatedAt": "2026-11-28T16:37:58.015Z",
   "archivedLevels": [
     {
       "id": "experiment-be-pe",
@@ -3181,5 +3181,8 @@
       "b106206b-f825-464f-8cdc-bcd665c2c591",
       "723b0cae-9b95-47ff-895b-cc458170fe9f"
     ]
+  },
+  "dataCollection": {
+    "mode": "test"
   }
 }

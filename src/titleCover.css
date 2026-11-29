@@ -1,0 +1,52 @@
+/* Original transparent PNG layers, positioned on a 1000 × 1080 artboard. */
+.page-shell.namari-home{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(calc(100% - 28px),1100px);padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom));overflow:hidden}
+.namari-home>.app-header{width:100%;min-height:32px;flex:none}.namari-home .app-header .brand-button{visibility:hidden;width:0;overflow:hidden}.namari-home .header-actions{margin-left:auto}.namari-home>.home-visual{display:flex;flex-direction:column;flex:1;min-height:0;width:100%;align-items:center;gap:clamp(6px,1.5vh,16px)}
+.namari-home .home-wordmark{flex:none;width:min(66vw,280px,30dvh);margin:4px 0 0;line-height:0}.home-wordmark img{display:block;width:100%;height:auto;object-fit:contain}
+.namari-home .home-scene-slot{flex:1;min-height:0;width:100%;display:grid;place-items:center;container-type:size}
+.namari-home .floating-cover.home-illustration{position:relative;isolation:isolate;display:block;flex:none;width:min(100cqw,92.59cqh,520px);height:auto;min-height:0;max-height:none;aspect-ratio:1000/1080;margin:0;align-self:center;border-radius:0;pointer-events:none}
+.title-layer{position:absolute;display:block;height:auto;max-width:none;z-index:var(--layer);user-select:none;animation:title-drift var(--duration,6s) ease-in-out var(--delay,0s) infinite;will-change:translate;transform-origin:center;--float-x:2px;--float-y:-6px}
+.title-layer-back{width:66%;left:17%;top:1%;animation:none}.title-layer-namari{width:57%;left:21%;top:12%;--duration:5.8s;--delay:-1.2s;--float-x:0px;--float-y:-7px}
+.title-layer-card-a{width:23%;left:1%;top:0%;--duration:6.9s;--delay:-3.8s;--float-x:-2px;--float-y:5px}.title-layer-card-rne{width:26%;right:0%;top:31%;--duration:7.7s;--delay:-2.5s;--float-x:3px;--float-y:-5px}.title-layer-card-mu{width:32%;left:50%;top:76%;--duration:6.3s;--delay:-4.6s;--float-x:2px;--float-y:5px}
+.title-layer-star-left{width:14%;left:12%;top:73%;--duration:4.9s;--delay:-.7s;--float-x:-2px;--float-y:-4px}.title-layer-star-right{width:14%;right:10%;top:5%;--duration:5.3s;--delay:-3.1s;--float-x:3px;--float-y:4px}.title-layer-circle{width:48%;left:7%;top:37%;--duration:8.3s;--delay:-5.4s;--float-x:2px;--float-y:-4px}
+@keyframes title-drift{0%,100%{translate:0 0}50%{translate:var(--float-x) var(--float-y)}}
+.namari-home>.home-actions{flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(100%,560px);margin:8px auto 0}.namari-home .home-mode-stack{display:grid;grid-auto-rows:auto;gap:12px;width:100%;margin:0}.namari-home .home-mode-button{height:auto;min-height:52px;padding:13px 22px;justify-content:center;text-align:center;font-size:clamp(14px,2vw,19px);font-weight:800;line-height:1.35}.namari-home .home-mode-one{color:var(--ink)}.namari-home .home-mode-two{color:#fff}
+.namari-home .home-feedback-button{display:flex;justify-content:center;align-items:center;width:74%;min-height:40px;border:0;border-radius:999px;background:var(--surface-high);color:var(--ink);font:700 14px/1.35 inherit;font-family:inherit;padding:10px 18px;cursor:pointer}.namari-home .home-developer-button{width:auto;min-height:28px;padding:5px 17px;border-radius:999px;background:var(--surface-high);color:var(--ink);font-size:11px}.namari-home>.bottom-nav{flex:none;width:min(100%,460px);margin:2px auto 0;min-height:36px;padding:4px 8px}.namari-home>.bottom-nav button{min-height:30px;padding:6px 12px;font-size:11px}
+@media(min-width:900px) and (min-height:650px){.namari-home .home-mode-stack{gap:12px}.namari-home .home-mode-button{min-height:55px}.namari-home .home-wordmark{width:min(320px,29dvh)}}
+@media(max-height:650px){.page-shell.namari-home{gap:3px}.namari-home .home-wordmark{width:min(52vw,190px,24dvh);margin:0}.namari-home>.home-actions{gap:5px;margin-top:2px}.namari-home .home-mode-stack{gap:7px}.namari-home .home-mode-button{min-height:40px;padding:8px 18px;font-size:13px}.namari-home .home-feedback-button{min-height:31px;padding:6px 14px;font-size:12px}.namari-home .home-developer-button{min-height:24px;padding:3px 12px}.namari-home>.app-header{min-height:27px}}
+@media(max-height:470px) and (min-width:650px){.page-shell.namari-home{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto;gap:6px 24px}.namari-home>.app-header,.namari-home>.bottom-nav{grid-column:1/-1}.namari-home>.home-visual{grid-column:1;grid-row:2;height:100%;min-width:0;gap:4px}.namari-home>.home-actions{grid-column:2;grid-row:2;align-self:center}.namari-home .home-wordmark{width:min(160px,20dvh)}.namari-home .home-feedback-button{width:88%}}
+
+
+/* Explanatory copy keeps its original neutral reading colour. */
+p.lesson-cue,.mode-explanation,.profile-intro>p,.mode-intro-card p,.library-intro>p:not(.eyebrow),.study-body,.survey-dialog legend,.mode-one-pattern-card p{color:var(--text-ink,#191919)}
+
+.namari-home .home-wordmark{position:relative}.namari-home .home-wordmark::after{content:"";position:absolute;left:50%;top:65.5%;width:min(90vw,760px);height:1px;background:var(--line);transform:translateX(-50%)}
+
+/* Keep the illustration dominant; the local-only editor shortcut shares the top rail. */
+.page-shell.namari-home{position:relative}.namari-home>.app-header{margin:0;padding:0;border:0;min-height:30px!important}.namari-home .home-wordmark{width:min(52vw,240px,24dvh);margin:0}.namari-home>.home-actions{width:min(100%,440px);gap:10px;margin-top:6px}.namari-home .home-mode-button{min-height:50px;font-size:clamp(14px,2vw,18px)}.namari-home .home-mode-button.home-developer-button{position:absolute;top:6px;left:0;width:auto;height:auto;min-height:28px;padding:5px 14px;font-size:10px}.namari-home .home-feedback-button{font-size:14px;font-weight:700;line-height:1.35}.namari-home>.bottom-nav{margin:2px auto 0}
+@media(max-height:650px){.namari-home .home-mode-button{min-height:40px;font-size:13px}.namari-home .home-wordmark{width:min(50vw,180px,22dvh)}.namari-home .home-feedback-button{font-size:12px}.namari-home .home-mode-button.home-developer-button{min-height:24px;padding:4px 12px}.namari-home>.home-actions{margin-top:2px;gap:5px}}
+@media(max-height:470px) and (min-width:650px){.namari-home .home-wordmark{width:min(160px,20dvh)}.namari-home>.home-actions{width:100%}}
+
+/* Explicit cover motion: keep these requested movements visible independently of ambient-motion defaults. */
+.namari-home .app-header .brand-button{display:none}.namari-home>.home-visual{gap:6px}.namari-home .home-wordmark{width:min(46vw,210px,20dvh);margin:0}
+.namari-home .floating-cover.home-illustration{width:min(106cqw,98.14cqh,600px)}
+.namari-home .title-layer{animation:title-drift var(--duration,5s) ease-in-out var(--delay,0s) infinite!important;will-change:translate,rotate}
+.namari-home .title-layer-back{width:68%;left:16%;animation:none!important}
+.namari-home .title-layer-namari{width:64%;left:18%;top:10%;--duration:4.6s;--delay:-1.1s;--float-x:0px;--float-y:-18px;--float-turn:-1deg}
+.namari-home .title-layer-card-a{left:4%;--duration:5.5s;--delay:-3.2s;--float-x:-6px;--float-y:12px;--float-turn:-2deg}
+.namari-home .title-layer-card-rne{right:3%;--duration:6.1s;--delay:-2.2s;--float-x:6px;--float-y:-14px;--float-turn:2deg}
+.namari-home .title-layer-card-mu{top:73%;--duration:5s;--delay:-3.7s;--float-x:5px;--float-y:10px;--float-turn:-2deg}
+.namari-home .title-layer-star-left{--duration:3.9s;--delay:-.6s;--float-x:-5px;--float-y:-13px;--float-turn:-4deg}
+.namari-home .title-layer-star-right{--duration:4.3s;--delay:-2.7s;--float-x:5px;--float-y:12px;--float-turn:4deg}
+.namari-home .title-layer-circle{--duration:6.7s;--delay:-4.4s;--float-x:4px;--float-y:-12px;--float-turn:1deg}
+@keyframes title-drift{0%,100%{translate:0 0;rotate:0deg}50%{translate:var(--float-x) var(--float-y);rotate:var(--float-turn,0deg)}}
+@media(max-height:470px) and (min-width:650px){.namari-home .home-wordmark{width:min(145px,18dvh)}.namari-home .home-wordmark::after{width:38vw}}
+
+/* Leave a little breathing room at the bottom of every floating cycle. */
+.namari-home>.home-actions{margin-top:14px}.namari-home .title-layer-card-mu{top:70%}@media(max-height:650px){.namari-home>.home-actions{margin-top:10px}}
+
+/* Reserve a bottom motion gutter; only the upper edge may overlap the wordmark. */
+.namari-home .home-scene-slot{box-sizing:border-box;padding-bottom:24px;clip-path:inset(-120px -30px 0 -30px)}
+.namari-home>.home-actions{position:static;z-index:12}
+.namari-home>.bottom-nav .nav-item,.namari-home>.bottom-nav .nav-item span{white-space:nowrap}
+.namari-home>.bottom-nav .nav-icon{flex:none}
+@media(max-height:470px) and (min-width:650px){.namari-home .home-scene-slot{padding-bottom:16px;clip-path:inset(-100px 0 0 -30px)}}

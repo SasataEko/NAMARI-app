@@ -12,7 +12,7 @@ export function decorateSticker(svg,index=0,{aggregate=false}={}){
  svg.classList.add('sticker-glyph');svg.dataset.stickerIndex=String(index);svg.dataset.stickerAggregate=String(aggregate);
  svg.style.setProperty('--sticker-color',stickerPalette[index%stickerPalette.length]);
  for(const source of sources){source.classList.add('sticker-source');}
- for(const [color,width] of [['#282332','var(--sticker-outline-width,7.75px)'],['#fff','var(--sticker-white-width,5.17px)']]){
+ for(const [color,width] of [['#080887','var(--sticker-outline-width,7.75px)'],['#fff','var(--sticker-white-width,5.17px)']]){
   const group=document.createElementNS(ns,'g');group.dataset.stickerLayer='true';group.setAttribute('aria-hidden','true');group.style.fill=color;group.style.stroke=color;group.style.strokeWidth=width;
   for(const source of sources){const copy=source.cloneNode(true);copy.removeAttribute('id');copy.classList.remove('sticker-source');group.append(copy);}
   svg.insertBefore(group,sources[0]);

@@ -16,3 +16,5 @@
 .survey-dialog .survey-circles label:has(input:focus-visible){outline:2px solid var(--ink,#191919);outline-offset:4px}
 .survey-scale-ends{display:flex;justify-content:space-between;max-width:360px;margin:10px auto 0;font-size:12px;color:var(--ink,#191919)}
 @media(max-width:500px){.survey-dialog .survey-circles{gap:6px}.survey-dialog .survey-circles label{width:42px;height:42px;font-size:16px}}
+
+.submission-notice{position:fixed;z-index:20000;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 36px);box-sizing:border-box;background:#292530;color:#fff;padding:14px 20px;border-radius:18px;font-size:14px;line-height:1.6;box-shadow:0 5px 20px #0003;pointer-events:none}.survey-dialog .study-actions{justify-content:center}.survey-dialog .survey-submit{min-width:180px}

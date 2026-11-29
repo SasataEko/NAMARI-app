@@ -46,6 +46,7 @@ export function localAuthoring(){
  const data=JSON.parse(body.toString('utf8'));const current=JSON.parse((await fs.readFile(file,'utf8')).replace(/^\uFEFF/,''));
  if(data.revision!==current.revision)return reply(409,{error:'別の画面で更新されています。プロジェクトを開き直してください。'});
  if(!Array.isArray(data.glyphs)||!Array.isArray(data.groups)||!Array.isArray(data.levels))throw new Error('素材設定が不正です。');
+ if(data.dataCollection&&!['test','research'].includes(data.dataCollection.mode))throw Error('データモードを確認してください。');
  const plan=planAssetOrganization(data);
  // Check every source before writing or moving anything.
  const original=[...cardImageReferences(data),...data.glyphs.flatMap(g=>[g.normal,...g.patterns.flatMap(p=>[p.svg,p.sourceSvg])]),...[...data.levels,...(data.modeOneLevels||[])].flatMap(l=>[l.audio,l.referenceAudio])].filter(Boolean);for(const value of original){if(typeof value!=='string'||!/^(assets|uploads)\/[a-zA-Z0-9_./-]+$/.test(value)||value.split('/').some(p=>!p||p==='.'||p==='..'))throw new Error('素材の保存先が不正です。');await fs.access(path.join(publicRoot,value));}
