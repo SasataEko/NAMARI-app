@@ -1,5 +1,6 @@
 // Display translations only. Never rewrite level content, SVGs, answers or identifiers.
 export default {
+  "「ー」をタップして、「ら」を1拍長くしてみよう。": "点一下「ー」，试着把「ら」延长一拍吧。",
   "学習プロフィールを選んでください": "请选择学习存档",
   "選んでください": "请选择",
   "学習プロフィール": "学习者存档",

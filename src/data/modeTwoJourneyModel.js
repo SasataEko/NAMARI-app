@@ -1,4 +1,4 @@
-export const journeyVersion='2026.11.29-ra-high-guide-v7';
+export const journeyVersion='2026.11.30-ra-long-guide-v8';
 const steps={
  listen:{text:'まずは録音を一度、最後まで聞いてみよう。',event:'listened',waitForClick:true,next:'pitchIntro'},
  pitchIntro:{text:'アクセントから調整してみよう！',centered:true,next:'pitchAudio'},
@@ -21,7 +21,7 @@ const steps={
  patternsFree:{event:'next:duration',next:'durationIntro',free:true},
  durationIntro:{text:'最後に、聞こえた拍の長さをつくってみよう。',next:'durationSelect'},
  durationSelect:{text:'「ら」の拍を変えてみよう。',event:'select',next:'durationTry',allow:['.m3-kana[data-key="base:3"]'],point:'.m3-kana[data-key="base:3"]'},
- durationTry:{text:'「ー」か「ッ」で1拍ふやして、「−1拍」で減らせるよ。試してみよう。',event:'beat',next:'durationSeen',allow:['.beat-choice','.m3-kana[data-key="base:3"]','.m3-audio-button','.edit-undo'],point:'.beat-choice-list',regionPoint:true},
+ durationTry:{text:'「ー」をタップして、「ら」を1拍長くしてみよう。',event:'beat',next:'durationSeen',allow:['.beat-choice','.m3-kana[data-key="base:3"]','.m3-audio-button','.edit-undo'],point:'.beat-choice[data-beat-choice="long"]'},
  durationSeen:{text:'拍が変わったね！',next:'durationSubmit'},
  durationSubmit:{point:'.m3-save',text:'自由に調整して「こう聞こえた」で提出すると、みんなの結果も見られるよ。',next:'durationFree'},
  durationFree:{finished:true,free:true}
