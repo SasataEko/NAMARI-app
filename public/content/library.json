@@ -1,5 +1,5 @@
 {
-  "revision": 92,
+  "revision": 93,
   "groups": [
     {
       "id": "existing-ku",
@@ -2052,15 +2052,16 @@
         "ま",
         "ご"
       ],
-      "audio": "uploads/audio/92d1d38b-a476-4ab0-80dd-1cd798437ce1.wav",
-      "recordingId": "652a38c4-4f16-47af-a88f-7a69e2d4b58a",
+      "audio": "uploads/audio/825c0fc5-9e14-4c39-b484-b4bcbdccf568.mp3",
+      "recordingId": "f6657b6a-0e8e-40ff-8439-5becd455c157",
       "defaultAccent": [
         "low",
         "high",
         "high",
         "low",
         "low"
-      ]
+      ],
+      "updatedAt": "2026-11-29T09:07:07.062Z"
     },
     {
       "id": "130bfe9f-865c-4bf5-a2de-30e514330402",
@@ -2183,7 +2184,7 @@
       "updatedAt": "2026-11-29T08:19:04.671Z"
     }
   ],
-  "updatedAt": "2026-11-29T08:33:08.717Z",
+  "updatedAt": "2026-11-29T09:07:07.095Z",
   "archivedLevels": [
     {
       "id": "experiment-be-pe",

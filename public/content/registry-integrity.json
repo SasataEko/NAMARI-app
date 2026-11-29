@@ -1,6 +1,6 @@
 {
   "registries": {
-    "public/content/study-manifest.json": "dfd4513704dae2c258b6af688639e223605df7e52e8b951faeb6f3fff3b3834f",
+    "public/content/study-manifest.json": "8377dc68bd7f2aebf4333c7c79d92d632d4872315ca704e28954b6e1b2949cb1",
     "public/content/mode-one-manifest.json": "595c21ad5bc634d92de02500ff57d1f09be2f8550928280045e3dba823a9ac09"
   },
   "assets": {
@@ -278,8 +278,8 @@
     "uploads/audio/664d46ad-62a5-4d94-a081-cbf39124e2c2.mp3": "a27d57c59de3440f3ac3ead7fad88a426a717a1bae2623f5391c65ade3b827c1",
     "uploads/audio/6c1e5d88-75bf-48e4-9a17-526acc346ec2.mp3": "4955b971cb36a387aec14025fb5c06d74668a022478372936af80fdc681d18b1",
     "uploads/audio/712c0329-f587-48ba-a3ae-627fe71e4abe.wav": "ecceaa8be92eb2889e48fd1f0053131977bbed8cb40bc8cebec7e78cec104ee7",
+    "uploads/audio/825c0fc5-9e14-4c39-b484-b4bcbdccf568.mp3": "bb2f4c7d658cb4746759aadfb0d270fe8156daf3693634e0e9355c06888e0527",
     "uploads/audio/8325cb06-86b6-4c98-af59-01978e984878.wav": "6c91df51e175d37eb1a50e5e19dde7b998073481a50b2233cff62ed670b64053",
-    "uploads/audio/92d1d38b-a476-4ab0-80dd-1cd798437ce1.wav": "696bb031402ab793c0fd1e2a1e1ff91c29707a997dc954d2e3da06885dd4f001",
     "uploads/audio/948be9d5-9aea-45b9-b0e0-7c0e7553b0ae.wav": "cbcac739f28d77107ab0e55f8d387139a8f9a6f2bdb29784e175a153f7e51ffc",
     "uploads/audio/98c749e2-9dac-46f4-9a32-9d6a3b95e4f3.wav": "e43dcfbe02fedd096f71da8d66964772f3d240a2f42c414d33a4fc67b0975040",
     "uploads/audio/a4817a5b-8b5d-48a5-95e8-68682719540f.wav": "ac693178960c8800d9f23f937cacae8e4149a7a6df105d27e47dffd78fb83c92",

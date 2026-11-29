@@ -1,0 +1,15 @@
+NAMARI 2026-11-29-audio-sync-v8
+
+Mode2题号统一为「第2問 / 共6問」。
+同步library revision 93，本次更新录音：ゆでたまご。
+Mode1登记20项、Mode2登记8项，包含历史和教程定义；全部作者关卡ID与录音ID已核对。
+本次沿用作者保存的新recording_id；旧录音回答与新录音不混合统计，不修改历史回答。
+
+最新合并脚本：APPS_SCRIPT_UPDATE_2026-11-29_AUDIO_V8.txt。
+1. 在现有Apps Script项目中用该文件全部内容替换旧合并代码；不要同时保留重复的拆分定义。
+2. 保留SPREADSHEET_ID、SERVER_PEPPER、研究审批属性和所有数据。
+3. 运行setup，再运行verifySetup（均没有末尾下划线）。
+4. result_version=2026-11-29-audio-sync-v8；Mode1登记20、Mode2登记8。
+5. 部署→管理部署→编辑现有Web App→新版本→部署，保留原/exec URL。
+若尚未部署v7，直接部署此v8即可；本版本包含v7全部逻辑和最新录音清单。
+没有新增Sheet列，保留问卷、后台送信、原始数据、Audit及同意规则。

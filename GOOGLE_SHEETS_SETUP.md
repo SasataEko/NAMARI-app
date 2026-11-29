@@ -1,3 +1,5 @@
+> 最新版本：2026-11-29-audio-sync-v8。使用 APPS_SCRIPT_UPDATE_2026-11-29_AUDIO_V8.txt；可直接从v5/v7升级。部署步骤见 UPDATE_2026-11-29_AUDIO_V8.txt。
+
 > 最新录音更新：使用 APPS_SCRIPT_UPDATE_2026-11-29_AUDIO_V7.txt，版本 2026-11-29-audio-sync-v7。部署步骤见 UPDATE_2026-11-29_AUDIO_RECEIPT.txt。问卷提交立即关闭、后台发送。
 
 > 2026-11-28 最新更新：使用 APPS_SCRIPT_UPDATE_2026-11-28.txt。编辑器中运行 setup（没有下划线），会安全补建包含问卷在内的缺失工作表，保留已有数据、表头与额外列。运行 verifySetup 查看清单。旧文中“默认本地”“最低3人”等描述为早期记录；当前以实际collection.json、MODE1/LEVEL_MANIFEST及脚本规则为准。

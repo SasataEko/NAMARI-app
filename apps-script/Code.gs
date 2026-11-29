@@ -28,7 +28,7 @@ function setup(){
 function verifySetup(){
  var ss=spreadsheet_(),specs=setupSpecs_();validateSetupHeaders_(ss,specs);
  var missing=Object.keys(specs).filter(function(name){var s=ss.getSheetByName(name);return !s||!s.getLastRow();});if(missing.length)throw new Error('SETUP_REQUIRED:'+missing.join(','));
- var report={ok:true,result_version:'2026-11-29-audio-sync-v7',mode1_registry_count:typeof MODE1_MANIFEST==='undefined'?0:MODE1_MANIFEST.length,mode2_registry_count:typeof LEVEL_MANIFEST==='undefined'?0:LEVEL_MANIFEST.length,sheets:Object.keys(specs),research_enabled:typeof researchEnabled_==='function'?researchEnabled_():false};
+ var report={ok:true,result_version:'2026-11-29-audio-sync-v8',mode1_registry_count:typeof MODE1_MANIFEST==='undefined'?0:MODE1_MANIFEST.length,mode2_registry_count:typeof LEVEL_MANIFEST==='undefined'?0:LEVEL_MANIFEST.length,sheets:Object.keys(specs),research_enabled:typeof researchEnabled_==='function'?researchEnabled_():false};
  console.log(JSON.stringify(report));return report;
 }
 function setup_(){return setup();}
