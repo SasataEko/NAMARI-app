@@ -38,3 +38,12 @@ test('failed cloud receipt preserves one stable raw answer and retry keeps the s
 });
 
 test('survey has a single Answer action and closes on either outcome without losing the submitted payload',()=>{const s=fs.readFileSync('src/surveyUI.js','utf8');assert.ok(s.includes('actions.append(submit)'));assert.equal(s.includes('proceed'),false);assert.equal(s.includes("element('button','スキップ')"),false);assert.ok(s.includes("saved.done=true;persist();finish();submissionNotice(null)"));assert.ok(s.includes('void sending.then'));});
+
+test('replaying an already completed Mode1 session advances inside every chapter before consulting old survey completion',async()=>{
+ const source=fs.readFileSync('src/main.js','utf8'),body=source.slice(source.indexOf('async function advanceModeOne(){'),source.indexOf('function appendModeOneNext'));
+ for(const chapter of ['vowelChallenge','accent','mora'])for(const current of ['first','middle']){
+  const items=[{id:'first'},{id:'middle'},{id:'last'}],calls=[],state={completed:{first:true,middle:true,last:true},chapters:{vowelChallenge:true,accent:true,mora:true}};
+  const c=vm.createContext({challengeChapter:chapter,modeOneStudyMode:'test',modeOneCurrentId:current,chapterItems:()=>items,nextChapterItem:(rows,id)=>rows[rows.findIndex(q=>q.id===id)+1],openChapterItem:async q=>calls.push('open:'+q.id),surveySession:()=>{throw Error('Old completion must not determine a mid-chapter route');},updateSurveySession(){throw Error('Unexpected chapter completion');},chapterFinished,showSurvey:async()=>calls.push('survey'),showModeOneOverallIfDue:async()=>calls.push('overall'),nextModeOneChapter:()=>null,navigate:page=>calls.push(page)});
+  vm.runInContext(body,c);await c.advanceModeOne();assert.deepEqual(calls,['open:'+(current==='first'?'middle':'last')]);assert.equal(state.chapters[chapter],true);
+ }
+});

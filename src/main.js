@@ -301,13 +301,16 @@ function startLegacyModeOne(question,route){
 function attachLegacyModeOneStatus(){if(!legacyModeOneStats)return;const area=document.createElement('section');area.className='mode-one-sync';const label=document.createElement('small');label.textContent='Mode1 · '+(modeOneStudyMode==='research'?'研究参加':'お試し');const note=document.createElement('p');note.setAttribute('role','status');const retry=document.createElement('button');retry.className='text-action';retry.hidden=true;retry.textContent='未送信の記録を再送';retry.onclick=()=>legacyModeOneStats?.retry();area.append(label,note,retry);app.querySelector('main').append(area);legacyModeOneStats.setListener(s=>{if(area.isConnected){note.textContent=s.text;retry.hidden=s.status!=='pending';}});}
 
 async function advanceModeOne(){
- const items=chapterItems(),state=surveySession(modeOneStudyMode),normal=items.filter(i=>!i.tutorial),required=(normal.length?normal:items).map(i=>i.id);
+ const items=chapterItems(),next=nextChapterItem(items,modeOneCurrentId);
+ // Replays keep completed survey history, but it must never skip the next playable question.
+ if(next){await openChapterItem(next);return;}
+ const state=surveySession(modeOneStudyMode),normal=items.filter(i=>!i.tutorial),required=(normal.length?normal:items).map(i=>i.id);
  if(chapterFinished(required,state.completed)){
   updateSurveySession(modeOneStudyMode,s=>{s.chapters[challengeChapter]=true;});await showSurvey({gameMode:'mode1',chapter:challengeChapter,studyMode:modeOneStudyMode});await showModeOneOverallIfDue(modeOneStudyMode);
   const done=surveySession(modeOneStudyMode).chapters,following=[nextModeOneChapter(challengeChapter),'vowelChallenge','accent','mora'].find(c=>c&&!done[c]);
   if(following){challengeChapter=following;await openChapterItem(chapterItems()[0]);}else navigate('home');return;
  }
- const next=nextChapterItem(items,modeOneCurrentId);if(next)await openChapterItem(next);else navigate('chapterLevels');
+ navigate('chapterLevels');
  }
 
 function appendModeOneNext(enabled){
