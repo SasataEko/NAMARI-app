@@ -7,7 +7,7 @@ export function createModeOneJourneyModel(question){
  add({text:vowel?'母音・子音の訛りを見つけよう！':rhythm?'モーラというのは拍のことだよ。拍の感覚を掴めよう！':'アクセントの訛りを聞き分けてみよう！'});
  if(vowel){
   const i=(question.targetIndexes||[0])[0],text=question.reading[i];
-  add({text:'さっきの「'+text+'」の発音がちょっときになるね。タップしてみよう！',event:'kana:'+i,allow:['.character-button[data-kana-index="'+i+'"]'],point:stage,regionPoint:true});
+  add({text:'さっきの「'+text+'」の発音がちょっと気になるね。タップしてみよう！',event:'kana:'+i,allow:['.character-button[data-kana-index="'+i+'"]'],point:'.character-button[data-kana-index="'+i+'"]',anchor:'.character-button[data-kana-index="'+i+'"]',regionPoint:true});
   add({event:'cardReady',hideVisual:true});
   add({text:'文字が変形し、カードが出てきた！こんな訛りパターンがあるのね！',anchor:'.mode-one-pattern-card',placement:'above',protect:'.mode-one-pattern-card .card-glyph-preview,.mode-one-pattern-card img,.mode-one-pattern-card b,.mode-one-pattern-card h2,.mode-one-pattern-card p',highlight:[stage,'.mode-one-pattern-card']});
   add({event:'correctReady',action:'closeCard',hideVisual:true});

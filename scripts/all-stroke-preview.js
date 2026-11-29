@@ -1,3 +1,4 @@
+import {installLocalization} from '../src/localization.js';installLocalization();
 import {exportMorphSequence} from '../src/glyph/morphPreviewExport.js';
 import {loadGlyph} from '../src/glyph/loadGlyph.js';
 import {createMorph} from '../src/glyph/morph.js';

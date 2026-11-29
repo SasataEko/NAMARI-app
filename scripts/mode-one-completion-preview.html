@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mode1 終了画面プレビュー — NAMARI</title></head>
+<body><main style="min-height:100dvh;display:grid;place-content:center;text-align:center;padding:24px"><p>プレビュー専用・データは送信されません</p><p id="choice" role="status"></p><button id="preview-again" class="outline-button" type="button">もう一度表示</button></main>
+<script type="module">
+if(!import.meta.env.DEV||!['127.0.0.1','localhost','[::1]'].includes(location.hostname)){
+ document.body.textContent='このプレビューはローカル環境専用です。';
+}else{
+ await import('../src/style.css');
+ const {installLocalization}=await import('../src/localization.js');installLocalization();
+ const {showModeOneCompletion}=await import('../src/modeOneCompletion.js');
+ const choice=document.querySelector('#choice');
+ const show=()=>{choice.textContent='';showModeOneCompletion({onHome:()=>{choice.textContent='メインメニューへ戻るボタンです（プレビュー）。';},onModeTwo:()=>{choice.textContent='Mode2の問題一覧へ進むボタンです（プレビュー）。';}});};
+ document.querySelector('#preview-again').onclick=show;show();
+}
+</script></body></html>

@@ -1,5 +1,5 @@
 import {submissionNotice} from './submissionNotice.js';
-import {showSurvey} from './surveyUI.js';
+import {showSurvey,localSurveyPreview} from './surveyUI.js';
 import {participantId} from './data/participantIdentity.js';
 import {loadResearchProtocol,researchReady,activeConsent,storeConsent,consentState,APP_VERSION} from './data/researchState.js';
 import {saveStudyEvent} from './data/studyEvents.js';
@@ -45,8 +45,8 @@ async function backgroundForm(mode,preview){
   const save=async status=>{d.actions.querySelectorAll('button').forEach(b=>b.disabled=true);await saveStudyEvent({event_type:'background',studyMode:mode,gameMode:'participation',chapter:'participant',scope_id:scope,response_status:status,language_background:status==='answered'?language.value||null:null,japanese_learning_experience:status==='answered'?experience.value||null:null,local_only:preview});const c=consentState(mode);if(c)storeConsent(mode,{...c,background_status:status});d.close(true);};
   button(d.actions,'スキップ',()=>save('skipped'));button(d.actions,'保存して進む',()=>save('answered'),true);await d.finished;
 }
-export async function chapterRating({gameMode='mode1',chapter='vowelChallenge',studyMode='test',localPreview=false}){return showSurvey({gameMode,chapter:chapter==='preview'?'vowelChallenge':chapter,studyMode,localPreview});}
-export async function experienceFeedback(studyMode='test',{localPreview=false}={}){
+export async function chapterRating({gameMode='mode1',chapter='vowelChallenge',studyMode='test',localPreview=localSurveyPreview()}){return showSurvey({gameMode,chapter:chapter==='preview'?'vowelChallenge':chapter,studyMode,localPreview});}
+export async function experienceFeedback(studyMode='test',{localPreview=localSurveyPreview()}={}){
   const scope=crypto.randomUUID(),base={event_type:'experience_feedback',studyMode,gameMode:'overall',chapter:'experience',scope_id:scope,feedback_text:null,local_only:localPreview};saveStudyEvent({...base,response_status:'unanswered'});
   const d=dialog('体験の感想（任意）');const languageNote=paragraph(d.body,'用中文填写也可以哦。');languageNote.className='feedback-language-note';languageNote.lang='zh-CN';paragraph(d.body,'視覚表現によって気づいた発音の特徴や、わかりにくかった点があれば教えてください。');paragraph(d.body,'氏名・連絡先など個人が特定される内容は書かないでください。');
   const text=document.createElement('textarea');text.maxLength=2000;text.rows=5;text.setAttribute('aria-label','体験の感想');d.body.append(text);

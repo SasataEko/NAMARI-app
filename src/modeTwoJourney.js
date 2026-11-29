@@ -1,3 +1,4 @@
+import {translateText} from './uiLocale.js';
 import {createResultJourneyModel} from './data/resultJourneyModel.js';
 import {journeyWords} from './data/journeyWords.js';
 import {placeJourneyArrow} from './data/journeyArrow.js';
@@ -37,7 +38,7 @@ export function mountJourneyLayer(root,{step,onAdvance,onSkip,onInteract,result=
  function draw(){
   frame=0;if(dead)return;if(!root.isConnected){dispose();return;}const s=step();
   const noCards=s.event==='pattern'&&!query('.m3-choice[data-pattern-id]:not([data-pattern-id=""]):not(:disabled)').length;
-  const portal=s.portalNode||(s.portal&&query(s.portal)[0]);if(layer.parentElement!==(portal||document.body))(portal||document.body).append(layer);layer.hidden=!!s.free||!!s.hideVisual;if(s.free||s.hideVisual)return;layer.dataset.free='false';const words=noCards?'この文字の変形はまだ準備中だよ。ほかの文字を選んでみよう。':s.text||'';const paragraph=note.querySelector('p');paragraph.replaceChildren();const segments=journeyWords(words);for(const part of segments){const span=document.createElement('span');span.textContent=part.text;if(part.keep)span.className='journey-word';paragraph.append(span);}layer.querySelector('[data-skip]').hidden=result||!!s.finished;
+  const portal=s.portalNode||(s.portal&&query(s.portal)[0]);if(layer.parentElement!==(portal||document.body))(portal||document.body).append(layer);layer.hidden=!!s.free||!!s.hideVisual;if(s.free||s.hideVisual)return;layer.dataset.free='false';const words=translateText(noCards?'この文字の変形はまだ準備中だよ。ほかの文字を選んでみよう。':s.text||'');const paragraph=note.querySelector('p');paragraph.replaceChildren();const segments=journeyWords(words);for(const part of segments){const span=document.createElement('span');span.textContent=part.text;if(part.keep)span.className='journey-word';paragraph.append(span);}layer.querySelector('[data-skip]').hidden=result||!!s.finished;
   holes.replaceChildren();const targets=(s.highlight||['.m3-canvas']).flatMap(query);
   for(const target of [...(allowReplay?query('.m3-audio-button'):[]),...targets,...(s.allow||[]).flatMap(query)]){const b=target.getBoundingClientRect();if(!b.width||!b.height)continue;const rect=document.createElementNS(ns,'rect');for(const[k,v]of Object.entries({x:b.left-4,y:b.top-4,width:b.width+8,height:b.height+8,rx:14,fill:'black'}))rect.setAttribute(k,String(v));holes.append(rect);}
   const selectors=noCards?['.m3-canvas']:(s.points||[s.point]).filter(Boolean);

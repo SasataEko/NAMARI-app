@@ -46,7 +46,7 @@ export async function mountModeThree(root,options={}){
  root.classList.add('mode-three');root.dataset.statistics=String(!!options.resultStatistics);root.dataset.style='sticker';root.dataset.tutorial='false';root.textContent='字形を準備しています…';
  try{
   const library=await readLibrary(),characters=editingLevel.characters.map(c=>({...c,patterns:featuresFor(c)}));
-  const glyphs=await Promise.all(characters.map(async c=>{if(!c.normal)throw Error(c.text+'の通常字形がありません。');const normal=await loadGlyph(sourceUrl(c.normal)),variants=[];for(const pattern of c.patterns){try{const glyph=await loadGlyph(sourceUrl(pattern.svg));variants.push({...pattern,glyph,morph:createMorph(normal.shapes.map(p=>p.d),glyph.shapes.map(p=>p.d))});}catch(error){variants.push({...pattern,error:error.message});}}return {normal,variants};}));
+  const glyphs=await Promise.all(characters.map(async c=>{if(!c.normal)throw Error(c.text+'の通常字形がありません。');const [normal,variantGlyphs]=await Promise.all([loadGlyph(sourceUrl(c.normal)),Promise.all(c.patterns.map(async pattern=>{try{return {...pattern,glyph:await loadGlyph(sourceUrl(pattern.svg))};}catch(error){return {...pattern,error:error.message};}}))]);const variants=variantGlyphs.map(pattern=>pattern.error?pattern:{...pattern,morph:createMorph(normal.shapes.map(p=>p.d),pattern.glyph.shapes.map(p=>p.d))});return {normal,variants};}));
   if(!alive())return;
   const backgrounds=await Promise.all(accentBackgroundAssets.map(p=>loadGlyph(assetUrl(p))));if(!alive())return;const rotationFor=createRotationPicker();
   const metrics=glyphs.map((g,i)=>measureGlyph(g,characters[i].text));

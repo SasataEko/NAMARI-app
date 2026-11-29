@@ -50,3 +50,6 @@ p.lesson-cue,.mode-explanation,.profile-intro>p,.mode-intro-card p,.library-intr
 .namari-home>.bottom-nav .nav-item,.namari-home>.bottom-nav .nav-item span{white-space:nowrap}
 .namari-home>.bottom-nav .nav-icon{flex:none}
 @media(max-height:470px) and (min-width:650px){.namari-home .home-scene-slot{padding-bottom:16px;clip-path:inset(-100px 0 0 -30px)}}
+
+/* Keep responsive geometry and floating animation on the lossless picture wrapper. */
+.title-layer>img{display:block;width:100%;height:auto;max-width:none}

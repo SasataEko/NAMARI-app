@@ -1,3 +1,6 @@
+import {installLocalization} from './localization.js';
+import {languagePickerHTML,bindLanguagePicker} from './languagePicker.js';
+import {showModeOneCompletion} from './modeOneCompletion.js';
 import {titleCover} from './titleCover.js';
 import {publishedStudyMode} from './data/publishedStudyMode.js';
 import {cardAttributes} from './data/cardAppearance.js';
@@ -52,6 +55,7 @@ import { loadProfiles, loadSettings, profiles, saveProfile, saveSettings } from 
 import './titleCover.css';
 
 const app = document.querySelector('#app');
+installLocalization();
 try{applyTestReset(localStorage);}catch(error){console.warn('お試し記録のリセットを完了できませんでした。',error.message);}
 installViewportLayout(app);
 installPitchConnections(app);
@@ -210,12 +214,13 @@ function navigate(next) {
 }
 
 function renderProfiles() {
-  app.innerHTML = `<main class="page-shell profile-page">${activeProfile?'<button class="title-return" data-back="home">← メインメニューへ戻る</button>':''}<div class="profile-top"><span class="brand-mark">訛</span><span class="serif-label">Learning Profile / SLOT</span></div><section class="profile-intro"><p class="eyebrow">SAVE DATA SELECTION</p><h1>学習プロフィールを<br>選んでください</h1><p>選んだプロフィールごとに、学習状況を保存します。<br>チャレンジ内容はどちらも同じです。</p></section><div class="profile-options">${profiles.map((profile) => {
+  app.innerHTML = `<main class="page-shell profile-page">${activeProfile?'<button class="title-return" data-back="home">← メインメニューへ戻る</button>':''}<div class="profile-top"><span class="brand-mark">訛</span><span class="serif-label">Learning Profile / SLOT</span></div><section class="profile-intro"><p class="eyebrow">SAVE DATA SELECTION</p><h1>学習プロフィールを選んでください</h1><p>選んだプロフィールごとに、学習状況を保存します。<br>チャレンジ内容はどちらも同じです。</p></section><div class="profile-options">${profiles.map((profile) => {
     const data = readProfile(profile.id);
     const done = profileRecordCount(data);
     const chosen = profile.id === activeProfileId;
     return `<button class="profile-option ${chosen ? 'selected' : ''}" data-select-profile="${profile.id}"><span class="profile-initial">${profile.initial}</span><span class="profile-option-check">${chosen ? '✓' : '↗'}</span><b>${profile.name}</b><small>${profile.slot}</small><span class="profile-progress-label">${done ? `${done} RECORD${done > 1 ? 'S' : ''}` : 'NEW PROFILE'}</span><span class="progress-track"><i style="width:${Math.min(done * 18, 100)}%"></i></span></button>`;
-  }).join('')}</div><p class="profile-note">いつでも右上のプロフィールボタンから切り替えられます。</p></main>`;
+  }).join('')}</div>${languagePickerHTML()}<p class="profile-note">いつでも右上のプロフィールボタンから切り替えられます。</p></main>`;
+  bindLanguagePicker(app,renderProfiles);
   const returnHome=app.querySelector('[data-back="home"]');if(returnHome)returnHome.onclick=()=>navigate('home');
   app.querySelectorAll('[data-select-profile]').forEach((button) => button.addEventListener('click', () => {
     activeProfileId = button.dataset.selectProfile;
@@ -308,7 +313,7 @@ async function advanceModeOne(){
  if(chapterFinished(required,state.completed)){
   updateSurveySession(modeOneStudyMode,s=>{s.chapters[challengeChapter]=true;});await showSurvey({gameMode:'mode1',chapter:challengeChapter,studyMode:modeOneStudyMode});await showModeOneOverallIfDue(modeOneStudyMode);
   const done=surveySession(modeOneStudyMode).chapters,following=[nextModeOneChapter(challengeChapter),'vowelChallenge','accent','mora'].find(c=>c&&!done[c]);
-  if(following){challengeChapter=following;await openChapterItem(chapterItems()[0]);}else navigate('home');return;
+  if(following){challengeChapter=following;await openChapterItem(chapterItems()[0]);}else showModeOneCompletion({onHome:()=>navigate('home'),onModeTwo:()=>navigate('exploration')});return;
  }
  navigate('chapterLevels');
  }
@@ -664,7 +669,7 @@ function renderDiyPlayer() {
     ? `<p>録音を聴いて、変形する拍を選んでください。</p><div class="diy-play-morae">${question.reading.map((mora, index) => `<button class="diy-play-mora diy-target-choice ${diyPlayerTargetIndex === index ? 'selected' : ''}" data-play-target="${index}"><b>${escapeHtml(mora)}</b><small>第${index + 1}拍</small></button>`).join('')}</div>`
     : `<p>${isMoraQuestion ? '拍ごとの高低、長音、空白拍を設定してください。' : '録音を聴いて、各拍の高低を選んでください。'}</p><div class="diy-play-morae">${question.reading.map((mora, index) => `<div class="diy-play-mora"><b>${escapeHtml(mora)}</b><button class="diy-pitch-option accent-dot ${diyPlayerPattern[index] === 'high' ? 'selected' : ''}" data-play-index="${index}" data-play-pitch="high" ${linkedMora(question.reading,index)?'disabled title="前の拍と連動"':''} aria-label="${escapeHtml(mora)}を高くする" aria-pressed="${diyPlayerPattern[index] === 'high'}"></button><button class="diy-pitch-option accent-dot ${diyPlayerPattern[index] === 'low' ? 'selected' : ''}" data-play-index="${index}" data-play-pitch="low" ${linkedMora(question.reading,index)?'disabled title="前の拍と連動"':''} aria-label="${escapeHtml(mora)}を低くする" aria-pressed="${diyPlayerPattern[index] === 'low'}"></button>${isMoraQuestion && index < question.reading.length - 1 ? `<button class="mora-config-option ${diyPlayerLongAfter[index] ? 'enabled' : ''}" data-play-long="${index}">長音</button>` : ''}${isMoraQuestion ? `<button class="mora-config-option ${diyPlayerBlankAfter[index] ? 'enabled' : ''}" data-play-blank="${index}">空白拍</button>` : ''}</div>`).join('')}</div>`;
   const backTarget = customPlayReturnScreen === 'chapterLevels' ? 'chapterLevels' : 'diy';
-  app.innerHTML = `<main class="page-shell diy-page ${isMoraQuestion ? 'diy-mora' : ''}">${profileHeader()}<div class="challenge-title-row"><button class="back-circle" data-back="${backTarget}" aria-label="問題一覧へ戻る">←</button><div>${customPlayReturnScreen === 'chapterLevels' ? '' : '<p class="eyebrow">DIY QUESTION / PLAY</p>'}<h1>${escapeHtml(question.word)}</h1></div></div><section class="diy-play-card">${responseArea}<audio class="diy-audio-playback" controls src="${diyPlaybackUrl || ''}"></audio></section>${diyPlayerFeedback&&!diyPlayerFeedback.startsWith('正解') ? `<p class="answer-feedback recorded" role="status">${diyPlayerFeedback}</p>` : ''}<button class="judge-button" data-check-diy ${!picked ? 'disabled' : ''}>${diyPlayerFeedback.startsWith('正解')?'正解を見る':'回答を判定する'}</button>${bottomNav(backTarget === 'diy' ? 'diy' : '')}</main>`;
+  app.innerHTML = `<main class="page-shell diy-page ${isMoraQuestion ? 'diy-mora' : ''}">${profileHeader()}<div class="challenge-title-row"><button class="back-circle" data-back="${backTarget}" aria-label="問題一覧へ戻る">←</button><div>${customPlayReturnScreen === 'chapterLevels' ? '' : '<p class="eyebrow">DIY QUESTION / PLAY</p>'}<h1 data-i18n-preserve>${escapeHtml(question.word)}</h1></div></div><section class="diy-play-card">${responseArea}<audio class="diy-audio-playback" controls src="${diyPlaybackUrl || ''}"></audio></section>${diyPlayerFeedback&&!diyPlayerFeedback.startsWith('正解') ? `<p class="answer-feedback recorded" role="status">${diyPlayerFeedback}</p>` : ''}<button class="judge-button" data-check-diy ${!picked ? 'disabled' : ''}>${diyPlayerFeedback.startsWith('正解')?'正解を見る':'回答を判定する'}</button>${bottomNav(backTarget === 'diy' ? 'diy' : '')}</main>`;
   bindNav(backTarget === 'diy' ? 'diy' : '');
   decorateGameLabels(app,sharedLibrary);
   legacyModeOneStats?.attachAudio(app.querySelector('audio'));

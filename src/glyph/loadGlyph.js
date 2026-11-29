@@ -1,6 +1,10 @@
+import {createResourceCache} from '../resourceCache.js';
+const glyphCache=createResourceCache({ttl:import.meta.env?.DEV?1000:300000});
+export const clearGlyphCache=()=>glyphCache.clear();
+export async function loadGlyph(url){return structuredClone(await glyphCache.get(url,()=>fetchGlyph(url)));}
 import { rectanglePath } from './rectanglePath.js';
 /** 加载 SVG，读取 viewBox 和有序轮廓；多笔画使用多个 path 元素。 */
-export async function loadGlyph(url) {
+async function fetchGlyph(url) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`素材を読み込めません：${url}（HTTP ${response.status}）`);
   const source = await response.text();
