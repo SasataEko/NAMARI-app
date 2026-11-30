@@ -1,0 +1,2 @@
+export function diyUnavailableHTML(){return '<section class="page-heading"><h1>DIYモード</h1><p>ただいま準備中</p></section><div class="diy-unavailable-list">'+['母音＆子音篇','アクセント篇','モーラ篇','私の発音を聞いてもらう'].map(title=>'<button type="button" class="diy-unavailable-card" disabled><b>'+title+'</b><small>ただいま準備中</small></button>').join('')+'</div>';}
+export function publicDiyRoute(next,local,playReturn){return !local&&(['diyVowel','diyAccent','diyMora','diyRecording'].includes(next)||(next==='diyPlay'&&playReturn!=='chapterLevels'))?'diy':next;}

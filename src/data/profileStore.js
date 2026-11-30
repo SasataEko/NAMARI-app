@@ -17,11 +17,13 @@ export function saveProfile(profileId, data) {
   localStorage.setItem(PROFILE_KEY, JSON.stringify(all));
 }
 
-export function loadSettings() {
-  try { return { vibration: true, sfx: true, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') }; }
-  catch { return { vibration: true, sfx: true }; }
+export function normalizeSettings(value={}){
+ const volume=v=>typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(1,v)):1;
+ return {sfx:value.sfx!==false,glyphMotion:value.glyphMotion!==false,recordingVolume:volume(value.recordingVolume),sfxVolume:volume(value.sfxVolume)};
 }
-
-export function saveSettings(settings) {
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+export function loadSettings(){try{return normalizeSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}')||{});}catch{return normalizeSettings();}}
+export function saveSettings(settings){
+ const value=normalizeSettings(settings);localStorage.setItem(SETTINGS_KEY,JSON.stringify(value));
+ if(typeof globalThis.dispatchEvent==='function'&&typeof CustomEvent!=='undefined')globalThis.dispatchEvent(new CustomEvent('namari-settings-change',{detail:value}));
 }
+export const glyphMotionEnabled=()=>loadSettings().glyphMotion;

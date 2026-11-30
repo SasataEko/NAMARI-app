@@ -1,3 +1,4 @@
+import {glyphMotionEnabled} from '../data/profileStore.js';
 import {decorateSticker} from './sticker.js';
 const ns='http://www.w3.org/2000/svg';
 export const isSymbolSwitch=variant=>variant?.renderMode==='symbol-switch';
@@ -11,7 +12,7 @@ export function paintWholeGlyph(svg,glyph){
 export function animateWholeGlyphSwitch(svg,from,to,{onFrame=()=>{},onDone=()=>{},duration=480}={}){
   let frame=0,cancelled=false,lastTarget=null;const start=performance.now();
   const apply=t=>{const state=symbolSwitchFrame(t);if(lastTarget!==state.target){paintWholeGlyph(svg,state.target?to:from);lastTarget=state.target;}svg.style.opacity=String(state.opacity);onFrame();};
-  if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){paintWholeGlyph(svg,to);svg.style.opacity='1';onFrame();onDone();return ()=>{};}
+  if(!glyphMotionEnabled()||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){paintWholeGlyph(svg,to);svg.style.opacity='1';onFrame();onDone();return ()=>{};}
   apply(0);const tick=now=>{if(cancelled||!svg.isConnected)return;const t=Math.min(1,(now-start)/duration);apply(t);if(t<1)frame=requestAnimationFrame(tick);else{svg.style.opacity='1';onDone();}};frame=requestAnimationFrame(tick);
   return ()=>{cancelled=true;cancelAnimationFrame(frame);svg.style.opacity='1';};
 }

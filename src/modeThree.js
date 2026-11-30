@@ -1,3 +1,4 @@
+import {glyphMotionEnabled} from './data/profileStore.js';
 import {applyCardAppearance,applyCardGlyphAppearance} from './data/cardAppearance.js';
 import {markedColor} from './data/groupResults.js';
 import {startLevelAudio} from './levelAudio.js';
@@ -77,7 +78,7 @@ export async function mountModeThree(root,options={}){
    const svg=originalSvgs[i],data=glyphs[i],variant=data.variants.find(v=>v.id===state.patterns[i]&&!v.error);stop(svg);svg.style.opacity='1';svg.dataset.morphProgress=animate&&variant?'0':'1';
    svg.setAttribute('viewBox',(hasPattern(i)?metrics[i]:metrics[i].normal).box);const normal=()=>outline(svg,data.normal.shapes);if(readOnly){outline(svg,averageGlyphPaths(data,preview.featureRates?.[i]||{},createMorph).map((d,j)=>({d,fillRule:data.normal.shapes[j]?.fillRule})));return;}if(!variant){normal();return;}
    // Explicit player previews are allowed even when system ambient motion is reduced.
-   normal();if(!animate){applyPaths(svg,variant.morph.to);return;}
+   normal();if(!animate||!glyphMotionEnabled()){applyPaths(svg,variant.morph.to);svg.dataset.morphProgress='1';if(animate)journey?.notify('morphDone');return;}
    const start=performance.now(),tick=now=>{if(!alive())return;const t=Math.min(1,(now-start)/950),amount=t*t*(3-2*t);svg.dataset.morphProgress=String(t);applyPaths(svg,t===1?variant.morph.to:variant.morph.map(fn=>fn(amount)));if(t<1)animations.set(svg,requestAnimationFrame(tick));else{animations.delete(svg);journey?.notify('morphDone');}};animations.set(svg,requestAnimationFrame(tick));
   }
   function drawTones(){

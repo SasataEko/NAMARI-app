@@ -1,3 +1,6 @@
+import {clearSaveButtonHTML,bindClearSave} from './clearSaveUI.js';
+import {diyUnavailableHTML,publicDiyRoute} from './diyAvailability.js';
+import {installPlaybackSettings,playbackSettingsHTML,bindPlaybackSettings} from './playbackSettings.js';
 import {installNavigationArrows} from './navigationArrows.js';
 import {modeSelectionCards,mountModePreviews} from './modeSelection.js';
 import {installGameExitGuard} from './gameExit.js';
@@ -63,6 +66,7 @@ import './titleCover.css';
 
 const app = document.querySelector('#app');
 installLocalization();
+installPlaybackSettings();
 installNavigationArrows(app);
 installGameExitGuard(app,(mode,target)=>navigate(target));
 try{applyTestReset(localStorage);}catch(error){console.warn('お試し記録のリセットを完了できませんでした。',error.message);}
@@ -208,6 +212,7 @@ function bindNav(active) {
 }
 
 function navigate(next) {
+  next=publicDiyRoute(next,developerModeVisible(),customPlayReturnScreen);
   if(!activeProfile&&next!=='profiles')next='profiles';
   if(legacyModeOneStats&&next!==legacyModeOneScreen){legacyModeOneStats.leave();legacyModeOneStats=null;legacyModeOneScreen=null;}
   app.querySelector('[data-exploration]')?.explorationSession?.dispose?.();
@@ -253,7 +258,7 @@ function renderHome() {
   });
 }
 function renderModeSelect(){
- app.innerHTML=`<main class="page-shell mode-select-page">${profileHeader()}<section class="mode-select-heading"><button class="title-return" data-back="home" aria-label="タイトルへ戻る">←</button><h1>どのモードからやってみる？</h1></section>${modeSelectionCards()}</main>`;
+ app.innerHTML=`<main class="page-shell mode-select-page">${profileHeader()}<section class="mode-select-heading"><button class="title-return" data-back="home" aria-label="タイトルへ戻る">←</button><h1>どれに挑戦する？</h1></section>${modeSelectionCards()}</main>`;
  bindNav('');app.querySelectorAll('[data-enter-mode]').forEach(b=>b.onclick=()=>navigate(b.dataset.enterMode==='mode1'?'challenges':'exploration'));void mountModePreviews(app);
 }
 
@@ -393,15 +398,11 @@ function renderCollection() {
   bindNav('collection');void mountStudio(app.querySelector('[data-library]'),'mountLibrary');
 }
 function renderSettings() {
-  app.innerHTML = `<main class="page-shell settings-page">${profileHeader()}${titleReturn()}<section class="page-heading"><p class="eyebrow">PREFERENCES</p><h1>設定</h1><p>プレイ中の音と振動を調整できます。</p></section><section class="settings-panel"><div class="settings-row"><span class="setting-symbol symbol-blue">⌁</span><div><b>振動フィードバック</b><small>間違えた位置を選んだときに軽く振動します</small></div><button class="toggle ${settings.vibration ? 'on' : ''}" role="switch" aria-checked="${settings.vibration}" data-setting="vibration" aria-label="振動フィードバック"><i></i></button></div><div class="settings-row"><span class="setting-symbol symbol-coral">♫</span><div><b>効果音</b><small>正解・不正解の操作音を再生します</small></div><button class="toggle ${settings.sfx ? 'on' : ''}" role="switch" aria-checked="${settings.sfx}" data-setting="sfx" aria-label="効果音"><i></i></button></div><div class="settings-row setting-static"><span class="setting-symbol">◖))</span><div><b>問題の音声</b><small>聞き分け問題の音声はいつでも再生できます</small></div><span class="always-on">ON</span></div></section><section class="settings-profile"><div><p class="eyebrow">CURRENT LEARNING SLOT</p><h2>学習プロフィール</h2><p>進捗はプロフィールごとに別々に保存されます。</p></div><button class="profile-switch" data-action="profiles">${activeProfile.initial}　${activeProfile.name}　↗</button></section><p class="settings-footnote">設定はこの端末に保存されます（端末間の同期なし）。</p>${bottomNav('settings')}</main>`;
+  app.innerHTML = `<main class="page-shell settings-page">${profileHeader()}${titleReturn()}<section class="page-heading"><p class="eyebrow">PREFERENCES</p><h1>設定</h1><p>音と字形の動きを調整できます。</p></section>${playbackSettingsHTML(settings)}<section class="settings-profile"><div><p class="eyebrow">CURRENT LEARNING SLOT</p><h2>学習プロフィール</h2><p>進捗はプロフィールごとに別々に保存されます。</p></div><button class="profile-switch" data-action="profiles">${activeProfile.initial}　${activeProfile.name}　↗</button></section>${clearSaveButtonHTML()}<p class="settings-footnote">設定はこの端末に保存されます（端末間の同期なし）。</p>${bottomNav('settings')}</main>`;
   if(publishedStudyMode(sharedLibrary)==='research'){const panel=document.createElement('section');panel.className='study-settings';panel.innerHTML='<h2>研究参加</h2><p data-anonymous-id></p><button class="outline-button" data-research-info>研究説明を見る</button><button class="text-action" data-research-withdraw>研究参加を中止</button>';app.querySelector('main').append(panel);panel.querySelector('[data-anonymous-id]').textContent='匿名ID：'+participantId();panel.querySelector('[data-research-info]').onclick=()=>ensureParticipation('research');panel.querySelector('[data-research-withdraw]').onclick=()=>withdrawParticipation();}
    mountDeliverySettings(app.querySelector('main'));bindNav('settings');
-  app.querySelectorAll('[data-setting]').forEach((button) => button.addEventListener('click', () => {
-    const key = button.dataset.setting;
-    settings[key] = !settings[key];
-    saveSettings(settings);
-    renderSettings();
-  }));
+  bindPlaybackSettings(app,settings);
+  bindClearSave(app,()=>{profileRecords=loadProfiles();profileData=readProfile(activeProfileId);modeOneCurrentId=null;activeTutorial=null;moraFinished=false;navigate('home');showToast('セーブデータを消しました。');});
 }
 
 function showToast(message) {
@@ -444,6 +445,10 @@ function resetDiyDraft() {
 }
 
 function renderDiyHome() {
+  if(!developerModeVisible()){
+   app.innerHTML=`<main class="page-shell diy-page diy-unavailable">${profileHeader()}${titleReturn()}${diyUnavailableHTML()}</main>`;
+   bindNav('');app.querySelector('[data-action="profiles"]').disabled=true;return;
+  }
   const categories = [
     ['diyVowel', 'あ', '母音＆子音篇', '変形する文字と音の特徴を設定'],
     ['diyAccent', '高低', 'アクセント篇', '読みと高低パターンを設定'],
@@ -765,10 +770,11 @@ async function renderMorphGame(){
 async function renderModeOneQuestion(question,backTarget){
  if(!question.tutorial&&modeOneStudyMode==='research'&&!await ensureParticipation('research'))return;
  app.innerHTML=`<main class="page-shell morph-page">${profileHeader()}<section class="morph-heading"><button class="back-circle" data-back="${backTarget}" aria-label="問題一覧へ戻る">←</button><div><p class="eyebrow">MODE 1 / 母音＆子音篇</p><h1>発音の違いを感じる部分は？</h1></div></section>${question.tutorial?'<p class="mode-one-study-label">チュートリアル · 練習データ</p>':''}<div data-mode-one>図鑑を読み込んでいます…</div>${bottomNav(backTarget==='diy'?'diy':'')}</main>`;bindNav(backTarget==='diy'?'diy':'');const target=app.querySelector('[data-mode-one]');const number=document.createElement('p');number.className='game-level-number';number.textContent='第'+(chapterItems().findIndex(i=>i.id===question.id)+1)+'問 / 共'+chapterItems().length+'問';target.before(number);
- try{const library=await refreshLibrary();if(!target.isConnected)return;const next=backTarget==='chapterLevels'?nextChapterItem(chapterItems(),modeOneCurrentId):null;disposeModeOne=mountModeOne(target,{library,question,onHintChange:hint=>renderModeOneHints(target.closest('main')?.querySelector('.morph-heading h1'),[hint]),profileId:activeProfileId,studyMode:modeOneStudyMode,onSkipTutorial:()=>tutorialContinuation().go(),nextWord:next?.word,nextLabel:question.tutorial?tutorialContinuation().label:!next&&backTarget==='chapterLevels'?modeOneChapterLabel(challengeChapter):null,onNext:question.tutorial?tutorialContinuation().go:backTarget==='chapterLevels'?advanceModeOne:()=>navigate('home'),onSolved:patternId=>{profileData.morphComplete=true;unlockCards([patternId]);persistProfile();},onCorrect:()=>{if(settings.sfx)playCorrectFeedback();},onWrong:()=>{if(settings.vibration&&navigator.vibrate)navigator.vibrate(65);if(settings.sfx)playWrongFeedback();}});}catch{if(target.isConnected)target.textContent='図鑑を読み込めませんでした。もう一度開いてください。';}
+ try{const library=await refreshLibrary();if(!target.isConnected)return;const next=backTarget==='chapterLevels'?nextChapterItem(chapterItems(),modeOneCurrentId):null;disposeModeOne=mountModeOne(target,{library,question,onHintChange:hint=>renderModeOneHints(target.closest('main')?.querySelector('.morph-heading h1'),[hint]),profileId:activeProfileId,studyMode:modeOneStudyMode,onSkipTutorial:()=>tutorialContinuation().go(),nextWord:next?.word,nextLabel:question.tutorial?tutorialContinuation().label:!next&&backTarget==='chapterLevels'?modeOneChapterLabel(challengeChapter):null,onNext:question.tutorial?tutorialContinuation().go:backTarget==='chapterLevels'?advanceModeOne:()=>navigate('home'),onSolved:patternId=>{profileData.morphComplete=true;unlockCards([patternId]);persistProfile();},onCorrect:()=>{if(settings.sfx)playCorrectFeedback();},onWrong:()=>{if(settings.sfx)playWrongFeedback();}});}catch{if(target.isConnected)target.textContent='図鑑を読み込めませんでした。もう一度開いてください。';}
 }
 
 function playCorrectFeedback() {
+  if(!settings.sfx||settings.sfxVolume===0)return;
   try {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return;
@@ -783,7 +789,7 @@ function playCorrectFeedback() {
       oscillator.type = 'sine';
       oscillator.frequency.setValueAtTime(frequency, at);
       gain.gain.setValueAtTime(0.0001, at);
-      gain.gain.linearRampToValueAtTime(0.035, at + 0.014);
+      gain.gain.linearRampToValueAtTime(0.035*settings.sfxVolume, at + 0.014);
       gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.13);
       oscillator.connect(gain);
       gain.connect(context.destination);
@@ -794,6 +800,7 @@ function playCorrectFeedback() {
 }
 
 function playWrongFeedback() {
+  if(!settings.sfx||settings.sfxVolume===0)return;
   try {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return;
@@ -808,7 +815,7 @@ function playWrongFeedback() {
     gain.gain.setValueAtTime(0.0001, start);
     for (const offset of [0, 0.105]) {
       gain.gain.setValueAtTime(0.0001, start + offset);
-      gain.gain.linearRampToValueAtTime(0.055, start + offset + 0.012);
+      gain.gain.linearRampToValueAtTime(0.055*settings.sfxVolume, start + offset + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + offset + 0.075);
     }
     oscillator.connect(gain);

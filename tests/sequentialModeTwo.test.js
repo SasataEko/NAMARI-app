@@ -1,3 +1,4 @@
+import {publicDiyRoute} from '../src/diyAvailability.js';
 import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import fs from 'node:fs/promises';
 import {createModeTwoSequence} from '../src/data/sequentialModeTwo.js';
 import {deliverySummary,deliveryEntries,rememberDelivery} from '../src/data/deliveryReport.js';
@@ -29,7 +30,7 @@ test('profile screen offers a return only after a valid profile exists and first
  const profiles=[{id:'zh',initial:'中',name:'中国語話者',slot:'A'},{id:'ja',initial:'日',name:'日本語話者',slot:'B'}];
  for(const active of [null,profiles[0]]){const app={innerHTML:'',querySelector:()=>null,querySelectorAll:()=>[]};const context=vm.createContext({app,activeProfile:active,activeProfileId:active?.id,profiles,languagePickerHTML:()=>'',bindLanguagePicker(){},readProfile:()=>({}),profileRecordCount:()=>0,currentCards:()=>[]});new vm.Script(render+'\nrenderProfiles()').runInContext(context);assert.equal(app.innerHTML.includes('data-back="home"'),Boolean(active));}
  const nav=source.slice(source.indexOf('function navigate(next) {'),source.indexOf('\nfunction renderProfiles() {'));
- const context=vm.createContext({activeProfile:null,app:{querySelector:()=>null},legacyModeOneStats:null,disposeModeOne:null,disposeLegacyAutoplay:null,disposeLegacyCompact:null,isAnimating:false,render(){},scrollTop(){},showModeIntro(){}});new vm.Script(nav+'\nnavigate("home")').runInContext(context);assert.equal(context.screen,'profiles');context.activeProfile=profiles[0];new vm.Script('navigate("home")').runInContext(context);assert.equal(context.screen,'home');
+ const context=vm.createContext({publicDiyRoute,developerModeVisible:()=>false,customPlayReturnScreen:null,activeProfile:null,app:{querySelector:()=>null},legacyModeOneStats:null,disposeModeOne:null,disposeLegacyAutoplay:null,disposeLegacyCompact:null,isAnimating:false,render(){},scrollTop(){},showModeIntro(){}});new vm.Script(nav+'\nnavigate("home")').runInContext(context);assert.equal(context.screen,'profiles');context.activeProfile=profiles[0];new vm.Script('navigate("home")').runInContext(context);assert.equal(context.screen,'home');
 });
 
 test('Settings report tab shows its own panel without the research or basic sections',async()=>{

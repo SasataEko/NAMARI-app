@@ -1,3 +1,4 @@
+import {glyphMotionEnabled} from '../data/profileStore.js';
 import {syncSticker} from './sticker.js';
 import {interpolateAll, splitPathString} from 'flubber';
 
@@ -58,6 +59,6 @@ export function setMorphIntensity(paths,interpolation,intensity){
  shapes.forEach((shape,index)=>paths[index]?.setAttribute('d',shape));syncSticker(paths[0]?.closest?.('svg'));
 }
 export function animateMorph(paths,from,to,duration=1000,onDone=()=>{},options={}){
- const interpolation=createMorph(from,to,options),start=performance.now();let frame;const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+ const interpolation=createMorph(from,to,options);if(!glyphMotionEnabled()){setMorphIntensity(paths,interpolation,1);onDone();return ()=>{};}const start=performance.now();let frame;const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
  const tick=now=>{const progress=Math.min(1,(now-start)/duration);setMorphIntensity(paths,interpolation,ease(progress));if(progress<1)frame=requestAnimationFrame(tick);else onDone();};frame=requestAnimationFrame(tick);return ()=>cancelAnimationFrame(frame);
 }

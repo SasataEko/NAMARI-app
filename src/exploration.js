@@ -1,3 +1,4 @@
+import {glyphMotionEnabled} from './data/profileStore.js';
 import {readGameDraft,saveGameDraft,clearGameDraft} from './data/gameProgress.js';
 import {submissionNotice} from './submissionNotice.js';
 import {mountModeThree} from './modeThree.js';
@@ -87,7 +88,7 @@ export function mountExploration(root, { level, profileId, studyMode = studyConf
     svg.dataset.feature=feature||'';
     // Unmark/unclear restores the original immediately. Each explicit Pattern
     // preview restarts from the original, including reselecting the same card.
-    if(!animate||!morph||target===0){apply(target);animations.delete(svg);return;}
+    if(!animate||!glyphMotionEnabled()||!morph||target===0){apply(target);animations.delete(svg);return;}
     apply(0);
     const start=performance.now(),token={frame:0};animations.set(svg,token);
     const tick=now=>{
