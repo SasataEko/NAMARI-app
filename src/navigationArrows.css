@@ -1,0 +1,37 @@
+/* Shared page header: same separator spacing, type and reserved arrow column. */
+#app .page-navigation{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;flex:none;width:100%;box-sizing:border-box;min-height:56px;margin:8px 0 10px;padding:0;gap:4px}
+#app .navigation-back{position:static!important;inset:auto!important;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:40px;height:40px;min-width:40px;min-height:40px;padding:8px;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#080887;font-size:0;line-height:0;cursor:pointer;overflow:hidden;grid-column:1;grid-row:1}
+#app .navigation-back>*{display:none}
+#app .navigation-back::before{content:'';display:block;width:17px;height:25px;background:#080887;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32'%3E%3Cpath d='M18 5 7 16 18 27' fill='none' stroke='black' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+#app .navigation-back:focus-visible{outline:2px solid #080887;outline-offset:2px;border-radius:6px}
+#app .navigation-title{grid-column:2;grid-row:1;text-align:center;color:#080887;font-family:"Noto Sans JP","Noto Sans",sans-serif;font-size:clamp(20px,3vw,28px);font-weight:800;line-height:1.4;letter-spacing:-.03em;overflow-wrap:anywhere;margin:0;padding:0;min-width:0}
+#app .navigation-title small{display:block;font-size:11px;line-height:1.4;font-weight:600;letter-spacing:0;margin-bottom:3px}
+#app .navigation-source-title{display:none!important}
+#app .navigation-page>.app-header,#app .navigation-page>[data-lesson-header]>.app-header{box-sizing:border-box;min-height:44px!important;height:44px;margin:0;padding:0 0 6px;border-bottom:1px solid var(--line)}
+#app .navigation-page>.mode-select-heading{display:none}
+#app .navigation-page>.category-intro,#app .navigation-page>.morph-heading{min-height:0;margin:0 0 8px;padding:0;text-align:center}
+#app .navigation-page .category-intro .eyebrow,#app .navigation-page .morph-heading .eyebrow{display:none}
+#app .navigation-page .library-intro{margin-top:0;padding-top:0;text-align:center}
+#app .navigation-page .library-intro>.eyebrow{display:none}
+#app .navigation-page .page-heading{margin-top:0;text-align:center}
+#app .navigation-page .challenge-title-row:has(>.navigation-source-title),#app .navigation-page .challenge-title-row:has(>div>.navigation-source-title){margin-top:0}
+#app .navigation-page .lesson-card>h1.navigation-source-title{display:none!important}
+#app .mode-entry-grid{flex:.92;width:calc(100% - 16px);max-width:1000px;align-self:center;margin-block:auto;gap:24px}
+@media(max-width:650px){#app .mode-entry-grid{width:calc(100% - 12px);gap:16px}}
+/* Mode2 and Mode1 use the same full-width numbered level rows. */
+#app .mode2-level-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:100%;max-width:760px;margin:0 auto 16px}
+#app .mode2-level-grid .chapter-level-card{aspect-ratio:auto;max-height:none;min-height:72px;display:flex;align-items:center;gap:12px;text-align:left;padding:11px 12px;border-radius:24px}
+#app .mode2-level-grid .diy-saved-glyph{font-size:13px;flex:none}
+#app .mode2-level-grid .mode2-level-word{flex:1;min-width:0;font-size:16px;line-height:1.4;color:var(--ink,#080887)}
+#app .mode2-level-grid .level-passed-dot{position:static;width:22px;height:22px;border-width:6px;margin-left:auto;margin-right:12px}
+#app .mode2-level-grid .chapter-level-card>i{flex:none;font-size:12px;font-style:normal}
+.namari-home .home-mode-button.home-mode-one{background:transparent;border:0;border-radius:0;box-shadow:none;color:#080887;min-height:40px;padding:6px 12px;font-size:clamp(13px,3.2vw,16px);letter-spacing:.08em}
+.namari-home>.home-actions{margin-top:0;margin-bottom:clamp(12px,3dvh,24px)}
+
+#app .namari-home>.home-actions{margin-top:0;margin-bottom:clamp(12px,3dvh,24px)}
+
+
+
+#app .page-navigation>.navigation-back{align-self:center;justify-self:start}
+#app .mode2-level-grid .chapter-level-card{flex-direction:row;justify-content:flex-start;height:auto;background:#fff}
+#app .mode2-level-grid .mode2-level-word{display:block;text-align:left}

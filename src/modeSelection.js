@@ -1,15 +1,18 @@
+import {startPreviewMotion} from './previewMotion.js';
 import {mountModeTwoEntryPreview} from './modeTwoEntryPreview.js';
 import {readLibrary,assetUrl} from './data/projectLibrary.js';
 import {libraryGlyph} from './data/patternLibrary.js';
 import {previewKana,modePreviewPlan} from './data/modePreviewPlan.js';
 import './entryFlow.css';
 export function modeSelectionCards(){
- return '<section class="mode-entry-grid"><button class="mode-entry-card mode-entry-one" data-enter-mode="mode1"><span class="mode-entry-top"><b>MODE 1</b><span class="mode-entry-recommend">おすすめ</span></span><span class="mode-entry-preview" data-mode-preview="mode1" aria-hidden="true"></span><span class="mode-entry-title-line"><span class="mode-entry-title">聞いて、見つける</span><span class="mode-entry-answer-tag">正解あり</span></span><span class="mode-entry-copy">音声を聞き、変形する字形を通じて訛った発音を見つけよう！初心者にはこちらがおすすめ！</span><span class="mode-entry-go" aria-hidden="true">↗</span></button><button class="mode-entry-card mode-entry-two" data-enter-mode="mode2"><span class="mode-entry-top"><b>MODE 2</b></span><span class="mode-entry-preview" data-mode-preview="mode2" aria-hidden="true"></span><span class="mode-entry-title-line"><span class="mode-entry-title">聞いて、かたちにする</span><span class="mode-entry-answer-tag">正解なし</span></span><span class="mode-entry-copy">音声を聞き、自分が感じた発音の印象を変形する字形で表現しよう！ほかの人の聞こえ方と比べられるよ！</span><span class="mode-entry-go" aria-hidden="true">↗</span></button></section>';
+ return '<section class="mode-entry-grid"><button class="mode-entry-card mode-entry-one" data-enter-mode="mode1"><span class="mode-entry-top"><b>MODE 1</b><span class="mode-entry-recommend">おすすめ</span><span class="mode-entry-go" aria-hidden="true">↗</span></span><span class="mode-entry-preview" data-mode-preview="mode1" aria-hidden="true"></span><span class="mode-entry-title-line"><span class="mode-entry-title">聞いて、見つける</span><span class="mode-entry-answer-tag">正解あり</span></span></button><button class="mode-entry-card mode-entry-two" data-enter-mode="mode2"><span class="mode-entry-top"><b>MODE 2</b><span class="mode-entry-go" aria-hidden="true">↗</span></span><span class="mode-entry-preview" data-mode-preview="mode2" aria-hidden="true"></span><span class="mode-entry-title-line"><span class="mode-entry-title">聞いて、かたちにする</span><span class="mode-entry-answer-tag">正解なし</span></span></button></section>';
 }
 export async function mountModePreviews(root){
  const hosts=[...root.querySelectorAll('[data-mode-preview]')];
+ hosts.forEach(h=>{if(!h.children.length)h.textContent='こ と ば';});
  try{
-  const [library,{loadGlyph},{createMorph,setMorphIntensity},{decorateSticker,syncSticker}]=await Promise.all([readLibrary(),import('./glyph/loadGlyph.js'),import('./glyph/morph.js'),import('./glyph/sticker.js')]);
+  const [library,{loadGlyph:fetchGlyph},{createMorph,setMorphIntensity},{decorateSticker,syncSticker}]=await Promise.all([readLibrary(),import('./glyph/loadGlyph.js'),import('./glyph/morph.js'),import('./glyph/sticker.js')]);
+  const loadGlyph=async url=>{try{return await fetchGlyph(url);}catch(error){if(!hosts.some(h=>h.isConnected))throw error;return fetchGlyph(url);}};
   // Normal letters are shared by both cards; request only the three example variants.
   const glyphs=await Promise.all(previewKana.map(async kana=>{
    const glyph=libraryGlyph(library,kana);if(!glyph?.normal)throw Error('missing preview glyph');
@@ -43,20 +46,14 @@ export async function mountModePreviews(root){
    }));
    if(!host.isConnected)return;
    host.replaceChildren();if(mode==='mode1'){const prompt=document.createElement('span');prompt.className='entry-preview-prompt';prompt.textContent='どこに特徴があるかな？';const audio=document.createElement('span');audio.className='entry-preview-audio';const icon=document.createElement('img');icon.src=assetUrl('assets/ui/audio-play.png');icon.alt='';audio.append(icon);host.append(prompt,...rows,audio);}else host.append(...rows);
-   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let frame,observer;const origin=performance.now();
-   const draw=time=>{
-    if(!host.isConnected){observer?.disconnect();return;}
-    if(!document.hidden||reduced)for(const item of animations){
-     const phase=((time-origin+item.rowIndex*900)%5600+5600)%5600,t=reduced?1:phase<1000?0:phase<2300?(phase-1000)/1300:phase<4200?1:1-(phase-4200)/1400;
+   animations.filter(a=>a.switching).forEach(a=>a.amount=false);
+   startPreviewMotion(host,t=>{
+    for(const item of animations){
      item.cell.classList.toggle('entry-kana-expanded',t>.2);
      if(item.switching){const changed=t>.5;if(item.amount!==changed){item.cell.replaceChild(changed?item.changed:item.svg,changed?item.svg:item.changed);item.amount=changed;}}
-     else{setMorphIntensity(item.paths,item.morph,t*t*(3-2*t));syncSticker(item.svg);}
+     else setMorphIntensity(item.paths,item.morph,t*t*(3-2*t));
     }
-    if(!reduced)frame=requestAnimationFrame(draw);
-   };
-   // Establish symbol-switch initial state without inserting two symbols at once.
-   animations.filter(a=>a.switching).forEach(a=>a.amount=false);
-   draw(performance.now());if(!reduced){observer=new MutationObserver(()=>{if(!host.isConnected){cancelAnimationFrame(frame);observer.disconnect();}});observer.observe(root,{childList:true,subtree:true});}
+   });
   }));
  }catch{hosts.filter(h=>h.isConnected&&!h.children.length).forEach(h=>h.textContent='こ と ば');}
 }

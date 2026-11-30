@@ -42,3 +42,16 @@
 .entry-editor-audio{position:absolute;z-index:5;left:3px;top:8px;width:23px;height:23px;display:grid;place-items:center;background:#fff9;border-radius:9px}.entry-editor-audio img{width:18px;height:auto}
 @media(max-width:650px){.entry-editor-tool{font-size:9px;padding:4px 7px}.entry-editor-tools{gap:4px}.entry-editor-word .entry-preview-emphasis>.entry-accent-node{scale:1.45}.entry-editor-word{padding:0 8px}.entry-editor-audio{top:5px;width:20px;height:20px}.entry-editor-audio img{width:15px}}
 @media(prefers-reduced-motion:reduce){.entry-editor-word>.entry-kana{transition:none}}
+
+/* No translucent panels inside the compact mode illustrations. */
+.mode-entry-preview .entry-preview-prompt,.mode-entry-preview .entry-word,.mode-entry-preview .entry-preview-audio,.mode-entry-preview .entry-editor-audio,.mode-entry-preview .entry-editor-tool{background:transparent}
+.mode-entry-preview{position:relative}
+.mode-entry-preview .entry-preview-audio,.mode-entry-preview .entry-editor-audio{position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:5;width:23px;height:23px;margin:0;display:grid;place-items:center}
+.mode-entry-preview .entry-preview-audio img,.mode-entry-preview .entry-editor-audio img{width:18px;height:auto}
+.mode-entry-preview .entry-word{margin-inline:20px 0;padding-inline:6px}
+.mode-entry-preview .entry-accent-line{left:8%;width:90%;z-index:0}
+.mode-entry-preview .entry-accent-node{z-index:0}
+.mode-entry-preview[data-mode-preview=mode1]{grid-template-rows:auto minmax(0,1fr)}
+
+/* Entry arrows occupy the top row, independent of the answer labels below. */
+.mode-entry-card .mode-entry-top>.mode-entry-go{position:static;inset:auto;align-self:center;margin-left:auto;flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;font-size:21px;line-height:1}

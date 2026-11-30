@@ -6,7 +6,7 @@ test('actual Mode2 menu click starts the first ordinary sequential word',async()
  const source=await fs.readFile('src/main.js','utf8'),start=source.indexOf('async function renderExploration() {'),end=source.indexOf('\nfunction renderChallengeSelect()',start);
  assert.ok(start>=0&&end>start);const handler=source.slice(start,end);
  const library=JSON.parse(await fs.readFile('public/content/library.json','utf8')),expected=orderedModeTwoLevels(library);
- const node=()=>({children:[],setAttribute(){},cloneNode(){return node();},replaceWith(){},append(...items){this.children.push(...items);}});
+ const node=()=>({children:[],dataset:{},setAttribute(){},cloneNode(){return node();},replaceWith(){},append(...items){this.children.push(...items);}});
  const grid=node(),info=node(),root=node();root.isConnected=true;root.querySelector=selector=>selector==='.mode2-level-grid'?grid:selector==='[data-mode-info]'?info:null;
  const app={querySelector:()=>root},opened=[];
  const context=vm.createContext({publishedStudyMode,levelPassed:()=>false,app,readLibrary:async()=>library,orderedModeTwoLevels,playableLevels:()=>{throw Error('Menu bypassed the tutorial-aware ordering');},bindNav(){},profileHeader:()=>'',titleReturn:()=>'',bottomNav:()=>'',showModeIntro(){},experienceFeedback(){},localStorage:{setItem(){},getItem(){return null;}},document:{createElement:node},activeProfileId:'test',mountExploration:(target,options)=>opened.push(options),ensureParticipation:async()=>true});
