@@ -1,3 +1,5 @@
+import {recommendModeOne} from './data/gameProgress.js';
+import {updateSurveySession} from './data/surveySession.js';
 import {showModeTwoSurveyIfDue} from './surveyUI.js';
 import {rememberComparison,rememberFullComparison,surveySession,setModeTwoRequiredLevels} from './data/surveySession.js';
 import {saveStudyEvent} from './data/studyEvents.js';
@@ -14,15 +16,16 @@ import {retryPending,attachLevelVersion} from './data/cloudCollection.js';
 import './modeTwoMake.css';
 import './modeTwoResults.css';
 const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
-export async function mountModeTwoResult(root,{record,level,studyMode,onAgain,onNext,nextLevel,onLevelList,alive,aggregate}){
+export async function mountModeTwoResult(root,{record,level,studyMode,onAgain,onNext,nextLevel,onLevelList,onModeComplete,alive,aggregate}){
  let disposed=false,exportDispose=null,currentGroup=null,viewObserver=null,modal=null,groupDispose=null,resultJourney=null;
  if(level.requiredLevelIds)setModeTwoRequiredLevels(studyMode,level.requiredLevelIds);
  const cleanups=[];const live=()=>!disposed&&root.isConnected&&alive();
  const dispose=()=>{disposed=true;exportDispose?.();groupDispose?.();viewObserver?.disconnect();modal?.close();cleanups.forEach(fn=>fn?.());};
  root.innerHTML='<section class="explore-results mode2-make-results mode2-group-results"><section class="mode2-answer-block mode2-average-block"><div class="mode2-answer-title"><h1>みんなの聞こえ方</h1><span data-respondents></span><button class="result-png-button" data-average-export disabled>画像を保存</button></div><div data-average-preview role="status">集計中…</div><p class="mode2-group-context" data-context></p></section><section class="mode2-answer-block mode2-personal-block"><div class="mode2-answer-title"><h2>あなたの聞こえ方</h2><button class="result-png-button" data-personal-export disabled>画像を保存</button></div><div data-personal-preview></div></section><button class="outline-button mode2-compare-button" data-compare disabled>あなたとみんなの表現を比較する</button><div class="mode2-result-actions" data-result-actions></div><p class="mode2-rate-explanation">表示されている割合は、発音の違いを感じた回答者の比率です。発音の正誤や違いの大きさを示すものではありません。</p></section>';
  const area=root.querySelector('[data-average-preview]'),personal=root.querySelector('[data-personal-preview]'),actions=root.querySelector('[data-result-actions]'),personalSave=root.querySelector('[data-personal-export]'),averageSave=root.querySelector('[data-average-export]'),compare=root.querySelector('[data-compare]');
- const again=el('button','outline-button','もう一度つくる'),next=el('button','judge-button',nextLevel?'次のことばへ →':'ことばの一覧へ');again.onclick=onAgain;next.onclick=async()=>{next.disabled=true;try{await showModeTwoSurveyIfDue(studyMode);if(live())nextLevel?onNext?.(studyMode):onLevelList?.();}finally{next.disabled=false;}};actions.append(again,next);
- const questionnaire=el('button','outline-button','体験後アンケート');questionnaire.hidden=true;questionnaire.onclick=async()=>{await showModeTwoSurveyIfDue(studyMode);questionnaire.hidden=true;if(mode2SurveyDue(surveySession(studyMode)))next.textContent='体験後アンケートへ';};actions.append(questionnaire);
+ const recommend=()=>{const state=surveySession(studyMode);if(!onModeComplete||!recommendModeOne(state)||!live())return false;updateSurveySession(studyMode,s=>{s.modeOneRecommended=true;});onModeComplete();return true;};
+ const again=el('button','outline-button','もう一度つくる'),next=el('button','judge-button',nextLevel?'次のことばへ →':'ことばの一覧へ');again.onclick=onAgain;next.onclick=async()=>{next.disabled=true;try{await showModeTwoSurveyIfDue(studyMode);if(live()&&!recommend())nextLevel?onNext?.(studyMode):onLevelList?.();}finally{next.disabled=false;}};actions.append(again,next);
+ const questionnaire=el('button','outline-button','体験後アンケート');questionnaire.hidden=true;questionnaire.onclick=async()=>{await showModeTwoSurveyIfDue(studyMode);questionnaire.hidden=true;recommend();if(mode2SurveyDue(surveySession(studyMode)))next.textContent='体験後アンケートへ';};actions.append(questionnaire);
  function rememberView(){if(!currentGroup||record.skipped||record.sync?.status==='fixture')return;rememberComparison(studyMode,level.id,{otherAnswersAvailable:currentGroup.otherAnswersAvailable??null,source:currentGroup.source||'local',groupAvailable:currentGroup.count>0});questionnaire.hidden=!mode2SurveyDue(surveySession(studyMode));}
  async function preview(host,data,options={}){const cleanup=await mountModeThree(host,{level,preview:toVisualPreview(data,level),...options});if(!live())cleanup?.();return cleanup;}
  function exportAnswer(data,host,title,suffix){exportDispose?.();exportDispose=openArtworkExport({level,artwork:data,referenceElement:host,title,fileSuffix:suffix});}

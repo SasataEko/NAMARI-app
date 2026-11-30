@@ -1,3 +1,4 @@
+import {readGameDraft,saveGameDraft,clearGameDraft} from './data/gameProgress.js';
 import {submissionNotice} from './submissionNotice.js';
 import {mountModeThree} from './modeThree.js';
 import {mountModeTwoResult} from './modeTwoResult.js';
@@ -29,13 +30,14 @@ const ease = t => t * t * (3 - 2 * t);
 function restoreResultToolbar(root){
   const bar=root.closest('main')?.querySelector('.play-return-bar');if(!bar)return;const back=bar.querySelector('.title-return');if(back){back.innerHTML=back.dataset.originalHtml||back.innerHTML;back.removeAttribute('aria-label');back.removeAttribute('title');bar.before(back);}bar.remove();
 }
-export function mountExploration(root, { level, profileId, studyMode = studyConfig.defaultMode, nextLevel = null, onNext, onLevelList,onSkipTutorial }) {
+export function mountExploration(root, { level, profileId, studyMode = studyConfig.defaultMode, nextLevel = null, onNext, onLevelList,onSkipTutorial,onModeComplete }) {
   restoreResultToolbar(root);root.classList.add('mode-two-lab');
   if(level.tutorial||level.visualExperiment)studyMode='test';
   if(!['test','research'].includes(studyMode))studyMode='test';
-  const anonymousId=participantId(), startedAt=new Date().toISOString(), started=performance.now();
-  const comparison=createComparisonMetrics();
-  const audioMetrics={audioPlayed:false,audioCompleted:false,audioPlayCount:0,listenedMs:0};
+  const draftLevel=level;
+  const draft=readGameDraft('mode2',level,profileId,studyMode),anonymousId=participantId(),startedAt=draft?.startedAt||new Date().toISOString(),started=performance.now()-Math.max(0,Date.now()-Date.parse(startedAt));
+  const comparison=createComparisonMetrics(draft?.comparison);
+  const audioMetrics={audioPlayed:false,audioCompleted:false,audioPlayCount:0,listenedMs:0,...draft?.audioMetrics};
   let lastAudioTime=null;
   const accountAudio=()=>{const audio=root.querySelector('audio');if(!audio)return;if(lastAudioTime!==null){const delta=audio.currentTime-lastAudioTime;if(delta>0&&delta<1)audioMetrics.listenedMs+=delta*1000;}lastAudioTime=audio.currentTime;};
   const n = level.characters.length;
@@ -44,15 +46,17 @@ export function mountExploration(root, { level, profileId, studyMode = studyConf
   const reduction={index:null,history:[],hasDeleted:false};
   const edits=createEditHistory({capture:()=>({state,reduction,selected,mode}),restore:s=>{Object.assign(state,s.state);Object.assign(reduction,s.reduction);selected=s.selected;mode=s.mode;renderEditor();}});
   function remember(){edits.checkpoint();const undo=root.querySelector('[data-undo]');if(undo)undo.disabled=false;}
-  let tutorialTour=null,resultGuide=null,artworkState=null,resultDispose=null;
-  const acceptArtwork=art=>{if(artworkState)comparison.markVisual();artworkState=art;state.noticed=art.noticed.map((v,i)=>Boolean(art.patterns[i]||art.patternNotes?.[i]?.trim()));state.patternNotes=[...(art.patternNotes||art.noticed.map(()=>null))];state.pattern=[...art.patterns];state.features=[...art.patterns];state.intensity=art.patterns.map(Boolean).map(Number);state.pitch=[...art.pitch];state.beats=[...art.beats];state.blanks=[...art.blanks];state.emphasis=[...art.emphasis];state.glyphAngles={...art.glyphAngles};state.backgroundAngles={...art.backgroundAngles};state.interactionVersion=modeTwoInteractionVersion;};
+  let tutorialTour=null,resultGuide=null,artworkState=draft?.artwork||null,resultDispose=null;
+  const acceptArtwork=art=>{if(artworkState)comparison.markVisual();artworkState=art;state.noticed=art.noticed.map((v,i)=>Boolean(art.patterns[i]||art.patternNotes?.[i]?.trim()));state.patternNotes=[...(art.patternNotes||art.noticed.map(()=>null))];state.pattern=[...art.patterns];state.features=[...art.patterns];state.intensity=art.patterns.map(Boolean).map(Number);state.pitch=[...art.pitch];state.beats=[...art.beats];state.blanks=[...art.blanks];state.emphasis=[...art.emphasis];state.glyphAngles={...art.glyphAngles};state.backgroundAngles={...art.backgroundAngles};state.interactionVersion=modeTwoInteractionVersion;saveDraft();};
+  let submitted=false;
+  const saveDraft=()=>{if(artworkState&&!submitted)saveGameDraft('mode2',draftLevel,profileId,studyMode,{artwork:artworkState,startedAt,audioMetrics,comparison:{...comparison.snapshot(audioMetrics.audioPlayCount),visualSeen:true}});};
   let toneSequence = 0;
   let mode = 'segment', selected = null, ready = false, busy = false, glyphs;
   const animations = new WeakMap();
   const stageObservers=new Set();
   const clearStageObservers=()=>{stageObservers.forEach(o=>o.disconnect());stageObservers.clear();};
   root.explorationSession?.dispose?.();
-  const session = {dispose(){editor?.modeThreeSession?.dispose();resultDispose?.();clearStageObservers();tutorialTour?.dispose();resultGuide?.dispose();}}; root.explorationSession = session;
+  const session = {dispose(){saveDraft();editor?.modeThreeSession?.dispose();resultDispose?.();clearStageObservers();tutorialTour?.dispose();resultGuide?.dispose();}}; root.explorationSession = session;
   const alive = () => root.isConnected && root.explorationSession === session;
   function svgFor(i) {
     const svg = document.createElementNS(ns,'svg'); svg.setAttribute('viewBox',glyphs[i].normal.viewBox);svg.setAttribute('role','img');svg.setAttribute('aria-label',level.characters[i].text);
@@ -248,7 +252,7 @@ export function mountExploration(root, { level, profileId, studyMode = studyConf
   }
   async function submit(skipped){
     if(busy||!ready)return;tutorialTour?.dispose();state.answerStatus=hasChanges()?'explored':'no_difference';accountAudio();busy=true;delete status.dataset.idle;status.textContent='回答を保存・送信しています…';editor.querySelectorAll('button,input').forEach(b=>b.disabled=true);
-    try{const record={visualExperiment:!!level.visualExperiment,...studyMetadata(studyMode,'mode2','exploration'),...comparison.snapshot(audioMetrics.audioPlayCount),id:crypto.randomUUID(),schemaVersion:3,gameMode:'mode2',completed:!skipped,accuracy:null,errorCount:null,levelId:level.id,profileId,participantId:anonymousId,studyMode,startedAt,responseDurationMs:Math.round(performance.now()-started),...audioMetrics,createdAt:new Date().toISOString(),skipped,...structuredClone(state)};const saved=await saveExploration(record,level,{waitForSync:false});if(saved.deliveryPromise){submissionNotice(null);void saved.deliveryPromise.then(sync=>{if(sync.status!=='local')submissionNotice(sync.status==='synced');});}if(alive())renderResult(saved);}catch{busy=false;status.textContent='保存できませんでした。もう一度お試しください。';renderEditor();}
+    try{const record={visualExperiment:!!level.visualExperiment,...studyMetadata(studyMode,'mode2','exploration'),...comparison.snapshot(audioMetrics.audioPlayCount),id:crypto.randomUUID(),schemaVersion:3,gameMode:'mode2',completed:!skipped,accuracy:null,errorCount:null,levelId:level.id,profileId,participantId:anonymousId,studyMode,startedAt,responseDurationMs:Math.round(performance.now()-started),...audioMetrics,createdAt:new Date().toISOString(),skipped,...structuredClone(state)};const saved=await saveExploration(record,level,{waitForSync:false});submitted=true;clearGameDraft('mode2',draftLevel,profileId,studyMode);if(saved.deliveryPromise){submissionNotice(null);void saved.deliveryPromise.then(sync=>{if(sync.status!=='local')submissionNotice(sync.status==='synced');});}if(alive())renderResult(saved);}catch{busy=false;status.textContent='保存できませんでした。もう一度お試しください。';renderEditor();}
   }
   function openWordPreview(data,title,trigger){
     const dialog=document.createElement('dialog');dialog.className='word-preview-dialog';const heading=document.createElement('h2');heading.textContent=title;const stage=makeStage(data);delete stage.dataset.resultRows;stage.dataset.enlarged='true';const close=document.createElement('button');close.className='outline-button';close.textContent='閉じる';
@@ -256,7 +260,7 @@ export function mountExploration(root, { level, profileId, studyMode = studyConf
   }
   async function renderResult(record){
     restoreResultToolbar(root);clearStageObservers();resultGuide?.dispose();editor.modeThreeSession?.dispose();
-    resultDispose=await mountModeTwoResult(root,{record,level,studyMode,nextLevel,onNext,onLevelList,alive,onAgain:()=>mountExploration(root,{level,profileId,studyMode,nextLevel,onNext,onLevelList})});return;
+    resultDispose=await mountModeTwoResult(root,{record,level,studyMode,nextLevel,onNext,onLevelList,onModeComplete,alive,onAgain:()=>mountExploration(root,{level,profileId,studyMode,nextLevel,onNext,onLevelList,onModeComplete})});return;
 
     root.innerHTML=`<section class="explore-results" data-sync-mode="${record.sync?.status||'pending'}"><p class="eyebrow">YOUR PREVIEW</p><h1>あなたの聞こえ方</h1><p role="status">${level.visualExperiment?'表示実験を端末に保存しました（研究対象外）。':record.skipped?'スキップを保存しました。下書きのプレビューです。':'このブラウザーに保存しました。再回答しても正式集計の人数は増えません。'}</p><p data-cloud-status role="status"></p><button class="outline-button" data-cloud-retry hidden>保存を確認・再送</button><section data-personal-region><h2>あなたの答え</h2><button class="word-zoom" data-zoom-personal>拡大</button><p data-personal-tour hidden>この図形は、あなたがつくった聞こえ方です。</p><div class="explore-scroll" data-personal></div></section><section class="explore-group"><h2>みんなの答えと見比べる</h2><button class="word-zoom" data-zoom-group>拡大</button><p data-group-tour hidden>ここでは参加者の回答の平均を表示します。正解ではありません。表示例の場合は、あなたの回答を使っています。</p><p class="explore-simulation">${studyMode==='research'?'正式テスト':'お試し'} · このブラウザーの他の参加者のローカル集計（クラウド未接続）</p><div class="explore-scroll" data-group></div><p data-group-note>読み込み中…</p></section><div class="explore-actions"><button class="judge-button" data-next>${nextLevel?`次のことばへ：${nextLevel.word} →`:'ことばの一覧へ戻る'}</button><button class="outline-button" data-again>もう一度つくる</button></div></section>`;
     const next=root.querySelector('[data-next]');next.hidden=!(nextLevel&&onNext)&&!onLevelList;next.onclick=async()=>{if(nextLevel&&onNext)onNext(studyMode);else{if(!level.tutorial&&!level.visualExperiment)await chapterRating({gameMode:'mode2',chapter:'exploration',studyMode});onLevelList?.();}};
@@ -265,7 +269,7 @@ export function mountExploration(root, { level, profileId, studyMode = studyConf
     retry.hidden=record.sync?.status!=='pending';retry.onclick=async()=>{retry.disabled=true;cloudStatus.textContent='保存を確認・再送しています…';try{record.sync=await retryPending(record,level);if(alive())renderResult(record);}catch(e){cloudStatus.textContent=e.message;retry.disabled=false;}};
     const config=await collectionConfig().catch(()=>({enabled:false}));if(!alive())return;
     root.querySelector('.explore-simulation').textContent=config.localProject?'編集中のプロジェクト · このブラウザーに保存（クラウド送信なし）':config.enabled?`${studyMode==='research'?'正式研究':'お試し'} · Google Sheets集計（同じ録音・問題バージョン）`:`${studyMode==='research'?'正式研究':'お試し'} · このブラウザーの他の参加者のローカル集計`;
-    root.querySelector('[data-personal]').append(makeStage(record));root.querySelector('[data-zoom-personal]').onclick=e=>openWordPreview(record,'あなたの答え（拡大）',e.currentTarget);root.querySelector('[data-again]').onclick=()=>mountExploration(root,{level,profileId,studyMode,nextLevel,onNext,onLevelList});
+    root.querySelector('[data-personal]').append(makeStage(record));root.querySelector('[data-zoom-personal]').onclick=e=>openWordPreview(record,'あなたの答え（拡大）',e.currentTarget);root.querySelector('[data-again]').onclick=()=>mountExploration(root,{level,profileId,studyMode,nextLevel,onNext,onLevelList,onModeComplete});
     const main=root.closest('main'),back=main?.querySelector(':scope > .title-return'),actions=root.querySelector('.explore-actions');
     if(back&&actions){const bar=document.createElement('div');bar.className='play-return-bar';back.dataset.originalHtml=back.innerHTML;back.setAttribute('aria-label',back.textContent.trim());back.title=back.textContent.trim();back.textContent='← ホームへ';back.before(bar);bar.append(back,actions);const nextButton=actions.querySelector('[data-next]'),again=actions.querySelector('[data-again]');if(nextButton){nextButton.setAttribute('aria-label',nextButton.textContent);nextButton.title=nextButton.textContent;nextButton.textContent=nextLevel?'次へ →':'一覧へ';}if(again){again.setAttribute('aria-label',again.textContent);again.textContent='やり直す';}}
 window.scrollTo({top:0,behavior:'smooth'});

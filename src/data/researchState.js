@@ -1,7 +1,7 @@
 import {gameLanguage} from '../uiLocale.js';
 import {surveySession} from './surveySession.js';
 import {participantId} from './participantIdentity.js';
-export const APP_VERSION='2026.11.29-bilingual-v9';
+export const APP_VERSION='2026.11.30-entry-flow-v11';
 export const TUTORIAL_VERSION='2026.11.28-mode1-cards-v5';
 export const MODE_TWO_TUTORIAL_VERSION='2026.11.30-ra-long-guide-v8';
 const tutorialVersionFor=gameMode=>gameMode==='mode2'?MODE_TWO_TUTORIAL_VERSION:TUTORIAL_VERSION;

@@ -8,3 +8,11 @@ export function showModeOneCompletion({onHome,onModeTwo}){
  const modeTwo=add('Mode2を体験する','continue',onModeTwo);add('メインメニューへ','home',onHome);
  dialog.append(title,text,actions);dialog.addEventListener('cancel',e=>e.preventDefault());document.body.append(dialog);dialog.showModal();modeTwo.focus();return dialog;
 }
+
+export function showModeTwoCompletion({onHome,onModeOne}){
+ const dialog=showModeOneCompletion({onHome,onModeTwo:onModeOne});
+ dialog.querySelector('h2').textContent='Mode2 おつかれさま！';
+ dialog.querySelector('p').textContent='次は、発音の特徴を見つけるMode1も試してみよう。';
+ dialog.querySelector('.mode-one-completion-continue').textContent='Mode1を体験する';
+ return dialog;
+}

@@ -1,0 +1,7 @@
+.morph-heading h1.mode-one-hint-heading,.lesson-card h1.mode-one-hint-heading{font-size:clamp(17px,3.8vw,24px);line-height:1.45;overflow-wrap:break-word;line-break:strict;max-width:100%}
+.mode-one-hint-line{display:block}
+.mode-one-hint-count{display:inline-block;white-space:nowrap;margin-inline-start:.65em;font-size:.8em;font-variant-numeric:tabular-nums}
+
+/* Solved letters retain their exact Morph, but no longer accept another answer. */
+.mode-one-characters .character-button.is-solved{cursor:default;background:transparent!important;border-color:transparent!important}
+.mode-one-characters .character-button.is-solved>svg,.mode-one-characters .character-button.is-solved>.mode-one-text{filter:grayscale(1);opacity:.6}

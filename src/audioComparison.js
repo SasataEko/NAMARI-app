@@ -1,6 +1,6 @@
 import {assetUrl} from './data/projectLibrary.js';
-export function createComparisonMetrics(){
-  let visual=false,reference=0,learnerBefore=0,learnerAfter=0,referenceBefore=0,referenceAfter=0;
+export function createComparisonMetrics(seed={}){
+  let visual=!!seed.visualSeen,reference=seed.reference_audio_play_count||0,learnerBefore=seed.learner_before_visual_count||0,learnerAfter=seed.learner_after_visual_count||0,referenceBefore=seed.reference_before_visual_count||0,referenceAfter=seed.reference_after_visual_count||0;
   return {markVisual(){visual=true;},learnerPlayed(){if(visual)learnerAfter++;else learnerBefore++;},referencePlayed(){reference++;if(visual)referenceAfter++;else referenceBefore++;},snapshot(learnerCount){return {reference_audio_play_count:reference,learner_audio_play_count:learnerCount,reference_comparison_used:reference>0&&learnerCount>0,reference_before_visual_count:referenceBefore,reference_after_visual_count:referenceAfter,learner_before_visual_count:learnerBefore,learner_after_visual_count:learnerAfter};}};
 }
 export function mountReferenceAudio(learner,url,onReferencePlay){
