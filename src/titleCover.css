@@ -28,7 +28,7 @@ p.lesson-cue,.mode-explanation,.profile-intro>p,.mode-intro-card p,.library-intr
 
 /* Explicit cover motion: keep these requested movements visible independently of ambient-motion defaults. */
 .namari-home .app-header .brand-button{display:none}.namari-home>.home-visual{gap:6px}.namari-home .home-wordmark{width:min(46vw,210px,20dvh);margin:0}
-.namari-home .floating-cover.home-illustration{width:min(106cqw,98.14cqh,600px)}
+.namari-home .floating-cover.home-illustration{width:min(calc(100cqw - 32px),calc(92.59cqh - 28px),600px)}
 .namari-home .title-layer{animation:title-drift var(--duration,5s) ease-in-out var(--delay,0s) infinite!important;will-change:translate,rotate}
 .namari-home .title-layer-back{width:68%;left:16%;animation:none!important}
 .namari-home .title-layer-namari{width:64%;left:18%;top:10%;--duration:4.6s;--delay:-1.1s;--float-x:0px;--float-y:-18px;--float-turn:-1deg}
