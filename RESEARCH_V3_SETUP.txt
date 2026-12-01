@@ -1,0 +1,45 @@
+NAMARI v3 修复部署说明（2026-12-01）
+
+请先更新两个 Apps Script，再发布前端。两个现有 /exec URL 都不变。
+公测项目：使用 NAMARI-公测专用-AppsScript-v3.gs，运行 upgradePublicCollectionV3。
+研究项目：使用 NAMARI-研究专用-AppsScript-v3.gs，运行 upgradeResearchEvaluationV3。
+若此前采用一份合并脚本，请用新合并内容完整替换，避免旧的 Code/Research 等函数重复定义。
+随后分别“部署 > 管理部署 > 编辑 > 新版本 > 部署”。函数名都没有结尾下划线。
+verifySetup 应显示 delivery_version: 2026-12-01-v3，包含 batch-receipts-v1、oral-participation-v1；研究版版本为 2026.12.01-research-v3。
+新函数会申请时间触发器权限，每5分钟更新一次表格 Summary。网页的实时 Mode2 展示直接读取有效回答，不等这个触发器。
+
+研究入口
+根据研究者指示，取消两种版本的所有研究说明/同意及背景表单入口；研究由研究者口头说明。
+新研究记录 participation_method=oral_explanation、protocol_version=2026-12-01-oral-v1；不会伪造网页 consented_at 或勾选行为。
+旧同意验证代码只用于保留并读取历史记录；不再在界面展示或生成新的同意/背景事件。
+
+发送与问卷
+保存原始记录时不再在脚本锁内重算全部 Summary；定时派生表使用独立锁，不阻塞答案写入。
+提交同时最多2条；发送报告每次至多10条批量查回执，已有回执不重复POST；无回执显示待确认，明确拒绝保留错误码。
+报告按 Mode1关卡、Mode2关卡、Mode1问卷、Mode2问卷、查看记录等列出未成功记录。
+问卷界面依然提交后立即关闭；成功/待确认/失败分别提示。保留原题目、ID、原始回答与重试幂等规则。
+
+Mode1及Mode2
+Mode1新的选择关卡保存 selectionPolicy=ordered-v1，只接受当前提示所指的下一个目标。点击未来目标记一次错误，但不变形、不通关。
+历史没有 selectionPolicy 的记录继续按原始规则计算，不事后重写旧表现；Mode2没有正确率判定。
+Mode2结果删除体験後アンケート和もう一度つくる两个多余按钮；全部规定关卡结束并查看结果后仍自动弹问卷。
+
+共享集计兼容
+两张表的原始数据仍独立。保持题目ID、录音ID、levelVersion、回答规格及质量规则检查。
+检查确认旧服务器漏存 interactionVersion 等字段；仅为 schemaVersion=3 且 app_version 为以下之一的旧核心记录建立兼容读取：
+2026.11.29-audio-receipt-v8 / 2026.11.29-bilingual-v9 / 2026.11.30-entry-flow-v11。
+已保存的 marked/Pattern/音高/节拍参与对应平均。缺失的重音、旋转不补造；这些旧记录不生成完整 TOP3 表达。
+重音平均的分母仅为真正保存该字段的记录，fieldCoverage/emphasisCount 可用于后续核查；其他版本仍排除。
+公测仅纳入已确认 pilot/speaker/public，排除 dev 和来源不明记录；研究只纳入 source=research，排除研究者 pilot 测试。
+
+本次已执行的数据操作
+旧公测 ecb8cf65… 的9条Mode2元数据标为speaker，原始回答保留；未扩展到其Mode1记录。
+研究 8a8d7a10… 的已确认测试回答、问卷及对应Audit清除，SourceAssignments保留pilot标记。
+新增 ParticipantResets（participant_id/discard_submitted_before/recorded_at/reason）保存本次清理截止时间；新后端拒绝重存截止前的旧队列，回执标deleted，前端将其从待发队列移除。
+来源确认保存在元数据；历史原始记录不会被推测补写。未来该研究者ID仍按pilot保存，不视为正式研究样本。
+未部署新脚本前，旧浏览器仍可能继续把旧队列发给旧服务器；因此发布新版后首次需要在送信レポート检查一次。
+
+发布
+新研究标签为 research-evaluation-2026-12-01-v3。旧v1、v2标签保留。必须在脚本更新后再创建/推送v3标签及前端。
+这次已核对Levels与冻结v2一致，不变更录音、字形、关卡参考答案或问卷题目。
+真实网络耗时需要用户完成两份脚本部署后再测；本地测试不产生真实研究回答。

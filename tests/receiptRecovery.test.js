@@ -49,3 +49,13 @@ test('Mode2 saves the raw answer and returns its preview before the receipt; per
  assert.equal(result.sync.status,'pending');assert.equal(c.readRawResponses().length,1);assert.equal(result.pattern[0],'pattern-a');assert.ok(!JSON.stringify(result).includes('deliveryPromise'));
  acknowledge({status:'synced'});await result.deliveryPromise;assert.equal(result.sync.status,'synced');assert.equal(result.pattern[0],'pattern-a');
 });
+
+test('batched acknowledgement prunes received and owner-reset records with no duplicate POST',async()=>{
+ const t=transport(async(_endpoint,q)=>({ok:true,receipts:Object.fromEntries(JSON.parse(q.items).map((r,i)=>[r.id,i?{received:false,deleted:true}:{received:true}]))}));
+ const second={...t.record,id:crypto.randomUUID()},rows=[t.record,second];t.data.set('kotoba-cloud-outbox-v1',JSON.stringify(rows));await t.context.checkReceipts(rows);
+ assert.equal(t.posts.length,0);assert.deepEqual(JSON.parse(t.data.get('kotoba-cloud-outbox-v1')),[]);assert.deepEqual(t.remembered,[[t.record.id,'synced'],[second.id,'discarded']]);
+});
+test('concurrent delivery is bounded to two active submissions',async()=>{
+ let release;const gate=new Promise(r=>release=r),t=transport(()=>gate),rows=Array.from({length:5},()=>({...t.record,id:crypto.randomUUID(),levelVersion:'test-app'}));t.data.set('kotoba-cloud-outbox-v1',JSON.stringify(rows));
+ const work=rows.map(r=>t.context.sendPending(r.id));await new Promise(r=>setTimeout(r,10));assert.equal(t.posts.length,2);release({ok:true,received:true});await Promise.all(work);assert.equal(t.posts.length,5);
+});

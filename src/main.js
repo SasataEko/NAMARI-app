@@ -36,7 +36,7 @@ import {publishDiyQuestions} from './data/publishDiy.js';
 import {applyTestReset} from './data/testReset.js';
 import {linkedMora,linkPitch} from './data/linkedPitch.js';
 import {confirmQuestionDeletion} from './authorConfirmation.js';
-import {ensureParticipation,chapterRating,withdrawParticipation} from './studyUI.js';
+import {chapterRating} from './studyUI.js';
 import {participantId} from './data/participantIdentity.js';
 import { showModeIntro } from './modeIntro.js';
 import { orderedModeTwoLevels } from './data/modeTwoTutorial.js';
@@ -276,7 +276,7 @@ async function renderExploration() {
     const available=orderedModeTwoLevels(library);
     root.innerHTML='<section class="library-intro"><h1>聴くことばを選ぼう</h1><button class="text-action" data-mode-info>モードの説明をもう一度見る</button></section><div class="mode2-level-grid"></div>';
     root.querySelector('[data-mode-info]').onclick=()=>showModeIntro('mode2',{force:true});
-    const play=async(index,studyMode=publishedStudyMode(library))=>{if(studyMode==='research'&&!await ensureParticipation('research'))return;localStorage.setItem('kotoba-last-study-mode',studyMode);root.explorationSession?.dispose?.();const back=app.querySelector('.title-return');back.innerHTML='<span aria-hidden="true">←</span>';back.dataset.back='exploration';back.setAttribute('aria-label','問題一覧へ戻る');const replacement=back.cloneNode(true);back.replaceWith(replacement);replacement.onclick=renderExploration;mountExploration(root,{level:{...available[index],levelNumber:index+1,levelTotal:available.length,requiredLevelIds:available.filter(l=>!l.visualExperiment).map(l=>l.id)},profileId:activeProfileId,studyMode,nextLevel:available[index+1],onNext:()=>play(index+1,publishedStudyMode(library)),onSkipTutorial:()=>available[index+1]?play(index+1,studyMode):renderExploration(),onLevelList:renderExploration,onModeComplete:()=>showModeTwoCompletion({onHome:()=>navigate('home'),onModeOne:()=>navigate('challenges')})});};
+    const play=async(index,studyMode=publishedStudyMode(library))=>{localStorage.setItem('kotoba-last-study-mode',studyMode);root.explorationSession?.dispose?.();const back=app.querySelector('.title-return');back.innerHTML='<span aria-hidden="true">←</span>';back.dataset.back='exploration';back.setAttribute('aria-label','問題一覧へ戻る');const replacement=back.cloneNode(true);back.replaceWith(replacement);replacement.onclick=renderExploration;mountExploration(root,{level:{...available[index],levelNumber:index+1,levelTotal:available.length,requiredLevelIds:available.filter(l=>!l.visualExperiment).map(l=>l.id)},profileId:activeProfileId,studyMode,nextLevel:available[index+1],onNext:()=>play(index+1,publishedStudyMode(library)),onSkipTutorial:()=>available[index+1]?play(index+1,studyMode):renderExploration(),onLevelList:renderExploration,onModeComplete:()=>showModeTwoCompletion({onHome:()=>navigate('home'),onModeOne:()=>navigate('challenges')})});};
     available.forEach((l,index)=>{const button=document.createElement('button');button.className='diy-saved-question chapter-level-card mode2-level-tile';const number=document.createElement('span'),word=document.createElement('b');number.textContent=String(index+1).padStart(2,'0');word.textContent=l.word;word.title=l.word;number.className='diy-saved-glyph';word.className='mode2-level-word';button.setAttribute('aria-label',number.textContent+' '+l.word+(l.visualExperiment?'（音声なし・表示実験）':''));button.append(number,word);if(levelPassed('mode2',l.id,activeProfileId,publishedStudyMode(library))){const dot=document.createElement('span');dot.className='level-passed-dot';dot.setAttribute('aria-label','完了');button.append(dot);}if(l.tutorial){const note=document.createElement('small');note.textContent='チュートリアル';button.append(note);}if(l.visualExperiment){const note=document.createElement('small');note.textContent='音声なし・実験';button.append(note);}const go=document.createElement('i');go.textContent='挑戦 ↗';button.append(go);button.onclick=()=>play(index);root.querySelector('.mode2-level-grid').append(button);});
   }catch(e){root.textContent=e.message;}
 }
@@ -308,7 +308,7 @@ function chapterItems(chapter=challengeChapter){
  return orderedLevels([...built,...mergeModeOneQuestions(sharedLibrary||{},diyQuestions,diyDeletedQuestions).filter(q=>!q.tutorial).filter(q=>q.chapter===chapter||(!q.chapter&&q.mode===({vowelChallenge:'diyVowel',accent:'diyAccent',mora:'diyMora'}[chapter]))).map(question=>({id:question.id,word:question.word,question}))],sharedLibrary?.levelOrder?.mode1?.[({vowelChallenge:'diyVowel',accent:'diyAccent',mora:'diyMora'}[chapter])]);
 }
 async function openChapterItem(item){
- if(!item.tutorial&&modeOneStudyMode==='research'&&!await ensureParticipation('research'))return;
+
  if(!item.tutorial)localStorage.setItem('kotoba-last-study-mode',modeOneStudyMode);
  if(legacyModeOneStats){legacyModeOneStats.leave();legacyModeOneStats=null;}
  modeOneCurrentId=item.id;
@@ -400,7 +400,6 @@ function renderCollection() {
 }
 function renderSettings() {
   app.innerHTML = `<main class="page-shell settings-page">${profileHeader()}${titleReturn()}<section class="page-heading"><p class="eyebrow">PREFERENCES</p><h1>設定</h1><p>音と字形の動きを調整できます。</p></section>${playbackSettingsHTML(settings)}<section class="settings-profile"><div><p class="eyebrow">CURRENT LEARNING SLOT</p><h2>学習プロフィール</h2><p>進捗はプロフィールごとに別々に保存されます。</p></div><button class="profile-switch" data-action="profiles">${activeProfile.initial}　${activeProfile.name}　↗</button></section>${clearSaveButtonHTML()}<p class="settings-footnote">設定はこの端末に保存されます（端末間の同期なし）。</p>${bottomNav('settings')}</main>`;
-  if(publishedStudyMode(sharedLibrary)==='research'){const panel=document.createElement('section');panel.className='study-settings';panel.innerHTML='<h2>研究参加</h2><p data-anonymous-id></p><button class="outline-button" data-research-info>研究説明を見る</button><button class="text-action" data-research-withdraw>研究参加を中止</button>';app.querySelector('main').append(panel);panel.querySelector('[data-anonymous-id]').textContent='匿名ID：'+participantId();panel.querySelector('[data-research-info]').onclick=()=>ensureParticipation('research');panel.querySelector('[data-research-withdraw]').onclick=()=>withdrawParticipation();}
    mountDeliverySettings(app.querySelector('main'));bindNav('settings');
   bindPlaybackSettings(app,settings);
   bindClearSave(app,()=>{profileRecords=loadProfiles();profileData=readProfile(activeProfileId);modeOneCurrentId=null;activeTutorial=null;moraFinished=false;navigate('home');showToast('セーブデータを消しました。');});
@@ -755,7 +754,7 @@ async function renderTutorial(){
  await renderRhythmQuestion(question,question.audio,'chapterLevels');
 }
 async function renderRhythmQuestion(question,audio,backTarget){
- if(!question.tutorial&&modeOneStudyMode==='research'&&!await ensureParticipation('research'))return;
+
  app.innerHTML=`<main class="page-shell"><div data-lesson-header>${profileHeader()}</div><button class="title-return" data-back="${backTarget}">← 問題一覧へ戻る</button><div data-lesson-root></div>${bottomNav('')}</main>`;bindNav('');
  const root=app.querySelector('[data-lesson-root]');
  try{const library=await refreshLibrary();if(!root.isConnected)return;const next=nextChapterItem(chapterItems(),modeOneCurrentId),continuation=question.tutorial?tutorialContinuation():{label:next?'次の問題へ：'+next.word+' →':modeOneChapterLabel(challengeChapter),go:backTarget==='chapterLevels'?advanceModeOne:()=>navigate('diy')};
@@ -769,7 +768,7 @@ async function renderMorphGame(){
  modeOneCurrentId||='builtin-kusuri';await renderModeOneQuestion({id:'builtin-kusuri',statsLevelId:level.id,recordingId:level.recordingId,word:level.word,reading:level.characters.map(c=>c.text),targetIndexes:level.characters.flatMap((c,i)=>c.isTarget?[i]:[]),audio:level.audio},'chapterLevels');
 }
 async function renderModeOneQuestion(question,backTarget){
- if(!question.tutorial&&modeOneStudyMode==='research'&&!await ensureParticipation('research'))return;
+
  app.innerHTML=`<main class="page-shell morph-page">${profileHeader()}<section class="morph-heading"><button class="back-circle" data-back="${backTarget}" aria-label="問題一覧へ戻る">←</button><div><p class="eyebrow">MODE 1 / 母音＆子音篇</p><h1>発音の違いを感じる部分は？</h1></div></section>${question.tutorial?'<p class="mode-one-study-label">チュートリアル · 練習データ</p>':''}<div data-mode-one>図鑑を読み込んでいます…</div>${bottomNav(backTarget==='diy'?'diy':'')}</main>`;bindNav(backTarget==='diy'?'diy':'');const target=app.querySelector('[data-mode-one]');const number=document.createElement('p');number.className='game-level-number';number.textContent='第'+(chapterItems().findIndex(i=>i.id===question.id)+1)+'問 / 共'+chapterItems().length+'問';target.before(number);
  try{const library=await refreshLibrary();if(!target.isConnected)return;const next=backTarget==='chapterLevels'?nextChapterItem(chapterItems(),modeOneCurrentId):null;disposeModeOne=mountModeOne(target,{library,question,onHintChange:hint=>renderModeOneHints(target.closest('main')?.querySelector('.morph-heading h1'),[hint]),profileId:activeProfileId,studyMode:modeOneStudyMode,onSkipTutorial:()=>tutorialContinuation().go(),nextWord:next?.word,nextLabel:question.tutorial?tutorialContinuation().label:!next&&backTarget==='chapterLevels'?modeOneChapterLabel(challengeChapter):null,onNext:question.tutorial?tutorialContinuation().go:backTarget==='chapterLevels'?advanceModeOne:()=>navigate('home'),onSolved:patternId=>{profileData.morphComplete=true;unlockCards([patternId]);persistProfile();},onCorrect:()=>{if(settings.sfx)playCorrectFeedback();},onWrong:()=>{if(settings.sfx)playWrongFeedback();}});}catch{if(target.isConnected)target.textContent='図鑑を読み込めませんでした。もう一度開いてください。';}
 }

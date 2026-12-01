@@ -31,24 +31,30 @@ export async function attachLevelVersion(record,level){
  const entry=list.find(l=>l.levelId===level.id&&l.recordingId===record.recordingId);
  if(!entry){if(record.gameMode==='mode1'&&record.mode1Definition){const bytes=new TextEncoder().encode(JSON.stringify({levelId:record.levelId,recordingId:record.recordingId,definition:record.mode1Definition}));const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(b=>b.toString(16).padStart(2,'0')).join('');return {...record,levelVersion:'local-'+hash.slice(0,16)};}throw new Error('新しい問題はmanifestを生成してから公開してください');}return {...record,levelVersion:entry.levelVersion};
 }
-const sendingById=new Map();
-export function sendPending(id,options){if(sendingById.has(id))return sendingById.get(id);const work=sendPendingInternal(id,options).finally(()=>sendingById.delete(id));sendingById.set(id,work);return work;}
+const sendingById=new Map();let activeSends=0;const sendJobs=[];
+function scheduleSend(fn){return new Promise((resolve,reject)=>{sendJobs.push(()=>{activeSends++;Promise.resolve().then(fn).then(resolve,reject).finally(()=>{activeSends--;drainSends();});});drainSends();});}
+function drainSends(){while(activeSends<2&&sendJobs.length)sendJobs.shift()();}
+export function applyReceipt(record,receipt){if(!receipt?.received&&!receipt?.deleted)return null;const status=receipt.deleted?'discarded':'synced';rememberDelivery(record,status);writeOutbox(readOutbox().filter(r=>r.id!==record.id));return {status};}
+export async function checkReceipts(records){const results={};for(let i=0;i<records.length;i+=10){const chunk=records.slice(i,i+10),config=await collectionConfig(chunk[0]);if(!config.enabled)continue;const response=await jsonp(config.endpoint,{action:'receipts',collectionChannel:config.collectionChannel,items:JSON.stringify(chunk.map(r=>({id:r.id,p:r.participantId,t:r.createdAt||r.submitted_at})))},12000);if(!response.ok)throw Error('RECEIPT_CHECK_FAILED');for(const row of chunk){const receipt=response.receipts[row.id];results[row.id]=receipt;applyReceipt(row,receipt);}}return results;}
+
+export function sendPending(id,options){if(sendingById.has(id))return sendingById.get(id);const work=scheduleSend(()=>sendPendingInternal(id,options)).finally(()=>sendingById.delete(id));sendingById.set(id,work);return work;}
 async function sendPendingInternal(id,{checkReceiptFirst=false}={}){
  const item=readOutbox().find(r=>r.id===id);if(!item)return {status:'synced'};
  const config=await collectionConfig(item);if(!config.enabled)return {status:'local'};
- await assertResearchUpload(item);
- const acknowledge=()=>{rememberDelivery(item,'synced');writeOutbox(readOutbox().filter(r=>r.id!==id));return {status:'synced'};};
- // A previous POST can have succeeded after the UI stopped waiting. Reconcile before retrying.
- if(checkReceiptFirst){try{const prior=await jsonp(config.endpoint,{action:'receipt',submissionId:id,collectionChannel:config.collectionChannel},6000);if(prior.ok&&prior.received)return acknowledge();}catch{}}
 
+ const acknowledge=()=>applyReceipt(item,{received:true});
+ // A previous POST can have succeeded after the UI stopped waiting. Reconcile before retrying.
+ if(checkReceiptFirst){try{const prior=await jsonp(config.endpoint,{action:'receipt',submissionId:id,participantId:item.participantId,submittedAt:item.createdAt||item.submitted_at,collectionChannel:config.collectionChannel},6000);if(prior.ok&&(prior.received||prior.deleted))return applyReceipt(item,prior);}catch{}}
+
+ await assertResearchUpload(item);
  const controller=new AbortController(),postTimer=setTimeout(()=>controller.abort(),12000);
  // A simple text/plain POST avoids a preflight. Opaque fetch success is NOT an acknowledgement.
  try{await fetch(config.endpoint,{method:'POST',mode:'no-cors',credentials:'omit',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:item.schemaType==='study_event'?'submit_study_event':item.gameMode==='mode1'?'submit_mode1':'submit',participantKey:credential(config.collectionChannel),response:item}),signal:controller.signal});}catch{}finally{clearTimeout(postTimer);}
  const deadline=Date.now()+Math.min(45000,Math.max(5000,config.timeoutMs||30000));
  let lastError;
  while(Date.now()<deadline){
-   try{const receipt=await jsonp(config.endpoint,{action:'receipt',submissionId:id,collectionChannel:config.collectionChannel},Math.min(10000,Math.max(500,deadline-Date.now())));
-   if(receipt.rejected)throw Object.assign(new Error('回答を受け付けられませんでした。問題バージョン・サーバー設定を管理者に確認してください。'),{rejected:true,code:'SUBMISSION_REJECTED'});
+   try{const receipt=await jsonp(config.endpoint,{action:'receipt',submissionId:id,participantId:item.participantId,submittedAt:item.createdAt||item.submitted_at,collectionChannel:config.collectionChannel},Math.min(10000,Math.max(500,deadline-Date.now())));
+   if(receipt.deleted)return applyReceipt(item,receipt);if(receipt.rejected&&receipt.errorCode!=='SERVER_BUSY')throw Object.assign(new Error('サーバー確認: '+(receipt.errorCode||'SUBMISSION_REJECTED')),{rejected:true,code:receipt.errorCode||'SUBMISSION_REJECTED'});
    if(receipt.ok&&receipt.received)return acknowledge();
    }catch(e){lastError=e;if(e.rejected)throw e;}
    await new Promise(resolve=>setTimeout(resolve,1000));
@@ -90,6 +96,6 @@ export async function queueAndSend(record,level){
 const endpointChecks=new Map();
 export async function verifyCollectionEndpoint(config){
  const key=config.endpoint+'|'+config.collectionChannel;
- if(!endpointChecks.has(key))endpointChecks.set(key,jsonp(config.endpoint,{action:'channel'},6000).then(info=>{if(!info.ok||info.collectionChannel!==config.collectionChannel||info.contract!=='source-isolation-v1'||!info.capabilities?.includes('audio-replays-v1'))throw Error('収集先の版が一致しません。Apps Scriptの再デプロイを確認してください。');return true;}).catch(error=>{endpointChecks.delete(key);throw error;}));
+ if(!endpointChecks.has(key))endpointChecks.set(key,jsonp(config.endpoint,{action:'channel'},6000).then(info=>{if(!info.ok||info.collectionChannel!==config.collectionChannel||info.contract!=='source-isolation-v1'||!info.capabilities?.includes('batch-receipts-v1'))throw Error('収集先の版が一致しません。Apps Scriptの再デプロイを確認してください。');return true;}).catch(error=>{endpointChecks.delete(key);throw error;}));
  return endpointChecks.get(key);
 }

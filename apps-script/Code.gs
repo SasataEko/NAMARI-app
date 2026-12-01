@@ -29,7 +29,7 @@ function setup(){
 function verifySetup(){
  var ss=spreadsheet_(),specs=setupSpecs_();validateSetupHeaders_(ss,specs);
  var missing=Object.keys(specs).filter(function(name){var s=ss.getSheetByName(name);return !s||!s.getLastRow();});if(missing.length)throw new Error('SETUP_REQUIRED:'+missing.join(','));
- var report={ok:true,result_version:'2026-12-01-source-isolation-v1',collection_channel:collectionChannel_(),source_contract:'source-isolation-v1',capabilities:['audio-replays-v1','shared-mode2-v1'],mode1_registry_count:typeof MODE1_MANIFEST==='undefined'?0:MODE1_MANIFEST.length,mode2_registry_count:typeof LEVEL_MANIFEST==='undefined'?0:LEVEL_MANIFEST.length,sheets:Object.keys(specs),research_enabled:typeof researchEnabled_==='function'?researchEnabled_():false};
+ var report={ok:true,result_version:'2026-12-01-source-isolation-v1',collection_channel:collectionChannel_(),source_contract:'source-isolation-v1',delivery_version:'2026-12-01-v3',capabilities:['audio-replays-v1','shared-mode2-v1','batch-receipts-v1','oral-participation-v1'],mode1_registry_count:typeof MODE1_MANIFEST==='undefined'?0:MODE1_MANIFEST.length,mode2_registry_count:typeof LEVEL_MANIFEST==='undefined'?0:LEVEL_MANIFEST.length,sheets:Object.keys(specs),research_enabled:typeof researchEnabled_==='function'?researchEnabled_():false};
  console.log(JSON.stringify(report));return report;
 }
 function setup_(){return setup();}
@@ -48,7 +48,7 @@ function validate_(p,l){
 }
 function flags_(p,l){var f=[];if(p.diagnostic)f.push('diagnostic');if(!p.audioPlayed)f.push('audio_not_played');if(p.responseDurationMs<RULES_.minResponseMs)f.push('too_fast');if(p.responseDurationMs>RULES_.maxResponseMs)f.push('long_response');if(p.listenedMs<RULES_.minListenedMs)f.push('insufficient_listening');if(l.qualityCheck)f.push('control_trial');return f;}
 function save_(request){
- var p=request.response;validateCollectionRecord_(p);var l=definition_(p);validate_(p,l);if(typeof request.participantKey!=='string'||!/^[a-zA-Z0-9-]{32,150}$/.test(request.participantKey))throw new Error('INVALID_KEY');
+ var p=request.response;if(typeof recordWasReset_==='function'&&recordWasReset_(p))return;validateCollectionRecord_(p);var l=definition_(p);validate_(p,l);if(typeof request.participantKey!=='string'||!/^[a-zA-Z0-9-]{32,150}$/.test(request.participantKey))throw new Error('INVALID_KEY');
  var lock=LockService.getScriptLock();lock.waitLock(20000);try{
  if(p.studyMode==='research'){if(typeof requireResearchConsent_!=='function')throw new Error('CONSENT_EXTENSION_REQUIRED');requireResearchConsent_(p);}
  var identities=rows_('_Identities'),identity=identities.filter(function(r){return r[0]===p.participantId;})[0],hashed=hash_(request.participantKey);
@@ -66,11 +66,11 @@ function save_(request){
  var raw=sheet_('Raw'),data=raw.getDataRange().getValues(),at=-1;
  for(var i=1;i<data.length;i++){var r=data[i];if(r[0]===p.id){at=i+1;break;}}
  if(at>0){var prior=JSON.parse(data[at-1][15]);if(String(p.createdAt)>=String(prior.createdAt))raw.getRange(at,1,1,row.length).setValues([row]);}else raw.appendRow(row);
- sheet_('Audit').appendRow(row);writeSubmissionMetadata_(p);SpreadsheetApp.flush();if(typeof refreshMode2Summary_==='function')refreshMode2Summary_(true);
+ sheet_('Audit').appendRow(row);writeSubmissionMetadata_(p);SpreadsheetApp.flush();if(typeof markReceived_==='function')markReceived_(p.id);
  }finally{lock.releaseLock();}
 }
 function stats_(q){
- if(typeof refreshMode2Summary_==='function')refreshMode2Summary_();
+
  var l=definition_(q);if(!['test','research'].includes(q.studyMode))throw new Error('INVALID_MODE');
  var values;if(typeof sharedMode2Enabled_==='function'&&sharedMode2Enabled_()){values=sharedMode2Rows_(q,l);}else{
  var latest={};rows_('Raw').forEach(function(r){if(r[3]!==q.studyMode||r[4]!==l.recordingId||r[5]!==l.levelId||r[6]!==l.levelVersion)return;try{var p=JSON.parse(r[15]);p.noticed=JSON.parse(r[7]);p.pattern=JSON.parse(r[8]);p.pitch=JSON.parse(r[9]);p.beats=JSON.parse(r[10]);p.blanks=JSON.parse(r[11]);p.audioPlayed=r[12]===true;p.responseDurationMs=Number(r[13]);validate_(p,l);latest[p.id]=p;}catch(e){}});
@@ -86,7 +86,7 @@ function stats_(q){
 }
 function doPost(e){
  var request;try{if(!e.postData||e.postData.contents.length>262144)throw new Error('INVALID_REQUEST');request=JSON.parse(e.postData.contents);if(request.action==='submit_study_event')saveStudyEvent_(request);else if(request.action==='submit_mode1')saveMode1_(request);else if(request.action==='submit'){if(e.postData.contents.length>65536)throw new Error('INVALID_REQUEST');save_(request);}else throw new Error('INVALID_ACTION');return ContentService.createTextOutput('{"ok":true}').setMimeType(ContentService.MimeType.JSON);}catch(error){
- if(request&&request.response&&/^[a-zA-Z0-9-]{16,80}$/.test(request.response.id))CacheService.getScriptCache().put('reject:'+request.response.id,'SUBMISSION_REJECTED',120);
+ if(request&&request.response&&/^[a-zA-Z0-9-]{16,80}$/.test(request.response.id))CacheService.getScriptCache().put('reject:'+request.response.id,/^[A-Z][A-Z0-9_]+$/.test(error.message||'')?error.message:'SERVER_BUSY',120);
  return ContentService.createTextOutput('{"ok":false}').setMimeType(ContentService.MimeType.JSON);
  }
 }
@@ -94,10 +94,11 @@ function doGet(e){
  var q=e.parameter||{},callback=q.callback;
  if(!/^namari_[a-f0-9]{16,64}$/.test(callback||''))return ContentService.createTextOutput('Invalid callback');
  var data;try{
- if(q.action==='channel'){validateDatabaseTarget_();data={ok:true,collectionChannel:collectionChannel_(),contract:'source-isolation-v1',capabilities:['audio-replays-v1','shared-mode2-v1']};}
+ if(q.action==='channel'){validateDatabaseTarget_();data={ok:true,collectionChannel:collectionChannel_(),contract:'source-isolation-v1',delivery_version:'2026-12-01-v3',capabilities:['audio-replays-v1','shared-mode2-v1','batch-receipts-v1','oral-participation-v1']};}
  else if((validateCollectionQuery_(q),q.action==='stats'))data={ok:true,aggregate:stats_(q)};
  else if(q.action==='stats_mode1')data={ok:true,aggregate:mode1Stats_(q)};
- else if(q.action==='receipt'&&/^[a-zA-Z0-9-]{16,80}$/.test(q.submissionId||'')){var received=(typeof RESEARCH_HEADERS_!=='undefined'&&spreadsheet_().getSheetByName('ResearchAudit')&&rows_('ResearchAudit').some(function(r){return r[0]===q.submissionId;}))||rows_('Audit').some(function(r){return r[0]===q.submissionId;})||(typeof MODE1_HEADERS_!=='undefined'&&rows_('Mode1Audit').some(function(r){return r[0]===q.submissionId;}));data={ok:true,received:received,rejected:!received&&!!CacheService.getScriptCache().get('reject:'+q.submissionId)};}
+ else if(q.action==='receipts'){data={ok:true,receipts:receiptBatch_(JSON.parse(q.items||'[]'))};}
+ else if(q.action==='receipt'&&/^[a-zA-Z0-9-]{16,80}$/.test(q.submissionId||'')){var receipt=receiptBatch_([{id:q.submissionId,p:q.participantId,t:q.submittedAt}])[q.submissionId];data=Object.assign({ok:true},receipt);}
  else data={ok:false,error:'INVALID_ACTION'};
  }catch(error){data={ok:false,error:'REQUEST_FAILED'};}
  // No endpoint exposes rows, participant IDs, credentials, update-by-row or delete.
@@ -109,7 +110,7 @@ function doGet(e){
 function setupCurrentDataSystem(){setup_();setupResearchExtension_();refreshMode1Summary_();refreshMode2Summary_();}
 
 // Additive source metadata. Original Raw/Audit/SurveyResponses columns stay unchanged.
-var SOURCE_HEADERS_={SourceAssignments:['participant_id','source','valid_from','valid_until','assigned_at','assignment_basis','app_version','note'],SubmissionMetadata:['submission_id','participant_id','game_mode','recording_id','level_id','app_version','source','timestamp','collection_channel','source_basis','updated_at']};
+var SOURCE_HEADERS_={ParticipantResets:['participant_id','discard_submitted_before','recorded_at','reason'],SourceAssignments:['participant_id','source','valid_from','valid_until','assigned_at','assignment_basis','app_version','note'],SubmissionMetadata:['submission_id','participant_id','game_mode','recording_id','level_id','app_version','source','timestamp','collection_channel','source_basis','updated_at']};
 function collectionChannel_(){return PropertiesService.getScriptProperties().getProperty('COLLECTION_CHANNEL')==='research'?'research':'public';}
 function validateDatabaseTarget_(){
  var p=PropertiesService.getScriptProperties(),id=p.getProperty('SPREADSHEET_ID'),pub=p.getProperty('PUBLIC_SPREADSHEET_ID');
@@ -126,10 +127,12 @@ function validateCollectionRecord_(p){
  if(server==='public'){if(p.studyMode!=='test'||!['pilot','speaker','public','dev'].includes(p.source))throw new Error('INVALID_PUBLIC_SOURCE');}
  else{var props=PropertiesService.getScriptProperties(),frozen=props.getProperty('FROZEN_APP_VERSION'),prior=[];try{prior=JSON.parse(props.getProperty('RESEARCH_PRIOR_APP_VERSIONS')||'[]');}catch(e){}if(p.source!=='research'||!frozen||(p.app_version!==frozen&&(!Array.isArray(prior)||prior.indexOf(p.app_version)<0)))throw new Error('FROZEN_VERSION_MISMATCH');if(p.studyMode!=='research'&&!(p.studyMode==='test'&&/^tutorial-/.test(p.levelId||'')))throw new Error('INVALID_RESEARCH_MODE');}
 }
+var sourceMetadataMemo_=new WeakMap();
 function sourceMetadata_(p){
+ if(sourceMetadataMemo_.has(p))return sourceMetadataMemo_.get(p);
  var source=p.source||'',basis=source?'recorded_at_submission':'unassigned',at=p.createdAt||p.submitted_at||'';
- if(!source&&collectionChannel_()==='public')rows_('SourceAssignments').forEach(function(r){if(r[0]===p.participantId&&['pilot','speaker','public','dev'].includes(r[1])&&(!r[2]||at>=r[2])&&(!r[3]||at<=r[3])){source=r[1];basis='owner_confirmed_mapping';}});
- return {source:source,basis:basis,timestamp:at};
+ rows_('SourceAssignments').forEach(function(r){if(r[0]===p.participantId&&['pilot','speaker','public','dev'].includes(r[1])&&(!r[2]||at>=r[2])&&(!r[3]||at<=r[3])){source=r[1];basis='owner_confirmed_mapping';}});
+ var result={source:source,basis:basis,timestamp:at};sourceMetadataMemo_.set(p,result);return result;
 }
 function writeSubmissionMetadata_(p){
  var m=sourceMetadata_(p),s=sheet_('SubmissionMetadata'),rows=s.getDataRange().getValues(),row=[p.id,p.participantId,p.gameMode||'mode2',p.recordingId||'',p.levelId||'',p.app_version||'',m.source,m.timestamp,p.collectionChannel||'public',m.basis,new Date().toISOString()],at=-1;

@@ -13,7 +13,7 @@ import {appendReductionControls,beatVisual,toggleBeatSelection} from './rhythmRe
 import {linkedMora,linkPitch} from './data/linkedPitch.js';
 import {wordRows,wrapWordUnits,fitWordStage,observeWordStage} from './wordLayout.js';
 import {isSymbolSwitch,paintWholeGlyph,animateWholeGlyphSwitch,symbolDistribution} from './glyph/symbolSwitch.js';
-import {ensureParticipation,chapterRating} from './studyUI.js';
+import {chapterRating} from './studyUI.js';
 import {studyMetadata,tutorialMetadata,markTutorial,MODE_TWO_TUTORIAL_VERSION} from './data/researchState.js';
 import {createComparisonMetrics,mountReferenceAudio} from './audioComparison.js';
 import { createTutorialGuide } from './tutorialGuide.js';

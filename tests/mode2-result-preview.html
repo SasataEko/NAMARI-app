@@ -4,7 +4,7 @@ import {readLibrary,playableLevels} from '../src/data/projectLibrary.js';
 import {aggregateExplorations} from '../src/data/explorationStore.js';
 import {studyConfig} from '../src/data/studyConfig.js';
 import {mountModeTwoResult} from '../src/modeTwoResult.js';
-const library=await readLibrary(),level=playableLevels(library).find(l=>l.word==='くすり'),n=level.characters.length;
+const library=await readLibrary(),level=playableLevels(library).find(l=>l.word==='かりきゅらむ'),n=level.characters.length;
 const row=i=>({id:'fixture-'+i,schemaVersion:3,participantId:'fixture-only',studyMode:'test',recordingId:level.recordingId||level.id+'-recording-v1',levelId:level.id,noticed:Array(n).fill(false),pattern:Array(n).fill(null),pitch:[...level.defaultAccent],beats:Array(n).fill(1),blanks:Array(n-1).fill(false),audioPlayed:true,listenedMs:1000,responseDurationMs:5000,answerStatus:'explored',skipped:false,qualityRulesVersion:studyConfig.qualityRules.version,qualityRulesSnapshot:studyConfig.qualityRules,interactionVersion:'mode2-make-v1',emphasis:[],glyphAngles:{},backgroundAngles:{},sync:{status:'fixture'}});
 const rows=Array.from({length:4},(_,i)=>row(i));
 for(const r of rows.slice(0,2)){r.noticed[0]=true;r.pattern[0]=level.characters[0].features[0].id;r.beats[0]=2;r.emphasis=['base:0','long:0'];r.glyphAngles={'base:0':-6};}

@@ -2,7 +2,7 @@
 function sharedMode2Enabled_(){return PropertiesService.getScriptProperties().getProperty('MODE2_SHARED_ENABLED')==='true';}
 function sharedReadRows_(book,name){var s=book.getSheetByName(name);if(!s)throw new Error('SHARED_SHEET_MISSING:'+name);return s.getDataRange().getValues().slice(1).filter(function(r){return r[0];});}
 function sharedVersionAllowed_(p,l){
- if(typeof p.app_version!=='string'||!p.app_version||p.levelId!==l.levelId||p.recordingId!==l.recordingId||p.interactionVersion!==MODE2_VISUAL_VERSION_)return false;
+ if(typeof p.app_version!=='string'||!p.app_version||p.levelId!==l.levelId||p.recordingId!==l.recordingId||(p.interactionVersion!==MODE2_VISUAL_VERSION_&&!legacyCoreCompatible_(p)))return false;
  // levelVersion fingerprints recording, SVGs, kana order, Pattern IDs and defaults.
  return p.levelVersion===l.levelVersion;
 }
@@ -15,12 +15,12 @@ function sharedMode2Rows_(q,l){
   sharedReadRows_(book,'SubmissionMetadata').forEach(function(r){metadata[r[0]]=r;});
   if(channel==='research')sharedReadRows_(book,'Participants').forEach(function(r){if(r[1]==='research')try{participants[r[0]]=JSON.parse(r[11]);}catch(e){}});
   sharedReadRows_(book,'Raw').forEach(function(row){try{
-   var p=JSON.parse(row[15]),m=metadata[p.id],source=p.source||(m&&m[6])||'';
+   var p=JSON.parse(row[15]),m=metadata[p.id],source=(m&&m[6])||p.source||'';
    if(!sharedVersionAllowed_(p,l)||p.diagnostic||p.visualExperiment||p.skipped||p.completed===false||p.completionStatus==='incomplete'||/^tutorial-/.test(p.levelId)||p.qualityCheck)return;
    if(channel==='public'){if(['pilot','speaker','public'].indexOf(source)<0||(p.collectionChannel&&p.collectionChannel!=='public'))return;}
    else{
     var consent=participants[p.participantId],version=props.getProperty('SHARED_RESEARCH_CONSENT_VERSION');
-    if(source!=='research'||p.collectionChannel!=='research'||p.studyMode!=='research'||!version||!consent||consent.consent_status!=='consented'||p.consent_version!==version||consent.consent_version!==version||p.consented_at!==consent.consented_at||!Number.isFinite(Date.parse(p.startedAt))||Date.parse(p.startedAt)<Date.parse(p.consented_at))return;
+    var oral=p.participation_method==='oral_explanation'&&p.protocol_version==='2026-12-01-oral-v1';if(source!=='research'||p.collectionChannel!=='research'||p.studyMode!=='research'||(!oral&&(!version||!consent||consent.consent_status!=='consented'||p.consent_version!==version||consent.consent_version!==version||p.consented_at!==consent.consented_at||!Number.isFinite(Date.parse(p.startedAt))||Date.parse(p.startedAt)<Date.parse(p.consented_at))))return;
    }
    validate_(p,l);
    if(p.qualityRulesVersion!==RULES_.version||flags_(p,l).some(function(flag){return RULES_.excludeFlags.indexOf(flag)>=0;})||(p.quality_flag||[]).some(function(flag){return RULES_.excludeFlags.indexOf(flag)>=0;}))return;
@@ -39,3 +39,5 @@ function validateAggregateView_(p){
  if(p.gameMode!=='mode2'||!/^[a-zA-Z0-9-]{16,80}$/.test(p.answer_submission_id||'')||!Number.isFinite(Date.parse(p.viewed_at))||!a||a.sharedStatsVersion!==1||!/^[a-zA-Z0-9-]{16,80}$/.test(a.snapshotId||'')||!Number.isFinite(Date.parse(a.computedAt))||!Number.isInteger(a.count)||a.count<0||a.count>1000000||a.levelId!==p.levelId||a.recordingId!==p.recordingId||a.levelVersion!==p.levelVersion||JSON.stringify(a).length>60000)throw new Error('INVALID_AGGREGATE_VIEW');
  definition_(p);
 }
+
+function legacyCoreCompatible_(p){return p.schemaVersion===3&&p.interactionVersion===undefined&&['2026.11.29-audio-receipt-v8','2026.11.29-bilingual-v9','2026.11.30-entry-flow-v11'].indexOf(p.app_version)>=0;}

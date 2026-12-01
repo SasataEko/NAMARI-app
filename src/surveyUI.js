@@ -30,7 +30,7 @@ export async function showSurvey({gameMode='mode1',chapter=null,studyMode='test'
  const sending=saveStudyEvent(saved.payload,{waitForSync:true});
  saved.sync={status:'pending'};saved.done=true;persist();finish();submissionNotice(null);
  // The local payload and stable ID are saved before closing; receipt confirmation runs in the background.
- void sending.then(record=>{saved.sync=record.sync;try{persist();}catch{}submissionNotice(record.sync?.status==='synced'||localPreview&&record.sync?.status==='local');}).catch(e=>{saved.sync={status:'pending',error:e.message};try{persist();}catch{}submissionNotice(false);});
+ void sending.then(record=>{saved.sync=record.sync;try{persist();}catch{}submissionNotice(record.sync?.status==='synced'||localPreview&&record.sync?.status==='local'?true:record.sync?.errorCode==='RECEIPT_PENDING'?'pending':false);}).catch(e=>{saved.sync={status:'pending',error:e.message};try{persist();}catch{}submissionNotice(false);});
  }catch(e){saved.sync={status:'pending',error:e.message};saved.done=true;try{persist();}catch{}finish();submissionNotice(false);}}
 
  submit.onclick=()=>send();actions.append(submit);if(saved.payload){fieldsets.forEach(f=>f.disabled=true);const textArea=d.querySelector('textarea');if(textArea)textArea.disabled=true;}

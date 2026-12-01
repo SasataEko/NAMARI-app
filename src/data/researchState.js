@@ -22,11 +22,13 @@ export function tutorialMetadata(gameMode,chapter){
   const rows=read('kotoba-tutorial-status-v1',[]).filter(r=>(r.collectionChannel||'public')===currentCollectionContext().collectionChannel&&r.participant_id===participantId()&&r.game_mode===gameMode&&r.chapter===chapter&&r.tutorial_version===tutorialVersionFor(gameMode)),last=rows.at(-1);
   const completed=rows.some(r=>r.status==='completed');return {tutorial_version:tutorialVersionFor(gameMode),tutorial_completed:completed?true:last?.status==='skipped'?false:null,tutorial_status:completed?'completed':last?.status||'not_started'};
 }
-export function studyMetadata(mode,gameMode,chapter){const c=consentState(mode);return {collectionChannel:currentCollectionContext().collectionChannel,source:currentCollectionContext().source,session_id:surveySession(mode).id,app_version:APP_VERSION,ui_language:gameLanguage(),consent_version:c?.status==='consented'?c.consent_version:null,consented_at:c?.status==='consented'?c.consented_at:null,...tutorialMetadata(gameMode,chapter)};}
+export function studyMetadata(mode,gameMode,chapter){const c=consentState(mode);return {participation_method:mode==='research'?'oral_explanation':null,protocol_version:mode==='research'?'2026-12-01-oral-v1':null,collectionChannel:currentCollectionContext().collectionChannel,source:currentCollectionContext().source,session_id:surveySession(mode).id,app_version:APP_VERSION,ui_language:gameLanguage(),consent_version:null,consented_at:null,...tutorialMetadata(gameMode,chapter)};}
 export async function assertResearchUpload(record){
   if(record.studyMode!=='research')return;
   if(record.schemaType==='study_event'&&record.event_type==='withdrawal')return;
-  const p=await loadResearchProtocol();if(!researchReady(p))throw Error('研究説明は確認待ちです。正式研究データは送信しません。');
+  const p=await loadResearchProtocol();if(record.participation_method==='oral_explanation'&&p.approved&&p.research_enabled&&p.participation_method==='oral_explanation'&&record.protocol_version===p.protocol_version)return;
+  if(p.approved&&p.participation_method==='oral_explanation'&&record.consent_version){const c=consentState('research');if(c?.status==='consented'&&c.synced&&c.participant_id===record.participantId&&c.consent_version===record.consent_version&&c.consented_at===record.consented_at)return;}
+  if(!researchReady(p))throw Error('研究説明は確認待ちです。正式研究データは送信しません。');
   if(record.schemaType==='study_event'&&record.event_type==='consent'){
     if(record.consent_version===p.consent_version&&record.response_status==='answered'&&record.consent_given===true)return;
   }

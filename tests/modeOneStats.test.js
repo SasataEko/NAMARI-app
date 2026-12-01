@@ -16,3 +16,8 @@ test('rhythm answers score lengths and blanks independently from accent, and a r
  result=tracker.answer({kind:'rhythm',beats:[1,1,2],blanks:[false,false]});
  assert.equal(result.completed,true);assert.equal(result.errorCount,2);assert.equal(result.correctCount,1);assert.equal(result.accuracy,1/3);assert.equal(result.feedbackUnclear,null);
 });
+
+test('sequential questions accept only the current target while legacy scores remain readable',()=>{
+ const d={scoring:'selection',targets:[0,2]},events=[{kind:'kana',index:2},{kind:'kana',index:0},{kind:'kana',index:2}];
+ const ordered=scoreModeOne(events,{...d,selectionPolicy:'ordered-v1'});assert.equal(ordered.errorCount,1);assert.equal(ordered.correctCount,2);assert.equal(ordered.completed,true);assert.equal(scoreModeOne(events,d).errorCount,0);
+});
