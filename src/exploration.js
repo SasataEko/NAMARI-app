@@ -1,3 +1,4 @@
+import {attachReplayMetrics} from './audioReplay.js';
 import {glyphMotionEnabled} from './data/profileStore.js';
 import {readGameDraft,saveGameDraft,clearGameDraft} from './data/gameProgress.js';
 import {submissionNotice} from './submissionNotice.js';
@@ -204,6 +205,7 @@ export function mountExploration(root, { level, profileId, studyMode = studyConf
   if(pendingCount){const details=document.createElement('details');details.className='sync-queue';const summary=document.createElement('summary');summary.textContent='未送信の回答 '+pendingCount+'件';pending.before(details);details.append(summary,pending,retryAll);}
   retryAll.onclick=async()=>{retryAll.disabled=true;pending.textContent='送信を確認しています…';try{const n=await retryAllPending();pending.textContent=`${n}件の保存を確認しました。`;retryAll.hidden=!readOutbox().length;}catch(e){pending.textContent=e.message;}finally{retryAll.disabled=false;}};
   const audio=root.querySelector('audio');let referenceAudio=null;if(audio){referenceAudio=mountReferenceAudio(audio,level.referenceAudio,()=>comparison.referencePlayed());
+  attachReplayMetrics(audio,audioMetrics);
   audio.addEventListener('play',()=>{audioMetrics.audioPlayed=true;audioMetrics.audioPlayCount++;comparison.learnerPlayed();lastAudioTime=audio.currentTime;tutorialTour?.playing();});
   audio.addEventListener('timeupdate',accountAudio);audio.addEventListener('pause',()=>{accountAudio();lastAudioTime=null;});
   audio.addEventListener('ended',()=>{accountAudio();audioMetrics.audioCompleted=true;lastAudioTime=null;tutorialTour?.notify('listened');});

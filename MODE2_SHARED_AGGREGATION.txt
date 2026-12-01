@@ -1,0 +1,42 @@
+NAMARI Mode2共享展示集计（2026-12-01）
+
+范围
+公测与研究数据库的Raw、Mode1Raw、ResearchAudit、问卷及身份表仍各自保存，没有迁移或物理合并。
+只有Mode2的展示用平均值、重音比例、节拍比例和TOP3读取两张表共同计算。Mode1统计及两个模式的问卷分析不合并。
+服务器使用研究者账户直接只读访问另一个表格，不新增可读取原始记录的公开接口。
+
+兼容与纳入规则（exact-level-and-visual-v1）
+同一levelId、recordingId、levelVersion及interactionVersion=mode2-make-v1才共同集计；app_version必须存在，不按版本号字面相同与否决定兼容。
+levelVersion已包含录音、SVG、字形顺序、Pattern与默认音高的摘要。素材改变后版本不匹配就排除，不自动做跨版本映射。
+公测只纳入明确source=pilot、speaker、public的记录。历史source可读取已由研究者确认的SubmissionMetadata映射；dev及未知来源排除，不推定。
+研究只纳入research渠道且studyMode=research、来源research、Participants中同意仍有效、同意版本与时间匹配的记录。
+排除未提交/未完成、跳过、教程、开发诊断、控制关卡，以及现有质量规则所排除的记录。明确提交没有感知到差异仍有效。
+统计仍采用每个数据库内匿名ID的最新有效完成回答；原始首次和后续回答均保留。新回答额外保存first_submission_id、is_first_submission、first_received_at。
+两个渠道的匿名ID独立，无法保证同一个自然人不会在两个链接分别参与；不利用IP猜测身份或合并。
+两表权重按有效回答人数计算，不把两个均值简单除以2；TOP3先合并兼容回答的频数再排序，少数表达也保留在完整比较中。
+
+逐字详情
+positionStatsVersion=1及positionStats保存每个位置的母音子音、音高、重音、拍与任意调整人数；新增ー/ッ归入前一字，并保存0至3拍的分布。只有存在任意调整的位置可点；字下百分比为任意调整比例，字形颜色仍使用母音子音的标记比例。
+
+看到的结果如何记录
+服务器返回snapshotId、computedAt、datasetCounts、compatibilityVersion等公开汇总元数据，不含参与者ID。
+前端在集计区域实际进入可见范围时新增aggregate_view事件，保存answer_submission_id、viewed_at和aggregate_snapshot。
+aggregate_snapshot保留当时的均值、各位置比例、人数、两来源人数及TOP3；完整个人表达继续在原Raw保存。查看事件写入本渠道ResearchAudit的payload_json。
+快照记录属于客户端报告的实际显示记录（snapshot_origin=client_rendered），不是对玩家注意力的证明。网络失败保存在本机并使用相同事件ID重试。
+之前已经发生、没有保存快照的查看不能事后准确重建，不补造历史快照。
+
+论文分析
+正式样本从研究专用表格提取，按collectionChannel=research、source=research、study_mode=research、同意状态及预设质量规则筛选。
+共享均值的来源人数及当时快照可作为展示条件分析；公测数据不能因进入展示集计而被当作正式实验样本。
+
+部署（本次脚本已包含上一轮复听统计修改，不要部署旧包）
+公测：替换为NAMARI-公测专用-AppsScript-共享集计-v2.gs，运行enableSharedModeTwoStats，然后更新现有Web App部署；URL不变。
+研究：替换为NAMARI-研究专用-AppsScript-共享集计-v2.gs，运行upgradeResearchReplayMetrics，然后更新现有研究Web App部署；URL不变。
+上述函数只配置渠道及只读集计，不清空、不迁移历史回答。无需新增表格或修改现有列。
+新研究包使用已冻结研究版的Levels注册表，生成时核对其与当前注册表一致，避免误带入未审核新关卡。
+更新完成后再发布新前端与research-evaluation-2026-12-01-v2标签。v1标签保持不变。
+公测之后更新不会改变研究站点代码、录音、SVG与交互；不兼容的新公测版本自动退出研究请求的共享集计。
+若未来两表数据量大到实时读取较慢，可将相同规则的汇总做定时缓存；这次没有重构为新数据库或缓存平台。
+
+最新显示：音高只显示从预设高低调整到另一值的人数，重音只显示添加人数；拍只显示追加ー/ッ或删除的实际选择人数。零调整项目与类别隐藏，底层分布仍保留用于分析。
+2026-12-01：研究者已更新两份Web App，匿名握手与共享集计读取检查通过；282项测试及285项素材校验通过。未写入虚构样本。

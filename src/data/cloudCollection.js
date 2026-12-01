@@ -73,11 +73,11 @@ export async function retryPending(record,level){
 export async function cloudAggregate(level,options){
  const config=await collectionConfig();const request=await attachLevelVersion({recordingId:level.recordingId||`${level.id}-recording-v1`},level);
  const result=await jsonp(config.endpoint,{action:'stats',levelId:level.id,recordingId:request.recordingId,levelVersion:request.levelVersion,studyMode:options.studyMode||'test',collectionChannel:config.collectionChannel,viewerId:localStorage.getItem(channelKey('kotoba-anonymous-participant-v1'))||''},config.timeoutMs||30000);
- if(!result.ok)throw new Error('集団データを取得できませんでした');if(result.aggregate?.aggregationPolicy!=='latest_completed_participant_v2')throw new Error('Google Sheets側の更新が必要です。管理者がApps Scriptを再デプロイしてください。');return result.aggregate;
+ if(!result.ok)throw new Error('集団データを取得できませんでした');if(result.aggregate?.aggregationPolicy!=='latest_completed_participant_v2'||result.aggregate?.sharedStatsVersion!==1||(!result.aggregate?.suppressed&&result.aggregate?.positionStatsVersion!==1))throw new Error('Google Sheets側の更新が必要です。管理者がApps Scriptを再デプロイしてください。');return result.aggregate;
 }
 
 export async function retryAllPending(){
- const rows=[...readOutbox()];let synced=0;
+ const rows=readOutbox().filter(r=>channelForRecord(r)===currentCollectionContext().collectionChannel);let synced=0;
  for(const row of rows){const result=await retryPending(row,{id:row.levelId,recordingId:row.recordingId});if(result.status==='synced')synced++;}
  return synced;
 }
@@ -90,6 +90,6 @@ export async function queueAndSend(record,level){
 const endpointChecks=new Map();
 export async function verifyCollectionEndpoint(config){
  const key=config.endpoint+'|'+config.collectionChannel;
- if(!endpointChecks.has(key))endpointChecks.set(key,jsonp(config.endpoint,{action:'channel'},6000).then(info=>{if(!info.ok||info.collectionChannel!==config.collectionChannel||info.contract!=='source-isolation-v1')throw Error('収集先の版が一致しません。Apps Scriptの再デプロイを確認してください。');return true;}).catch(error=>{endpointChecks.delete(key);throw error;}));
+ if(!endpointChecks.has(key))endpointChecks.set(key,jsonp(config.endpoint,{action:'channel'},6000).then(info=>{if(!info.ok||info.collectionChannel!==config.collectionChannel||info.contract!=='source-isolation-v1'||!info.capabilities?.includes('audio-replays-v1'))throw Error('収集先の版が一致しません。Apps Scriptの再デプロイを確認してください。');return true;}).catch(error=>{endpointChecks.delete(key);throw error;}));
  return endpointChecks.get(key);
 }

@@ -1,3 +1,4 @@
+import {aggregateSnapshot} from './data/aggregateSnapshot.js';
 import {recommendModeOne} from './data/gameProgress.js';
 import {updateSurveySession} from './data/surveySession.js';
 import {showModeTwoSurveyIfDue} from './surveyUI.js';
@@ -9,7 +10,7 @@ import {mountModeTwoResultJourney} from './modeTwoJourney.js';
 import {journeyVersion} from './data/modeTwoJourneyModel.js';
 import {mountModeThree} from './modeThree.js';
 import {toVisualPreview} from './data/modeTwoVisual.js';
-import {kanaStatistics} from './data/groupResults.js';
+import {kanaStatistics,kanaHasChanges,kanaAdjustmentRate} from './data/groupResults.js';
 import {featuresFor} from './data/explorationFeatures.js';
 import {getExplorationAggregate} from './data/explorationStore.js';
 import {retryPending,attachLevelVersion} from './data/cloudCollection.js';
@@ -19,27 +20,44 @@ const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.cla
 export async function mountModeTwoResult(root,{record,level,studyMode,onAgain,onNext,nextLevel,onLevelList,onModeComplete,alive,aggregate}){
  let disposed=false,exportDispose=null,currentGroup=null,viewObserver=null,modal=null,groupDispose=null,resultJourney=null;
  if(level.requiredLevelIds)setModeTwoRequiredLevels(studyMode,level.requiredLevelIds);
+ const recordedSnapshots=new Set();
  const cleanups=[];const live=()=>!disposed&&root.isConnected&&alive();
  const dispose=()=>{disposed=true;exportDispose?.();groupDispose?.();viewObserver?.disconnect();modal?.close();cleanups.forEach(fn=>fn?.());};
- root.innerHTML='<section class="explore-results mode2-make-results mode2-group-results"><section class="mode2-answer-block mode2-average-block"><div class="mode2-answer-title"><h1>みんなの聞こえ方</h1><span data-respondents></span><button class="result-png-button" data-average-export disabled>画像を保存</button></div><div data-average-preview role="status">集計中…</div><p class="mode2-group-context" data-context></p></section><section class="mode2-answer-block mode2-personal-block"><div class="mode2-answer-title"><h2>あなたの聞こえ方</h2><button class="result-png-button" data-personal-export disabled>画像を保存</button></div><div data-personal-preview></div></section><button class="outline-button mode2-compare-button" data-compare disabled>あなたとみんなの表現を比較する</button><div class="mode2-result-actions" data-result-actions></div><p class="mode2-rate-explanation">表示されている割合は、発音の違いを感じた回答者の比率です。発音の正誤や違いの大きさを示すものではありません。</p></section>';
+ root.innerHTML='<section class="explore-results mode2-make-results mode2-group-results"><section class="mode2-answer-block mode2-average-block"><div class="mode2-answer-title"><h1>みんなの聞こえ方</h1><span data-respondents></span><button class="result-png-button" data-average-export disabled>画像を保存</button></div><div data-average-preview role="status">集計中…</div><p class="mode2-group-context" data-context></p></section><section class="mode2-answer-block mode2-personal-block"><div class="mode2-answer-title"><h2>あなたの聞こえ方</h2><button class="result-png-button" data-personal-export disabled>画像を保存</button></div><div data-personal-preview></div></section><button class="outline-button mode2-compare-button" data-compare disabled>あなたとみんなの表現を比較する</button><div class="mode2-result-actions" data-result-actions></div><p class="mode2-rate-explanation">表示されている割合は、いずれかの表現を変えた回答者の比率です。発音の正誤や違いの大きさを示すものではありません。</p></section>';
  const area=root.querySelector('[data-average-preview]'),personal=root.querySelector('[data-personal-preview]'),actions=root.querySelector('[data-result-actions]'),personalSave=root.querySelector('[data-personal-export]'),averageSave=root.querySelector('[data-average-export]'),compare=root.querySelector('[data-compare]');
  const recommend=()=>{const state=surveySession(studyMode);if(!onModeComplete||!recommendModeOne(state)||!live())return false;updateSurveySession(studyMode,s=>{s.modeOneRecommended=true;});onModeComplete();return true;};
  const again=el('button','outline-button','もう一度つくる'),next=el('button','judge-button',nextLevel?'次のことばへ →':'ことばの一覧へ');again.onclick=onAgain;next.onclick=async()=>{next.disabled=true;try{await showModeTwoSurveyIfDue(studyMode);if(live()&&!recommend())nextLevel?onNext?.(studyMode):onLevelList?.();}finally{next.disabled=false;}};actions.append(again,next);
  const questionnaire=el('button','outline-button','体験後アンケート');questionnaire.hidden=true;questionnaire.onclick=async()=>{await showModeTwoSurveyIfDue(studyMode);questionnaire.hidden=true;recommend();if(mode2SurveyDue(surveySession(studyMode)))next.textContent='体験後アンケートへ';};actions.append(questionnaire);
- function rememberView(){if(!currentGroup||record.skipped||record.sync?.status==='fixture')return;rememberComparison(studyMode,level.id,{otherAnswersAvailable:currentGroup.otherAnswersAvailable??null,source:currentGroup.source||'local',groupAvailable:currentGroup.count>0});questionnaire.hidden=!mode2SurveyDue(surveySession(studyMode));}
+ function rememberView(){if(!currentGroup||record.skipped||record.sync?.status==='fixture')return;
+ const snapshot=aggregateSnapshot(currentGroup);if(snapshot&&!recordedSnapshots.has(snapshot.snapshotId)){recordedSnapshots.add(snapshot.snapshotId);void saveStudyEvent({event_type:'aggregate_view',studyMode,gameMode:'mode2',chapter:'exploration',response_status:'answered',session_id:surveySession(studyMode).id,answer_submission_id:record.id,viewed_at:new Date().toISOString(),levelId:level.id,recordingId:record.recordingId,levelVersion:snapshot.levelVersion,aggregate_snapshot:snapshot,snapshot_origin:'client_rendered',local_only:Boolean(import.meta.env.DEV&&new URLSearchParams(location.search).has('qa-local'))}).catch(()=>{});}
+rememberComparison(studyMode,level.id,{otherAnswersAvailable:currentGroup.otherAnswersAvailable??null,source:currentGroup.source||'local',groupAvailable:currentGroup.count>0});questionnaire.hidden=!mode2SurveyDue(surveySession(studyMode));}
  async function preview(host,data,options={}){const cleanup=await mountModeThree(host,{level,preview:toVisualPreview(data,level),...options});if(!live())cleanup?.();return cleanup;}
  function exportAnswer(data,host,title,suffix){exportDispose?.();exportDispose=openArtworkExport({level,artwork:data,referenceElement:host,title,fileSuffix:suffix});}
  personalSave.onclick=()=>exportAnswer(record,personal,'あなたの聞こえ方','自分');averageSave.onclick=()=>currentGroup&&exportAnswer(currentGroup,area,'みんなの聞こえ方','みんな');
  cleanups.push(await preview(personal,record,{displayBase:120}));if(!live())return dispose;personalSave.disabled=false;
  function dialog(title){modal?.close();const d=el('dialog','mode2-comparison-dialog'),head=el('header'),h=el('h2','',title),close=el('button','outline-button','閉じる');close.dataset.resultDetailClose='';close.onclick=()=>d.close();head.append(h,close);d.append(head);document.body.append(d);d.addEventListener('close',()=>{d.querySelectorAll('.mode-three').forEach(n=>n.modeThreeSession?.dispose());d.remove();if(modal===d)modal=null;},{once:true});d.addEventListener('click',e=>{if(e.target===d)d.close();});d.showModal();modal=d;return d;}
- async function detail(index){
-  if(!currentGroup?.count)return;const stats=kanaStatistics(currentGroup,index),d=dialog('「'+level.characters[index].text+'」の聞こえ方');
-  const label=el('p','','違いを感じた人の割合'),value=el('strong','mode2-detail-rate',Math.round(stats.rate*100)+'%');label.append(value);d.append(label,el('p','',stats.marked+'人 / '+stats.total+'人'));
-  d.append(el('h3','','選ばれた表現'),el('p','mode2-detail-denominator','割合は回答者 '+stats.total+'人をもとに表示'));
-  const variants=featuresFor(level.characters[index]);let previewHost=null;
-  for(const p of stats.patterns){const f=variants.find(f=>f.id===p.id),b=el('button','mode2-pattern-stat');b.append(el('span','',f?.label||f?.title||f?.name||p.id),el('b','',p.count+'人 · '+Math.round(p.rate*100)+'%'));b.onclick=async()=>{previewHost?.modeThreeSession?.dispose();if(!previewHost){previewHost=el('div','mode2-detail-art');d.append(previewHost);}const featureRates=currentGroup.featureRates.map((rates,i)=>i===index?{[p.id]:p.rate}:rates);await preview(previewHost,{...currentGroup,featureRates},{displayBase:105});};d.append(b);}
-  d.append(el('p','mode2-unspecified','形は選ばずにマーク：'+stats.unspecified+'人'+(stats.total?' · '+Math.round(stats.unspecified/stats.total*100)+'%':'')));
-  if(!stats.patterns.length)d.append(el('p','','選ばれた形はまだありません。'));
+ async function detail(index,nodeKind='base'){
+  if(!currentGroup?.count||!kanaHasChanges(currentGroup,index,level.defaultAccent))return;const stats=kanaStatistics(currentGroup,index),d=dialog('「'+level.characters[index].text+'」の聞こえ方');
+  const total=currentGroup.count,p=currentGroup.positionStats?.[index];
+  const summary=el('p','mode2-detail-summary','表現を変えた人 '),value=el('strong','mode2-detail-rate',Math.round(kanaAdjustmentRate(currentGroup,index)*100)+'%');summary.append(value);d.append(summary,el('p','',Math.round(kanaAdjustmentRate(currentGroup,index)*total)+'人 / '+total+'人'));
+  const tabs=el('nav','mode2-detail-tabs'),body=el('section','mode2-detail-body');d.append(tabs,body);let art=null;
+  function row(label,count,percentage=true){const r=el('div','mode2-stat-row');r.append(el('span','',label),el('b','',count+'人'+(percentage?' · '+Math.round(count/total*100)+'%':'')));body.append(r);}
+  const choices=[['segment','母音・子音'],['pitch','音高'],['rhythm','拍']].filter(([category])=>category==='segment'?stats.marked>0||stats.patterns.length>0:category==='pitch'?p&&(p.pitch>0||p.emphasis>0):p?.rhythm>0);tabs.hidden=choices.length<2;
+  function showTab(tab){art?.modeThreeSession?.dispose();art=null;body.replaceChildren();if(choices.length===1)body.append(el('h3','',choices[0][1]));for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.category===tab));
+   if(tab==='segment'){
+    row('違いを感じた人',stats.marked);const variants=featuresFor(level.characters[index]);
+    for(const pattern of stats.patterns){const f=variants.find(f=>f.id===pattern.id),b=el('button','mode2-pattern-stat');b.append(el('span','',f?.label||f?.title||f?.name||pattern.id),el('b','',pattern.count+'人 · '+Math.round(pattern.rate*100)+'%'));b.onclick=async()=>{art?.modeThreeSession?.dispose();if(!art){art=el('div','mode2-detail-art');body.append(art);}const featureRates=currentGroup.featureRates.map((rates,i)=>i===index?{[pattern.id]:pattern.rate}:rates);await preview(art,{...currentGroup,featureRates},{displayBase:105});};body.append(b);}
+    if(stats.unspecified)row('形を選ばずにマーク',stats.unspecified);if(!stats.patterns.length)body.append(el('p','','選ばれた形はまだありません。'));
+   }else if(tab==='pitch'){
+    if(p?.pitch)row(level.defaultAccent[index]==='high'?'低くした':'高くした',p.pitch,false);
+    if(p?.emphasis)row('重音を追加',p.emphasis,false);
+   }else if(p){
+    if(p.long)row('「ー」を追加',p.long,false);if(p.blank)row('「ッ」を追加',p.blank,false);if(p.omitted)row('元の文字を削除',p.omitted,false);
+   }
+  }
+  for(const [category,label]of choices){const b=el('button','outline-button',label);b.dataset.category=category;b.onclick=()=>showTab(category);tabs.append(b);}
+  const preferred=nodeKind!=='base'?'rhythm':p?.segment?'segment':p&&(p.pitch||p.emphasis)?'pitch':'rhythm';showTab(choices.some(([key])=>key===preferred)?preferred:choices[0]?.[0]||'segment');
+  d.addEventListener('close',()=>art?.modeThreeSession?.dispose(),{once:true});
   resultJourney?.detailOpened(d);d.addEventListener('close',()=>resultJourney?.detailClosed(),{once:true});
  }
  async function rememberFull(){
@@ -63,7 +81,7 @@ export async function mountModeTwoResult(root,{record,level,studyMode,onAgain,on
   currentGroup={...group,markedColoring:true};groupDispose=await preview(area,currentGroup,{displayBase:220,resultStatistics:true,onKanaClick:detail});if(!live())return;
   root.querySelector('[data-context]').textContent=group.includesViewer?(group.otherAnswersAvailable?'あなたの回答を含む':'あなたの回答を含む · ほかの回答はまだありません'):'あなたの回答はまだ集計に含まれていません';
   // A fully omitted kana still has an accessible statistics entry.
-  const omitted=level.characters.map((c,i)=>({c,i})).filter(({i})=>group.beats[i]===0);if(omitted.length){const list=el('div','mode2-omitted-stats');for(const {c,i}of omitted){const b=el('button','text-action',c.text+' '+Math.round(group.noticedRates[i]*100)+'%');b.onclick=()=>detail(i);list.append(b);}area.append(list);}
+  const omitted=level.characters.map((c,i)=>({c,i})).filter(({i})=>group.beats[i]===0&&kanaHasChanges(group,i,level.defaultAccent));if(omitted.length){const list=el('div','mode2-omitted-stats');for(const {c,i}of omitted){const b=el('button','text-action',c.text+' '+Math.round(kanaAdjustmentRate(group,i)*100)+'%');b.onclick=()=>detail(i);list.append(b);}area.append(list);}
   averageSave.disabled=compare.disabled=false;viewObserver?.disconnect();viewObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&live()){rememberView();viewObserver.disconnect();}},{threshold:.15});viewObserver.observe(area);
  }
  async function load(){try{await show(aggregate||await getExplorationAggregate(level,{studyMode}));}catch{if(live()){area.textContent='集計を読み込めませんでした';const b=el('button','outline-button','もう一度読み込む');b.onclick=()=>{b.disabled=true;void load();};area.append(b);root.querySelector('[data-respondents]').textContent='未取得';}}}

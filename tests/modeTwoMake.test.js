@@ -32,6 +32,6 @@ test('symbol states remain single visible glyphs and are independent of notice r
 });
 test('Apps Script aggregate agrees with local projection without raw participant metadata',async()=>{
  const context=vm.createContext({});vm.runInContext(await fs.readFile('apps-script/Mode2Visual.gs','utf8'),context);
- const rows=[{...answer(),emphasis:['base:0','long:0'],beats:[2,1,1]},answer()];const remote=JSON.parse(JSON.stringify(context.mode2VisualStats_({},rows,level))),local=visualStatistics(rows,3);
+ const rows=[{...answer(),emphasis:['base:0','long:0'],beats:[2,1,1]},answer()];const remote=JSON.parse(JSON.stringify(context.mode2VisualStats_({},rows,level))),local=visualStatistics(rows,3,level.defaultAccent||[]);
  assert.deepEqual(remote,local);assert.throws(()=>context.validateMode2Visual_({...rows[0],emphasis:['base:99']},level),/INVALID_EMPHASIS/);assert.doesNotThrow(()=>context.validateMode2Visual_(rows[0],level));
 });

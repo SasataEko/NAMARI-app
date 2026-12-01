@@ -1,0 +1,18 @@
+当前部署说明：请以MODE2_SHARED_AGGREGATION.txt为准。以下保留此前版本的操作记录；最新共享集计脚本已包含复听统计。
+
+NAMARI 复听统计更新（2026-12-01）
+公测不再提供研究说明和同意配置文件；研究版继续保留说明和每位参加者的明确同意。
+设置中的送信レポート只显示未成功发送的总数，不按test/research或Mode分组。未确认收据也算未发送，已发送、本机诊断等不计入。
+
+新增记录字段
+audioReplayCount：每题复听次数；首次成功播放、自动开始、暂停后继续和失败播放不算复听。从播放结束或主动回到开头之后再次播放才计数。
+audioReplayMetricsVersion：restarts-v1。
+两个模式都在本地回答及服务器payload_json保存，不新增或改动Google Sheets列。历史未含此字段的记录保持缺失，不从audioPlayCount硬算复听次数。
+原audioPlayed/audio_played、audioPlayCount与listenedMs为旧协议及播放失败/质量校验保留，不能将自动播放是否成功等同于理解程度；报告不显示这些开发字段。
+
+发布前更新两个Apps Script项目
+1. 公测项目：替换为NAMARI-公测专用-AppsScript-2026-12-01-replays.gs，运行verifySetup，更新原有Web App部署为新版本；URL不变，保留SERVER_PEPPER。
+2. 研究项目：替换为NAMARI-研究专用-AppsScript-2026-12-01-v2.gs，运行upgradeResearchReplayMetrics，更新原有研究Web App部署；URL不变。
+3. 不用新建表格，也不要清空历史数据。研究服务器显式保留v1为允许的旧固定版本，旧待发送记录不会被改写成v2。
+4. 更新后告知开发者，核对匿名握手包含audio-replays-v1后，再发布研究v2及公测。
+5. 研究v1发布标签保持不变；新研究发布标签为research-evaluation-2026-12-01-v2，app_version=2026.12.01-research-v2。当前线上版本不受本地修改影响。

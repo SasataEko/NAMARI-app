@@ -1,3 +1,4 @@
+import {attachReplayMetrics} from '../audioReplay.js';
 import {readGameDraft,saveGameDraft,clearGameDraft} from './gameProgress.js';
 import {rememberModeOneCompletion} from './surveySession.js';
 import {studyMetadata,markTutorial} from './researchState.js';
@@ -40,7 +41,7 @@ export function createModeOneSession(question,{profileId,studyMode=studyConfig.d
   if(question.tutorial)return;
   saveGameDraft('mode1',question,profileId,studyMode,{definition,tracker:state,attemptId,audio,comparison:{...comparison.snapshot(audio.audioPlayCount),visualSeen},ui:draftUI});
  }
- function attachAudio(element){let last=null;const account=()=>{if(last!==null){const delta=element.currentTime-last;if(delta>0&&delta<1)audio.listenedMs+=delta*1000;}last=element.currentTime;};element.addEventListener('play',()=>{audio.audioPlayed=true;audio.audioPlayCount++;comparison.learnerPlayed();last=element.currentTime;});element.addEventListener('timeupdate',account);element.addEventListener('pause',()=>{account();last=null;});element.addEventListener('ended',()=>{account();audio.audioCompleted=true;last=null;});element.addEventListener('seeking',()=>last=null);element.addEventListener('seeked',()=>last=element.currentTime);}
+ function attachAudio(element){attachReplayMetrics(element,audio);let last=null;const account=()=>{if(last!==null){const delta=element.currentTime-last;if(delta>0&&delta<1)audio.listenedMs+=delta*1000;}last=element.currentTime;};element.addEventListener('play',()=>{audio.audioPlayed=true;audio.audioPlayCount++;comparison.learnerPlayed();last=element.currentTime;});element.addEventListener('timeupdate',account);element.addEventListener('pause',()=>{account();last=null;});element.addEventListener('ended',()=>{account();audio.audioCompleted=true;last=null;});element.addEventListener('seeking',()=>last=null);element.addEventListener('seeked',()=>last=element.currentTime);}
  async function persist(reason){
  const state=tracker.capture();if(reason==='feedback'&&!state.feedbackClickedAt)return;
  lastTime=Math.max(Date.now(),lastTime+1);const record={...studyMetadata(studyMode,'mode1',question.chapter||(definition.scoring==='selection'?'vowelChallenge':question.mode==='diyMora'?'mora':'accent')),...state,...audio,...comparison.snapshot(audio.audioPlayCount),gameMode:'mode1',diagnostic:localPreview,visualExperiment:localPreview,schemaVersion:1,id:crypto.randomUUID(),attemptId,participantId:participantId(),profileId,studyMode,levelId,recordingId,createdAt:new Date(lastTime).toISOString(),mode1Definition:definition,word:question.word||definition.characters.map(c=>c.text).join(''),chapter:question.chapter||(definition.scoring==='selection'?'vowelChallenge':question.mode==='diyMora'?'mora':'accent')};

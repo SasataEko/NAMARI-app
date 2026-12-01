@@ -26,3 +26,5 @@
 @media(max-width:600px){.mode2-group-results .mode2-average-block{max-height:40dvh;min-height:175px}.mode2-group-results .mode2-personal-block{flex-basis:115px;min-height:90px}}
 
 .mode2-group-results .mode2-personal-block{flex-basis:175px}.mode2-group-results [data-personal-preview]{max-height:145px;width:80%}@media(max-width:600px){.mode2-group-results .mode2-personal-block{flex-basis:145px}}@media(max-height:650px){.mode2-group-results .mode2-personal-block{flex-basis:85px}}
+
+.mode2-detail-tabs{display:flex;gap:7px;margin:14px 0}.mode2-detail-tabs button{flex:1;width:auto;min-height:36px;padding:7px 10px;font-size:13px;margin:0}.mode2-detail-tabs button[aria-pressed=true]{background:#080887;color:white;border-color:#080887}.mode2-stat-row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #e5e1d8;font-size:14px}.mode2-stat-row b{white-space:nowrap}.mode2-comparison-dialog .mode2-beat-group-note{font-size:12px;color:#645b59}.mode2-detail-summary .mode2-detail-rate{display:inline;font-size:26px;margin-left:10px}.mode-three[data-statistics=true] .m3-kana:disabled{cursor:default;opacity:1}

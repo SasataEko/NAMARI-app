@@ -1,3 +1,4 @@
+import {playRecording} from '../src/audioReplay.js';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs/promises';import vm from 'node:vm';
 import {createJourneyModel} from '../src/data/modeTwoJourneyModel.js';
 test('guide waits for actual listening and edits; narration cannot change categories and free stages wait for Next',()=>{
@@ -10,7 +11,7 @@ test('guide waits for actual listening and edits; narration cannot change catego
 test('real event gate blocks unrelated controls, accepts only current practice controls, and uses blank clicks for narration',async()=>{
  const source=await fs.readFile('src/modeTwoJourney.js','utf8'),fn=source.slice(source.indexOf(' function gate(e){'),source.indexOf('\n for(const event of',source.indexOf(' function gate(e){')));
  let current={event:'listened'},advances=0,skips=0;const root={contains:t=>t.inside},layer={contains:t=>t.overlay};
- const c=vm.createContext({dead:false,step:()=>current,root,layer,result:false,onInteract:null,onAdvance:()=>advances++,onSkip:()=>skips++,permitted:t=>(current.allow||[]).some(s=>t.selector===s),document:{}});new vm.Script(fn+'\nthis.gate=gate;').runInContext(c);
+ const c=vm.createContext({playRecording,dead:false,step:()=>current,root,layer,result:false,onInteract:null,onAdvance:()=>advances++,onSkip:()=>skips++,permitted:t=>(current.allow||[]).some(s=>t.selector===s),document:{}});new vm.Script(fn+'\nthis.gate=gate;').runInContext(c);
  const node=(selector='',inside=true)=>({selector,inside,closest:s=>s==='button,input,select,a,textarea'?(selector==='button'?{}:null):s===selector?{}:null});
  const fire=(t,type='click')=>{const e={type,target:t,preventDefault(){this.prevented=true;},stopImmediatePropagation(){this.stopped=true;}};c.gate(e);return e;};
  assert.equal(fire(node('button')).prevented,true);assert.equal(advances,0);current={text:'intro'};fire(node());assert.equal(advances,1);fire(node('button'));assert.equal(advances,2);fire(node(),'pointerdown');assert.equal(advances,2);
@@ -18,9 +19,9 @@ test('real event gate blocks unrelated controls, accepts only current practice c
  current={free:true};assert.equal(fire(node('.m3-save')).prevented,undefined);assert.equal(skips,0);
 });
 async function audioHarness(){
- const source=(await fs.readFile('src/levelAudio.js','utf8')).replace(/^import .*\n/,'').replace('export function','function');const nodes=[],memory=new Map();
+ const source=(await fs.readFile('src/levelAudio.js','utf8')).split('\n').filter(line=>!line.startsWith('import ')).join('\n').replace('export function','function');const nodes=[],memory=new Map();
  const document={body:{append:n=>nodes.push(n)},createElement:tag=>({tag,button:{},addEventListener(){},querySelector(){return this.button;},showModal(){this.open=true;},close(){this.open=false;},remove(){this.removed=true;}})};
- const context=vm.createContext({document,localStorage:{getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)}});new vm.Script(source+'\nthis.start=startLevelAudio;').runInContext(context);
+ const context=vm.createContext({playRecording,document,localStorage:{getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)}});new vm.Script(source+'\nthis.start=startLevelAudio;').runInContext(context);
  const audio=()=>({isConnected:true,plays:0,paused:true,listeners:{},addEventListener(k,f){this.listeners[k]=f;},removeEventListener(k){delete this.listeners[k];},async play(){this.plays++;if(this.reject)throw Error('blocked');this.paused=false;},pause(){this.paused=true;},after(n){nodes.push(n);}});
  return {start:context.start,nodes,memory,audio};
 }

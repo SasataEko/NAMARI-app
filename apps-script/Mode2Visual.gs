@@ -13,6 +13,16 @@ function mode2VisualStats_(g,rows,l){
  var covered=rows.filter(function(p){return p.interactionVersion===MODE2_VISUAL_VERSION_&&Array.isArray(p.emphasis);}),rates={},answers={};
  covered.forEach(function(p){if(p.skipped)return;p.emphasis.forEach(function(key,i){var r=rates[key]||(rates[key]={first:0,second:0});r[i?'second':'first']+=1/covered.length;});});
  rows.forEach(function(p){if(p.skipped)return;var key=JSON.stringify([p.noticed||p.pattern.map(Boolean),p.pattern,p.pitch,p.beats,p.blanks,p.emphasis||[]]);if(!answers[key])answers[key]={count:0,answer:{noticed:p.noticed||p.pattern.map(Boolean),glyphAngles:p.glyphAngles||{},backgroundAngles:p.backgroundAngles||{},pattern:p.pattern,pitch:p.pitch,beats:p.beats,blanks:p.blanks,emphasis:p.emphasis||[]}};answers[key].count++;});
- g.visualStatsVersion=1;g.emphasisCount=covered.length;g.emphasisRates=rates;g.longRates=l.characters.map(function(_,i){return rows.length?rows.reduce(function(s,p){return s+Number(!p.skipped&&p.beats[i]===2);},0)/rows.length:0;});
+ g.positionStatsVersion=1;g.positionStats=mode2PositionStatistics_(rows,l.characters.length,l.defaultAccent||[]);g.visualStatsVersion=1;g.emphasisCount=covered.length;g.emphasisRates=rates;g.longRates=l.characters.map(function(_,i){return rows.length?rows.reduce(function(s,p){return s+Number(!p.skipped&&p.beats[i]===2);},0)/rows.length:0;});
  g.expressionExamples=Object.keys(answers).sort(function(a,b){return answers[b].count-answers[a].count||(a<b?-1:a>b?1:0);}).map(function(k){return {count:answers[k].count,share:answers[k].count/rows.length,answer:answers[k].answer};});g.commonExamples=g.expressionExamples.slice(0,3);return g;
+}
+
+function mode2PositionStatistics_(rows,n,defaultAccent=[]){
+ const result=Array.from({length:n},()=>({any:0,segment:0,pitch:0,emphasis:0,firstEmphasis:0,secondEmphasis:0,rhythm:0,high:0,low:0,long:0,blank:0,omitted:0,units:{0:0,1:0,2:0,3:0}}));
+ for(const row of rows){if(row.skipped)continue;for(let i=0;i<n;i++){
+  const p=result[i],ranks=(row.emphasis||[]).map((key,rank)=>({key,rank})).filter(({key})=>['base:'+i,'long:'+i,'blank:'+i].includes(key));
+  const segment=!!row.noticed?.[i]||!!row.pattern?.[i],pitch=!!defaultAccent[i]&&row.pitch?.[i]!==defaultAccent[i],emphasis=ranks.length>0,beats=row.beats?.[i]??1,blank=!!row.blanks?.[i],rhythm=beats!==1||blank;
+  p.segment+=Number(segment);p.pitch+=Number(pitch);p.emphasis+=Number(emphasis);p.firstEmphasis+=Number(ranks.some(r=>r.rank===0));p.secondEmphasis+=Number(ranks.some(r=>r.rank===1));p.rhythm+=Number(rhythm);p.any+=Number(segment||pitch||emphasis||rhythm);
+  p.high+=Number(row.pitch?.[i]==='high');p.low+=Number(row.pitch?.[i]==='low');p.long+=Number(beats===2);p.blank+=Number(blank);p.omitted+=Number(beats===0);p.units[beats+Number(blank)]++;
+ }}return result;
 }

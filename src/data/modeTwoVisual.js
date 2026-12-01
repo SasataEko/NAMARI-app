@@ -1,3 +1,4 @@
+import {positionStatistics} from './positionStatistics.js';
 import {initialArtwork} from './modeThreeModel.js';
 export const modeTwoInteractionVersion='mode2-make-v1';
 const rate=v=>Math.max(0,Math.min(1,Number(v)||0));
@@ -34,9 +35,9 @@ export function toVisualPreview(answer,level){
 }
 export function visualAnswerKey(answer){return JSON.stringify([answer.noticed||[],answer.pattern,answer.pitch,answer.beats,answer.blanks,answer.emphasis||[]]);}
 // Only eligible rows may be passed here. No identifiers or event metadata leave this projection.
-export function visualStatistics(rows,n){
+export function visualStatistics(rows,n,defaultAccent=[]){
  const count=rows.length,covered=rows.filter(r=>r.interactionVersion===modeTwoInteractionVersion&&Array.isArray(r.emphasis)),emphasisRates={},answers=new Map();
  for(const row of covered)if(!row.skipped)row.emphasis.slice(0,2).forEach((key,i)=>{const item=emphasisRates[key]||{first:0,second:0};item[i?'second':'first']+=1/covered.length;emphasisRates[key]=item;});
  for(const row of rows){if(row.skipped)continue;const key=visualAnswerKey(row),entry=answers.get(key)||{count:0,answer:{noticed:[...(row.noticed||row.pattern.map(Boolean))],glyphAngles:{...(row.glyphAngles||{})},backgroundAngles:{...(row.backgroundAngles||{})},pattern:[...row.pattern],pitch:[...row.pitch],beats:[...row.beats],blanks:[...row.blanks],emphasis:[...(row.emphasis||[])]}};entry.count++;answers.set(key,entry);}
- const result={visualStatsVersion:1,emphasisCount:covered.length,emphasisRates,longRates:Array.from({length:n},(_,i)=>count?rows.reduce((s,r)=>s+Number(!r.skipped&&r.beats[i]===2),0)/count:0),expressionExamples:[...answers.entries()].sort((a,b)=>b[1].count-a[1].count||(a[0]<b[0]?-1:a[0]>b[0]?1:0)).map(([,entry])=>({...entry,share:count?entry.count/count:0}))};return {...result,commonExamples:result.expressionExamples.slice(0,3)};
+ const result={positionStatsVersion:1,positionStats:positionStatistics(rows,n,defaultAccent),visualStatsVersion:1,emphasisCount:covered.length,emphasisRates,longRates:Array.from({length:n},(_,i)=>count?rows.reduce((s,r)=>s+Number(!r.skipped&&r.beats[i]===2),0)/count:0),expressionExamples:[...answers.entries()].sort((a,b)=>b[1].count-a[1].count||(a[0]<b[0]?-1:a[0]>b[0]?1:0)).map(([,entry])=>({...entry,share:count?entry.count/count:0}))};return {...result,commonExamples:result.expressionExamples.slice(0,3)};
 }

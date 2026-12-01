@@ -10,7 +10,7 @@
     "research": {
       "enabled": true,
       "endpoint": "https://script.google.com/macros/s/AKfycbz2bDZ3BD6681_GHFzGorO7NqYJI5aD6Jz6khUfa5wuGtG-is_hKNkMn9UUBsuNerbIXw/exec",
-      "frozenAppVersion": "2026.12.01-research-v1"
+      "frozenAppVersion": "2026.12.01-research-v2"
     }
   }
 }

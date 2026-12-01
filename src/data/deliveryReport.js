@@ -1,3 +1,4 @@
+import {recordInCurrentChannel} from './collectionChannel.js';
 const LEDGER='kotoba-delivery-ledger-v1';
 const read=(storage,key,fallback)=>{try{return JSON.parse(storage.getItem(key)||'null')??fallback;}catch{return fallback;}};
 export function rememberDelivery(record,status,error=null,storage=globalThis.localStorage){
@@ -18,3 +19,5 @@ export function deliverySummary(storage=globalThis.localStorage){
 // Bulk delivery keeps every original ID, including earlier snapshots in an attempt.
 export function allDeliveryEntries(storage=globalThis.localStorage){const ledger=read(storage,LEDGER,{}),queue=read(storage,'kotoba-cloud-outbox-v1',[]),pending=new Set(queue.map(r=>r.id));const rows=[...read(storage,'kotoba-mode1-responses-v1',[]),...read(storage,'kotoba-exploration-raw-v3',[]),...read(storage,'kotoba-study-events-v1',[]),...queue];return [...new Map(rows.filter(r=>r.id).map(r=>[r.id,r])).values()].map(record=>({record,status:ledger[record.id]?.status==='synced'?'synced':pending.has(record.id)?'pending':ledger[record.id]?.status||record.sync?.status||'unknown'}));}
 export const localOnlyRecord=r=>!!(r.local_only||r.diagnostic||r.visualExperiment||r.levelId?.startsWith('tutorial-'));
+
+export function unsentEntries(storage=globalThis.localStorage){return allDeliveryEntries(storage).filter(e=>recordInCurrentChannel(e.record)&&e.status!=='synced'&&e.status!=='local'&&!localOnlyRecord(e.record));}

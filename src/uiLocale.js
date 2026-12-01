@@ -9,6 +9,7 @@ const fragments=Object.keys(chinese).filter(k=>k.length>=2&&(/[ぁ-ヺ]/u.test(k
 const fragmentPattern=new RegExp(fragments.map(escape).join('|'),'gu');
 const translatedValues=new Set(Object.values(chinese));
 const dynamic=[
+ [/^「([^」]+)」の聞こえ方を見る$/u,(_,k)=>'查看「'+k+'」的听感统计'],
  [/^([0-9]+)拍目「([^」]+)」の重音(選択|解除)$/u,(_,n,k,action)=>(action==='解除'?'取消':'添加')+'第'+n+'拍「'+k+'」的重音'],
  [/^次の問題へ[:：](.+)$/u,(_,word)=>'下一题：'+word],
  [/^([0-9]+)文字目「([^」]+)」を選ぶ$/u,(_,n,k)=>'选择第'+n+'个字「'+k+'」'],
