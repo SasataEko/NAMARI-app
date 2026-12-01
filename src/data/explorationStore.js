@@ -1,3 +1,4 @@
+import {recordInCurrentChannel} from './collectionChannel.js';
 import {participantExpressions,groupPolicy} from './groupResults.js';
 import {rememberDelivery} from './deliveryReport.js';
 import {visualStatistics,validVisualMetadata} from './modeTwoVisual.js';
@@ -100,8 +101,8 @@ export function aggregateExplorations(records, level, options = {}) {
   }); result.noticedCounts=result.noticedRates.map(v=>Math.round(v*count));result.unspecifiedCounts=result.unspecifiedRates.map(v=>Math.round(v*count));result.patternCounts=result.featureRates.map(r=>Object.fromEntries(Object.entries(r).map(([id,v])=>[id,Math.round(v*count)])));result.suppressed=!count;result.includesViewer=rows.some(r=>r.participantId===(options.viewerId||participantId()));result.otherAnswersAvailable=rows.some(r=>r.participantId!==(options.viewerId||participantId()));return Object.assign(result,visualStatistics(rows,level.characters.length));
 }
 export async function getExplorationAggregate(level, options = {}) {
-  if(import.meta.env?.DEV&&new URLSearchParams(globalThis.location?.search||'').has('qa-local'))return {...aggregateExplorations(readRawResponses(),level,options),source:'local-qa'};
-  if(level.visualExperiment)return {...aggregateExplorations(readRawResponses(),level,{...options,studyMode:'test',rules:experimentRules}),source:'local-experiment'};
+  if(import.meta.env?.DEV&&new URLSearchParams(globalThis.location?.search||'').has('qa-local'))return {...aggregateExplorations(readRawResponses().filter(recordInCurrentChannel),level,options),source:'local-qa'};
+  if(level.visualExperiment)return {...aggregateExplorations(readRawResponses().filter(recordInCurrentChannel),level,{...options,studyMode:'test',rules:experimentRules}),source:'local-experiment'};
   const config=await collectionConfig();if(config.enabled&&!level.tutorial)return cloudAggregate(level,options);
-  return { ...aggregateExplorations(readRawResponses(),level,options), source:'local', studyMode:options.studyMode || 'test', qualityRulesVersion:studyConfig.qualityRules.version };
+  return { ...aggregateExplorations(readRawResponses().filter(recordInCurrentChannel),level,options), source:'local', studyMode:options.studyMode || 'test', qualityRulesVersion:studyConfig.qualityRules.version };
 }

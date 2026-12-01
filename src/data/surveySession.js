@@ -1,8 +1,9 @@
+import {currentCollectionContext} from './collectionChannel.js';
 import {participantId} from './participantIdentity.js';
 import {surveyConfig,surveyKey} from './surveyConfig.js';
 const KEY='namari-survey-sessions-v1';
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}');}catch{return {};}};
-const lane=mode=>participantId()+':'+mode+':'+(new URLSearchParams(globalThis.location?.search||'').has('qa-local')?'qa':'live');
+const lane=mode=>participantId()+':'+currentCollectionContext().collectionChannel+':'+mode+':'+(new URLSearchParams(globalThis.location?.search||'').has('qa-local')?'qa':'live');
 // Persist across refresh/retry; a new experience starts after 12 hours, never by a page refresh.
 export function surveySession(mode='test'){
  const all=read(),key=lane(mode);let state=all[key];

@@ -1,0 +1,37 @@
+NAMARI 两个入口与两个数据库（2026-12-01）
+
+公开体验
+网址：https://sasataeko.github.io/NAMARI-app/
+继续使用现有表格，历史数据保留；pilot/speaker/public/dev以来源字段区分。
+原公测Apps Script已由研究者更新并通过匿名public渠道检查，原/exec URL与历史表格保持不变。
+
+正式研究评价
+研究独立网址：https://sasataeko.github.io/NAMARI-app/research/
+新表格已经创建，未复制任何公测回答或参与者：
+https://docs.google.com/spreadsheets/d/1pWlNvuP3gzEflsfwINE4_Id4-W5R-8I6ShMduNJGNFA/edit
+新表格只有本人权限；时间区域Asia/Tokyo；各数据表当前只有表头。
+研究者于2026-12-01明确确认现有研究参与说明；研究版保留原说明正文，使用独立同意版本2026-12-01-web-v1。
+新研究Web App已配置，并通过匿名渠道、空统计及跨渠道拒绝查询检查；GitHub Pages发布成功后即可使用该研究网址。
+
+需要你在Google账户完成的步骤
+1. 打开新表格，扩展程序 > Apps Script（务必新项目，不覆盖旧公测项目）。
+2. 粘贴NAMARI-研究专用-AppsScript-2026-12-01.gs全部内容。
+3. 运行setupResearchEvaluation并授权；随后运行verifySetup。
+   应看到collection_channel=research、research_enabled=true、result_version=2026-12-01-source-isolation-v1。
+   该函数已经填好新的表格ID、原公测表格ID、固定版本和同意版本，无需手动抄写属性。
+4. 部署 > 新建部署 > Web应用；执行身份为自己，访问权限为任何人。
+5. 将新/exec地址发回，以完成研究前端连接、版本标签和网站发布。
+   公开的是只提供提交、收据和汇总统计的Web App，不要把原始表格共享给任何人。
+
+冻结与隔离
+研究固定app_version=2026.12.01-research-v1，source=research，collectionChannel=research。
+research-release.json指定research-evaluation-2026-12-01-v1发布标签；正式发布时创建并推送标签。
+GitHub Pages从该标签构建/research/，后续main变化仅更新公开版。不要移动或覆盖研究标签。
+同一个浏览器的两个版本使用不同匿名ID和凭据，避免存档及问卷体验互相影响。
+研究后端拒收公开版记录、旧无渠道记录、错误版本，且不能指向原公测表格。群体结果各自从对应表格读取。
+已有公测、pilot、test回答不会被转换为正式样本。研究教程仍保留test标记，与正式作答区分。
+网页里的明确研究同意仍然必须由每位参加者本人完成；研究者确认不会代替玩家同意。
+
+验证
+272项测试通过；已检查285项注册素材及独立研究构建的资源路径/版本。
+未向新研究表格提交虚构回答。新/exec部署后仍需验证真实收据及统计读取。

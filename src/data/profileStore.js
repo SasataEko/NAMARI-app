@@ -1,3 +1,4 @@
+import {channelKey} from './collectionChannel.js';
 const PROFILE_KEY = 'kotoba-profiles-v1';
 const SETTINGS_KEY = 'kotoba-settings-v1';
 
@@ -7,14 +8,14 @@ export const profiles = [
 ];
 
 export function loadProfiles() {
-  try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}'); }
+  try { return JSON.parse(localStorage.getItem(channelKey(PROFILE_KEY)) || '{}'); }
   catch { return {}; }
 }
 
 export function saveProfile(profileId, data) {
   const all = loadProfiles();
   all[profileId] = data;
-  localStorage.setItem(PROFILE_KEY, JSON.stringify(all));
+  localStorage.setItem(channelKey(PROFILE_KEY), JSON.stringify(all));
 }
 
 export function normalizeSettings(value={}){

@@ -1,3 +1,4 @@
+import {currentCollectionContext,channelForRecord,channelKey,selectCollectionConfig} from './collectionChannel.js';
 import {rememberDelivery} from './deliveryReport.js';
 import { assertResearchUpload } from './researchState.js';
 import { directoryConnected } from './directoryProject.js';
@@ -6,13 +7,16 @@ const base=()=>import.meta.env?.BASE_URL || '/NAMARI-app/';
 const QUEUE='kotoba-cloud-outbox-v1';
 export const readOutbox=()=>JSON.parse(localStorage.getItem(QUEUE)||'[]');
 function writeOutbox(rows){localStorage.setItem(QUEUE,JSON.stringify(rows));}
-export async function collectionConfig(){
+export async function collectionConfig(record){
  if(directoryConnected())return {enabled:false,localProject:true};
  if(!configPromise)configPromise=fetch(`${base()}content/collection.json`,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('収集設定を読み込めません');return r.json();}).catch(e=>{configPromise=null;throw e;});
- const c=await configPromise;if(c.enabled&&!validEndpoint(c.endpoint))throw new Error('Apps Scriptの /exec URLを確認してください');return c;
+ const channel=record?channelForRecord(record):currentCollectionContext().collectionChannel,c=selectCollectionConfig(await configPromise,channel);
+ if(c.enabled&&!validEndpoint(c.endpoint))throw new Error('Apps Scriptの /exec URLを確認してください');
+ if(c.enabled&&c.verifyChannel)await verifyCollectionEndpoint(c);return c;
 }
 export function validEndpoint(url){return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url)||(import.meta.env?.DEV&&/^http:\/\/127\.0\.0\.1:\d+\/exec$/.test(url));}
-function credential(){let key=localStorage.getItem('kotoba-cloud-participant-key-v1');if(!key){key=crypto.randomUUID()+crypto.randomUUID();localStorage.setItem('kotoba-cloud-participant-key-v1',key);}return key;}
+function credential(channel){
+ const storageKey=channel==='research'?'kotoba-cloud-participant-key-v1:research':'kotoba-cloud-participant-key-v1';let key=localStorage.getItem(storageKey);if(!key){key=crypto.randomUUID()+crypto.randomUUID();localStorage.setItem(storageKey,key);}return key;}
 export function jsonp(endpoint,params,timeoutMs=12000){
  return new Promise((resolve,reject)=>{
  const callback='namari_'+crypto.randomUUID().replaceAll('-',''),script=document.createElement('script');
@@ -30,20 +34,20 @@ export async function attachLevelVersion(record,level){
 const sendingById=new Map();
 export function sendPending(id,options){if(sendingById.has(id))return sendingById.get(id);const work=sendPendingInternal(id,options).finally(()=>sendingById.delete(id));sendingById.set(id,work);return work;}
 async function sendPendingInternal(id,{checkReceiptFirst=false}={}){
- const config=await collectionConfig();if(!config.enabled)return {status:'local'};
  const item=readOutbox().find(r=>r.id===id);if(!item)return {status:'synced'};
+ const config=await collectionConfig(item);if(!config.enabled)return {status:'local'};
  await assertResearchUpload(item);
  const acknowledge=()=>{rememberDelivery(item,'synced');writeOutbox(readOutbox().filter(r=>r.id!==id));return {status:'synced'};};
  // A previous POST can have succeeded after the UI stopped waiting. Reconcile before retrying.
- if(checkReceiptFirst){try{const prior=await jsonp(config.endpoint,{action:'receipt',submissionId:id},6000);if(prior.ok&&prior.received)return acknowledge();}catch{}}
+ if(checkReceiptFirst){try{const prior=await jsonp(config.endpoint,{action:'receipt',submissionId:id,collectionChannel:config.collectionChannel},6000);if(prior.ok&&prior.received)return acknowledge();}catch{}}
 
  const controller=new AbortController(),postTimer=setTimeout(()=>controller.abort(),12000);
  // A simple text/plain POST avoids a preflight. Opaque fetch success is NOT an acknowledgement.
- try{await fetch(config.endpoint,{method:'POST',mode:'no-cors',credentials:'omit',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:item.schemaType==='study_event'?'submit_study_event':item.gameMode==='mode1'?'submit_mode1':'submit',participantKey:credential(),response:item}),signal:controller.signal});}catch{}finally{clearTimeout(postTimer);}
+ try{await fetch(config.endpoint,{method:'POST',mode:'no-cors',credentials:'omit',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:item.schemaType==='study_event'?'submit_study_event':item.gameMode==='mode1'?'submit_mode1':'submit',participantKey:credential(config.collectionChannel),response:item}),signal:controller.signal});}catch{}finally{clearTimeout(postTimer);}
  const deadline=Date.now()+Math.min(45000,Math.max(5000,config.timeoutMs||30000));
  let lastError;
  while(Date.now()<deadline){
-   try{const receipt=await jsonp(config.endpoint,{action:'receipt',submissionId:id},Math.min(10000,Math.max(500,deadline-Date.now())));
+   try{const receipt=await jsonp(config.endpoint,{action:'receipt',submissionId:id,collectionChannel:config.collectionChannel},Math.min(10000,Math.max(500,deadline-Date.now())));
    if(receipt.rejected)throw Object.assign(new Error('回答を受け付けられませんでした。問題バージョン・サーバー設定を管理者に確認してください。'),{rejected:true,code:'SUBMISSION_REJECTED'});
    if(receipt.ok&&receipt.received)return acknowledge();
    }catch(e){lastError=e;if(e.rejected)throw e;}
@@ -54,7 +58,7 @@ async function sendPendingInternal(id,{checkReceiptFirst=false}={}){
 async function queueAndSendInternal(record,level){
  if(record.visualExperiment||level?.visualExperiment)return {status:'local',visualExperiment:true};
  await assertResearchUpload(record);
- let config;try{config=await collectionConfig();}catch(e){const queue=readOutbox();if(!queue.some(r=>r.id===record.id)){queue.push({...record,levelVersion:null});writeOutbox(queue);}throw e;}if(!config.enabled)return {status:'local'};
+ let config;try{config=await collectionConfig(record);}catch(e){const queue=readOutbox();if(!queue.some(r=>r.id===record.id)){queue.push({...record,levelVersion:null});writeOutbox(queue);}throw e;}if(!config.enabled)return {status:'local'};
  let versioned;
  try{versioned=record.schemaType==='study_event'?{...record,levelVersion:record.app_version}:await attachLevelVersion(record,level);}catch(e){versioned={...record,levelVersion:null};}
  const queue=readOutbox();if(!queue.some(r=>r.id===record.id)){queue.push(versioned);writeOutbox(queue);}
@@ -68,7 +72,7 @@ export async function retryPending(record,level){
 }
 export async function cloudAggregate(level,options){
  const config=await collectionConfig();const request=await attachLevelVersion({recordingId:level.recordingId||`${level.id}-recording-v1`},level);
- const result=await jsonp(config.endpoint,{action:'stats',levelId:level.id,recordingId:request.recordingId,levelVersion:request.levelVersion,studyMode:options.studyMode||'test',viewerId:localStorage.getItem('kotoba-anonymous-participant-v1')||''},config.timeoutMs||30000);
+ const result=await jsonp(config.endpoint,{action:'stats',levelId:level.id,recordingId:request.recordingId,levelVersion:request.levelVersion,studyMode:options.studyMode||'test',collectionChannel:config.collectionChannel,viewerId:localStorage.getItem(channelKey('kotoba-anonymous-participant-v1'))||''},config.timeoutMs||30000);
  if(!result.ok)throw new Error('集団データを取得できませんでした');if(result.aggregate?.aggregationPolicy!=='latest_completed_participant_v2')throw new Error('Google Sheets側の更新が必要です。管理者がApps Scriptを再デプロイしてください。');return result.aggregate;
 }
 
@@ -81,4 +85,11 @@ export async function retryAllPending(){
 export async function queueAndSend(record,level){
  try{const result=await queueAndSendInternal(record,level);rememberDelivery(record,result.status);return result;}
  catch(error){rememberDelivery(record,'pending',error.message);throw error;}
+}
+
+const endpointChecks=new Map();
+export async function verifyCollectionEndpoint(config){
+ const key=config.endpoint+'|'+config.collectionChannel;
+ if(!endpointChecks.has(key))endpointChecks.set(key,jsonp(config.endpoint,{action:'channel'},6000).then(info=>{if(!info.ok||info.collectionChannel!==config.collectionChannel||info.contract!=='source-isolation-v1')throw Error('収集先の版が一致しません。Apps Scriptの再デプロイを確認してください。');return true;}).catch(error=>{endpointChecks.delete(key);throw error;}));
+ return endpointChecks.get(key);
 }

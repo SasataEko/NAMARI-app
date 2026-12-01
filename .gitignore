@@ -11,3 +11,7 @@ authoring-backups/
 # Private study exports, connection references, and participant analysis results.
 .research-data/
 .research-results/
+
+# Frozen release checkout used only by the Pages build.
+.research-release-source/
+dist-research/

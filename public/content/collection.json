@@ -1,5 +1,16 @@
 {
   "enabled": true,
   "endpoint": "https://script.google.com/macros/s/AKfycbw3H_MgHlU_NivFMxD4UsT2pQiWf_YeHjOZc4_vFQDBp1eduGK2eUpHtGn8s0OHzQF_/exec",
-  "timeoutMs": 30000
+  "timeoutMs": 30000,
+  "channels": {
+    "public": {
+      "enabled": true,
+      "endpoint": "https://script.google.com/macros/s/AKfycbw3H_MgHlU_NivFMxD4UsT2pQiWf_YeHjOZc4_vFQDBp1eduGK2eUpHtGn8s0OHzQF_/exec"
+    },
+    "research": {
+      "enabled": true,
+      "endpoint": "https://script.google.com/macros/s/AKfycbz2bDZ3BD6681_GHFzGorO7NqYJI5aD6Jz6khUfa5wuGtG-is_hKNkMn9UUBsuNerbIXw/exec",
+      "frozenAppVersion": "2026.12.01-research-v1"
+    }
+  }
 }

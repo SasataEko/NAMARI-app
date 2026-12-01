@@ -1,0 +1,51 @@
+NAMARI 公测来源分类与正式评价隔离（2026-12-01）
+
+当前状态
+现有Google表格继续使用，原始回答和Audit全部保留。新增SourceAssignments及SubmissionMetadata，不改原有列。
+正式评价数据库和网站尚未建立、尚未启用。公开版不能通过URL参数切换成正式研究。
+
+本次必须更新Apps Script，先部署后再发布前端
+1. 用本次提供的NAMARI-AppsScript-2026-12-01-source-isolation.gs替换旧合并脚本（不要与旧版重复粘贴）。
+2. 保持原项目及现有SPREADSHEET_ID、SERVER_PEPPER等属性。不要重新生成SERVER_PEPPER，否则旧参与者凭据将失效。
+3. 在编辑器运行setupPublicCollection（没有结尾下划线），再运行verifySetup。
+   应看到result_version=2026-12-01-source-isolation-v1、collection_channel=public。
+   setup会补全缺失工作表并先检查已有表头，不会删除原始回答。
+4. 管理部署 > 编辑现有Web App > 新版本 > 部署。保持现有/exec URL。
+5. 此后再发布本次前端。正式端点仍保持disabled。
+旧部署不支持渠道握手；新前端会保留待发送记录，而不会猜测另一个写入地址。
+
+公测来源链接（前端发布本次改动后生效）
+一般公开体验：https://sasataeko.github.io/NAMARI-app/?source=public
+预备评价：https://sasataeko.github.io/NAMARI-app/?source=pilot
+发音提供者/录音示范者：https://sasataeko.github.io/NAMARI-app/?source=speaker
+开发验证：https://sasataeko.github.io/NAMARI-app/?source=dev
+无参数的线上链接默认为public，本地开发服务器默认为dev。可显式使用以上参数覆盖。
+这些是来源标签，不是身份认证。不要把链接标签当作母语背景或正式研究同意。
+四种来源使用现有公测数据库，Mode2继续使用现有的质量筛选与版本筛选，不按source额外分组。
+现有study_mode=test/research保留兼容；新公测数据study_mode=test，source独立说明用途。
+旧study_mode不转换，历史数据继续遵守原来的筛选规则。
+
+表格怎么看
+SourceAssignments：用户确认的历史来源映射，含有效时间范围、依据和备注；不补写原始payload。
+SubmissionMetadata：每个submission_id一行，包含participant_id、game_mode、recording_id、level_id、app_version、source、timestamp、collection_channel、source_basis、updated_at。
+以submission_id关联Raw/Mode1Raw/ResearchAudit；SurveyResponses通过submission_id关联。
+问卷可能每个题目一行，不能把问卷题目行数当作参与者人数。
+本次确认的5位pilot只按确认及截止时间标记。未知历史来源和未知版本留空，不推断。
+新回答保存明确source；重试保留原source、渠道及版本，不随当前打开的链接改写。
+重复请求ID不会重复统计；同一人的多次完整回答仍保留原始记录，Mode2统计沿用既有最新有效回答/参与者规则。
+
+未来正式研究准备（本次不要执行）
+1. 经研究者/指导教授确认说明、同意文本、评价方针、固定版本。
+2. 新建空白Google表格及独立Apps Script项目，不复制公测回答。
+3. 属性SPREADSHEET_ID=新的正式表格ID；PUBLIC_SPREADSHEET_ID=现有公测表格ID；COLLECTION_CHANNEL=research；FROZEN_APP_VERSION=冻结的app_version。
+4. 正式项目运行setupResearchCollection。服务器拒绝公测来源、缺渠道、版本不符、指向公测表格的请求；同意门槛仍需按现有研究协议另外审核启用。
+5. 单独发布固定网站构建，使用VITE_COLLECTION_EDITION=research及VITE_FROZEN_APP_VERSION；collection.json中research端点配置到新的独立Web App。公测端点不变。
+6. 公测/正式独立参与者凭据、存档、教程和会话；群体统计按对应数据库读取。公开版?edition=research只是未开放提示，不是正式入口。
+7. 正式开始后固定代码、关卡、SVG、录音、问卷及脚本版本；如需修改先记录研究方案决定。
+来源隔离是应用及服务器配置保护，不应宣传为阻止恶意用户伪造来源的身份认证。
+
+本地验证
+270项回归测试通过，含四来源、记录幂等、保留历史、Mode1/问卷metadata、跨渠道拒绝、固定版本拒绝、错误数据库拒绝、端点禁用不回落。
+构建与实时端点检查结果见交付说明。尚未对用户未部署的新服务器执行真实写入验证；本次测试没有向正式表格提交伪造样本。
+
+更新（2026-12-01）：研究者已确认建立正式研究版本，新研究表格已创建。以上“本次不要执行”是先前阶段说明，以RESEARCH_EVALUATION_SETUP.txt的当前状态及部署步骤为准。研究链接在新Web App配置与发布后启用。

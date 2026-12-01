@@ -1,3 +1,4 @@
+import {currentCollectionContext} from './data/collectionChannel.js';
 import {clearSaveButtonHTML,bindClearSave} from './clearSaveUI.js';
 import {diyUnavailableHTML,publicDiyRoute} from './diyAvailability.js';
 import {installPlaybackSettings,playbackSettingsHTML,bindPlaybackSettings} from './playbackSettings.js';
@@ -82,7 +83,6 @@ let modeOneStudyMode='test';
 let moraFinished=false;
 let diyPatternChoices=[];
 const currentCards=()=>libraryCards(sharedLibrary);
-window.addEventListener('namari-data-mode-change',event=>{modeOneStudyMode=event.detail.mode;if(sharedLibrary)sharedLibrary.dataCollection={...sharedLibrary.dataCollection,mode:event.detail.mode};});
 async function refreshLibrary(){sharedLibrary=await readLibrary();modeOneStudyMode=publishedStudyMode(sharedLibrary);return sharedLibrary;}
 
 
@@ -159,6 +159,7 @@ function profileRecordCount(data = profileData) {
 function scrollTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
 function render() {
+  if(currentCollectionContext().reservedResearchLink){app.innerHTML='<main class="page-shell"><section class="page-heading"><h1>研究評価版は準備中です</h1><p>正式評価版は公開版とは別の固定バージョンで公開します。</p><a class="outline-button" href="?source=public">公開版へ戻る</a></section></main>';return;}
   if(!activeProfile)screen='profiles';
   const pages = {
     tutorial: renderTutorial,
@@ -275,7 +276,7 @@ async function renderExploration() {
     const available=orderedModeTwoLevels(library);
     root.innerHTML='<section class="library-intro"><h1>聴くことばを選ぼう</h1><button class="text-action" data-mode-info>モードの説明をもう一度見る</button></section><div class="mode2-level-grid"></div>';
     root.querySelector('[data-mode-info]').onclick=()=>showModeIntro('mode2',{force:true});
-    const play=async(index,studyMode=publishedStudyMode(library))=>{if(studyMode==='research'&&!await ensureParticipation('research'))return;localStorage.setItem('kotoba-last-study-mode',studyMode);root.explorationSession?.dispose?.();const back=app.querySelector('.title-return');back.innerHTML='<span aria-hidden="true">←</span>';back.dataset.back='exploration';back.setAttribute('aria-label','問題一覧へ戻る');const replacement=back.cloneNode(true);back.replaceWith(replacement);replacement.onclick=renderExploration;mountExploration(root,{level:{...available[index],levelNumber:index+1,levelTotal:available.length,requiredLevelIds:available.filter(l=>!l.visualExperiment).map(l=>l.id)},profileId:activeProfileId,studyMode,nextLevel:available[index+1],onNext:mode=>play(index+1,mode),onSkipTutorial:()=>available[index+1]?play(index+1,studyMode):renderExploration(),onLevelList:renderExploration,onModeComplete:()=>showModeTwoCompletion({onHome:()=>navigate('home'),onModeOne:()=>navigate('challenges')})});};
+    const play=async(index,studyMode=publishedStudyMode(library))=>{if(studyMode==='research'&&!await ensureParticipation('research'))return;localStorage.setItem('kotoba-last-study-mode',studyMode);root.explorationSession?.dispose?.();const back=app.querySelector('.title-return');back.innerHTML='<span aria-hidden="true">←</span>';back.dataset.back='exploration';back.setAttribute('aria-label','問題一覧へ戻る');const replacement=back.cloneNode(true);back.replaceWith(replacement);replacement.onclick=renderExploration;mountExploration(root,{level:{...available[index],levelNumber:index+1,levelTotal:available.length,requiredLevelIds:available.filter(l=>!l.visualExperiment).map(l=>l.id)},profileId:activeProfileId,studyMode,nextLevel:available[index+1],onNext:()=>play(index+1,publishedStudyMode(library)),onSkipTutorial:()=>available[index+1]?play(index+1,studyMode):renderExploration(),onLevelList:renderExploration,onModeComplete:()=>showModeTwoCompletion({onHome:()=>navigate('home'),onModeOne:()=>navigate('challenges')})});};
     available.forEach((l,index)=>{const button=document.createElement('button');button.className='diy-saved-question chapter-level-card mode2-level-tile';const number=document.createElement('span'),word=document.createElement('b');number.textContent=String(index+1).padStart(2,'0');word.textContent=l.word;word.title=l.word;number.className='diy-saved-glyph';word.className='mode2-level-word';button.setAttribute('aria-label',number.textContent+' '+l.word+(l.visualExperiment?'（音声なし・表示実験）':''));button.append(number,word);if(levelPassed('mode2',l.id,activeProfileId,publishedStudyMode(library))){const dot=document.createElement('span');dot.className='level-passed-dot';dot.setAttribute('aria-label','完了');button.append(dot);}if(l.tutorial){const note=document.createElement('small');note.textContent='チュートリアル';button.append(note);}if(l.visualExperiment){const note=document.createElement('small');note.textContent='音声なし・実験';button.append(note);}const go=document.createElement('i');go.textContent='挑戦 ↗';button.append(go);button.onclick=()=>play(index);root.querySelector('.mode2-level-grid').append(button);});
   }catch(e){root.textContent=e.message;}
 }

@@ -36,7 +36,7 @@ function researchValidateEvent_(p){
  if(p.event_type==='consent'&&(p.consent_given!==true||p.response_status!=='answered'||typeof p.consent_version!=='string'||p.consent_version.length>100||!Number.isFinite(Date.parse(p.consented_at))||Date.parse(p.consented_at)>Date.parse(p.submitted_at)+5000))throw new Error('INVALID_CONSENT');
 }
 function saveStudyEvent_(request){
- var p=request.response;researchValidateEvent_(p);if(typeof request.participantKey!=='string'||!/^[a-zA-Z0-9-]{32,150}$/.test(request.participantKey))throw new Error('INVALID_KEY');
+ var p=request.response;validateCollectionRecord_(p);researchValidateEvent_(p);if(typeof request.participantKey!=='string'||!/^[a-zA-Z0-9-]{32,150}$/.test(request.participantKey))throw new Error('INVALID_KEY');
  if(p.studyMode==='research'&&p.event_type!=='withdrawal'){
   if(p.event_type==='consent'){if(!researchEnabled_()||p.consent_version!==PropertiesService.getScriptProperties().getProperty('RESEARCH_CONSENT_VERSION'))throw new Error('RESEARCH_NOT_APPROVED');}
   else requireResearchConsent_(p);
@@ -57,11 +57,11 @@ function saveStudyEvent_(request){
    researchUpsert_('Participants',[state.participant_id,state.study_mode,state.consent_version,state.consented_at,state.consent_status,state.withdrawn_at,state.language_background,state.japanese_learning_experience,state.background_status,state.updated_at,state.app_version,JSON.stringify(state)],function(r){return r[0]===p.participantId&&r[1]===p.studyMode;});
   }else if(p.event_type==='chapter_rating')researchUpsert_('ChapterRatings',[p.id,p.participantId,p.studyMode,p.gameMode,p.chapter,p.visual_helpfulness,p.response_status,p.submitted_at,p.app_version,p.scope_id,p.consent_version,p.consented_at],function(r){return r[1]===p.participantId&&r[2]===p.studyMode&&r[9]===p.scope_id;},7);
   else if(p.event_type==='experience_feedback')researchUpsert_('ExperienceFeedback',[p.id,p.participantId,p.studyMode,p.feedback_text,p.response_status,p.submitted_at,p.app_version,p.scope_id,p.consent_version,p.consented_at],function(r){return r[1]===p.participantId&&r[2]===p.studyMode&&r[7]===p.scope_id;},5);
-  sheet_('ResearchAudit').appendRow([p.id,new Date().toISOString(),p.participantId,p.studyMode,p.event_type,p.gameMode,p.chapter,p.response_status,p.app_version,JSON.stringify(clean)].map(researchSafe_));SpreadsheetApp.flush();
+  writeSubmissionMetadata_(p);sheet_('ResearchAudit').appendRow([p.id,new Date().toISOString(),p.participantId,p.studyMode,p.event_type,p.gameMode,p.chapter,p.response_status,p.app_version,JSON.stringify(clean)].map(researchSafe_));SpreadsheetApp.flush();
  }finally{lock.releaseLock();}
 }
 function researchTrialExtras_(p){
- var out={};['session_id','startedAt','consent_version','consented_at','app_version','tutorial_completed','tutorial_version','tutorial_status','reference_audio_play_count','learner_audio_play_count','reference_comparison_used','reference_before_visual_count','reference_after_visual_count','learner_before_visual_count','learner_after_visual_count'].forEach(function(key){if(p[key]!==undefined)out[key]=p[key];});return out;
+ var out={};['collectionChannel','source','session_id','startedAt','consent_version','consented_at','app_version','tutorial_completed','tutorial_version','tutorial_status','reference_audio_play_count','learner_audio_play_count','reference_comparison_used','reference_before_visual_count','reference_after_visual_count','learner_before_visual_count','learner_after_visual_count'].forEach(function(key){if(p[key]!==undefined)out[key]=p[key];});return out;
 }
 function targetClickAnalysis_(p,d){
  var rows=[],seen={},errors=0,order=0;var targets=d.targets||[];

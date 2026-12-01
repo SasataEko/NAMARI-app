@@ -1,7 +1,8 @@
+import {currentCollectionContext} from './collectionChannel.js';
 import {gameLanguage} from '../uiLocale.js';
 import {surveySession} from './surveySession.js';
 import {participantId} from './participantIdentity.js';
-export const APP_VERSION='2026.11.30-entry-flow-v11';
+export const APP_VERSION=currentCollectionContext().appVersion;
 export const TUTORIAL_VERSION='2026.11.28-mode1-cards-v5';
 export const MODE_TWO_TUTORIAL_VERSION='2026.11.30-ra-long-guide-v8';
 const tutorialVersionFor=gameMode=>gameMode==='mode2'?MODE_TWO_TUTORIAL_VERSION:TUTORIAL_VERSION;
@@ -15,13 +16,13 @@ export function storeConsent(mode,value){localStorage.setItem('kotoba-consent-'+
 export function activeConsent(mode,p=protocol){const c=consentState(mode);return !!(c&&c.participant_id===participantId()&&c.status==='consented'&&c.synced&&c.consent_version===p?.consent_version&&(mode==='test'||researchReady(p)));}
 export function markTutorial(gameMode,chapter,status){
   const key='kotoba-tutorial-status-v1',rows=read(key,[]);
-  rows.push({participant_id:participantId(),game_mode:gameMode,chapter,status,tutorial_version:tutorialVersionFor(gameMode),at:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(rows));
+  rows.push({collectionChannel:currentCollectionContext().collectionChannel,participant_id:participantId(),game_mode:gameMode,chapter,status,tutorial_version:tutorialVersionFor(gameMode),at:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(rows));
 }
 export function tutorialMetadata(gameMode,chapter){
-  const rows=read('kotoba-tutorial-status-v1',[]).filter(r=>r.participant_id===participantId()&&r.game_mode===gameMode&&r.chapter===chapter&&r.tutorial_version===tutorialVersionFor(gameMode)),last=rows.at(-1);
+  const rows=read('kotoba-tutorial-status-v1',[]).filter(r=>(r.collectionChannel||'public')===currentCollectionContext().collectionChannel&&r.participant_id===participantId()&&r.game_mode===gameMode&&r.chapter===chapter&&r.tutorial_version===tutorialVersionFor(gameMode)),last=rows.at(-1);
   const completed=rows.some(r=>r.status==='completed');return {tutorial_version:tutorialVersionFor(gameMode),tutorial_completed:completed?true:last?.status==='skipped'?false:null,tutorial_status:completed?'completed':last?.status||'not_started'};
 }
-export function studyMetadata(mode,gameMode,chapter){const c=consentState(mode);return {session_id:surveySession(mode).id,app_version:APP_VERSION,ui_language:gameLanguage(),consent_version:c?.status==='consented'?c.consent_version:null,consented_at:c?.status==='consented'?c.consented_at:null,...tutorialMetadata(gameMode,chapter)};}
+export function studyMetadata(mode,gameMode,chapter){const c=consentState(mode);return {collectionChannel:currentCollectionContext().collectionChannel,source:currentCollectionContext().source,session_id:surveySession(mode).id,app_version:APP_VERSION,ui_language:gameLanguage(),consent_version:c?.status==='consented'?c.consent_version:null,consented_at:c?.status==='consented'?c.consented_at:null,...tutorialMetadata(gameMode,chapter)};}
 export async function assertResearchUpload(record){
   if(record.studyMode!=='research')return;
   if(record.schemaType==='study_event'&&record.event_type==='withdrawal')return;

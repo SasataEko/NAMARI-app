@@ -34,6 +34,32 @@ jobs:
         run: node scripts/verify-study-manifest.mjs
       - name: Build
         run: pnpm exec vite build
+      - name: Read frozen research release
+        id: research
+        run: node scripts/research-release.mjs outputs
+      - name: Check out frozen research source
+        if: steps.research.outputs.enabled == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.research.outputs.ref }}
+          path: .research-release-source
+      - name: Install frozen research dependencies
+        if: steps.research.outputs.enabled == 'true'
+        working-directory: .research-release-source
+        run: pnpm install --frozen-lockfile
+      - name: Build frozen research release
+        if: steps.research.outputs.enabled == 'true'
+        working-directory: .research-release-source
+        env:
+          VITE_COLLECTION_EDITION: research
+          VITE_FROZEN_APP_VERSION: ${{ steps.research.outputs.version }}
+        run: |
+          node scripts/verify-study-manifest.mjs
+          pnpm exec vite build --base /NAMARI-app/research/ --outDir dist-research
+          cp public/content/research-protocol-research.json dist-research/content/research-protocol.json
+      - name: Include independent research site
+        if: steps.research.outputs.enabled == 'true'
+        run: cp -R .research-release-source/dist-research dist/research
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

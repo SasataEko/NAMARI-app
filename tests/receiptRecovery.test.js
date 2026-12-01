@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
+import {channelForRecord,currentCollectionContext,channelKey,selectCollectionConfig} from '../src/data/collectionChannel.js';
 import {boundedSubmission} from '../src/submissionNotice.js';
 function transport(receipt){
  const data=new Map(),posts=[],remembered=[];
  const localStorage={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)};
- const context=vm.createContext({URL,URLSearchParams,TextEncoder,AbortController,crypto:crypto.webcrypto,localStorage,setTimeout,clearTimeout,console,assertResearchUpload:async()=>{},directoryConnected:()=>false,rememberDelivery:(r,s)=>remembered.push([r.id,s]),fetch:async(url,options)=>{if(options?.method==='POST'){posts.push(JSON.parse(options.body));return {};}return {ok:true,json:async()=>({enabled:true,endpoint:'https://script.google.com/macros/s/test/exec',timeoutMs:5000})};}});
+ const context=vm.createContext({channelForRecord,currentCollectionContext,channelKey,selectCollectionConfig,URL,URLSearchParams,TextEncoder,AbortController,crypto:crypto.webcrypto,localStorage,setTimeout,clearTimeout,console,assertResearchUpload:async()=>{},directoryConnected:()=>false,rememberDelivery:(r,s)=>remembered.push([r.id,s]),fetch:async(url,options)=>{if(options?.method==='POST'){posts.push(JSON.parse(options.body));return {};}return {ok:true,json:async()=>({enabled:true,endpoint:'https://script.google.com/macros/s/test/exec',timeoutMs:5000})};}});
  const source=fs.readFileSync('src/data/cloudCollection.js','utf8').split('\n').filter(l=>!l.startsWith('import ')).join('\n').replaceAll('export ','').replaceAll('import.meta.env?.BASE_URL',"'/NAMARI-app/'").replaceAll('import.meta.env?.DEV','false');
  vm.runInContext(source,context);context.jsonp=receipt;
  const record={schemaType:'study_event',id:crypto.randomUUID(),participantId:crypto.randomUUID(),gameMode:'mode1',event_type:'survey',studyMode:'test',app_version:'test-app'};

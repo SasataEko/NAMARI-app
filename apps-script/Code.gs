@@ -1,7 +1,7 @@
 // Execute this project as its owner. Keep the bound spreadsheet PRIVATE.
 var RAW_HEADERS_=['submission_id','received_at','participant_id','study_mode','recording_id','level_id','level_version','noticed_json','pattern_json','pitch_json','beats_json','blanks_json','audio_played','response_ms','quality_flag_json','payload_json','game_mode','completed','accuracy','error_count','attempt_count'];
 var RULES_={version:'2026-11-11-v1',minResponseMs:1500,maxResponseMs:3600000,minListenedMs:500,excludeFlags:['invalid_response','audio_not_played','too_fast','insufficient_listening','control_trial','diagnostic'],includeSkipped:true,includeUncertain:true};
-function spreadsheet_(){var id=PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');if(!id)throw new Error('OWNER_SETUP_REQUIRED');return SpreadsheetApp.openById(id);}
+function spreadsheet_(){var id=PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');if(!id)throw new Error('OWNER_SETUP_REQUIRED');validateDatabaseTarget_();return SpreadsheetApp.openById(id);}
 function sheet_(name){var s=spreadsheet_().getSheetByName(name);if(!s)throw new Error('OWNER_SETUP_REQUIRED');return s;}
 // Owner editor entry points have no trailing underscore. Internal compatibility aliases remain private.
 function setupSpecs_(){
@@ -13,6 +13,7 @@ function setupSpecs_(){
  }
  if(typeof RESEARCH_HEADERS_!=='undefined')Object.keys(RESEARCH_HEADERS_).forEach(function(name){specs[name]=RESEARCH_HEADERS_[name];});
  if(typeof SURVEY_HEADERS_!=='undefined')specs.SurveyResponses=SURVEY_HEADERS_;
+ if(typeof SOURCE_HEADERS_!=='undefined')Object.keys(SOURCE_HEADERS_).forEach(function(name){specs[name]=SOURCE_HEADERS_[name];});
  return specs;
 }
 function validateSetupHeaders_(ss,specs){
@@ -28,7 +29,7 @@ function setup(){
 function verifySetup(){
  var ss=spreadsheet_(),specs=setupSpecs_();validateSetupHeaders_(ss,specs);
  var missing=Object.keys(specs).filter(function(name){var s=ss.getSheetByName(name);return !s||!s.getLastRow();});if(missing.length)throw new Error('SETUP_REQUIRED:'+missing.join(','));
- var report={ok:true,result_version:'2026-11-29-audio-sync-v8',mode1_registry_count:typeof MODE1_MANIFEST==='undefined'?0:MODE1_MANIFEST.length,mode2_registry_count:typeof LEVEL_MANIFEST==='undefined'?0:LEVEL_MANIFEST.length,sheets:Object.keys(specs),research_enabled:typeof researchEnabled_==='function'?researchEnabled_():false};
+ var report={ok:true,result_version:'2026-12-01-source-isolation-v1',collection_channel:collectionChannel_(),source_contract:'source-isolation-v1',mode1_registry_count:typeof MODE1_MANIFEST==='undefined'?0:MODE1_MANIFEST.length,mode2_registry_count:typeof LEVEL_MANIFEST==='undefined'?0:LEVEL_MANIFEST.length,sheets:Object.keys(specs),research_enabled:typeof researchEnabled_==='function'?researchEnabled_():false};
  console.log(JSON.stringify(report));return report;
 }
 function setup_(){return setup();}
@@ -47,7 +48,7 @@ function validate_(p,l){
 }
 function flags_(p,l){var f=[];if(p.diagnostic)f.push('diagnostic');if(!p.audioPlayed)f.push('audio_not_played');if(p.responseDurationMs<RULES_.minResponseMs)f.push('too_fast');if(p.responseDurationMs>RULES_.maxResponseMs)f.push('long_response');if(p.listenedMs<RULES_.minListenedMs)f.push('insufficient_listening');if(l.qualityCheck)f.push('control_trial');return f;}
 function save_(request){
- var p=request.response,l=definition_(p);validate_(p,l);if(typeof request.participantKey!=='string'||!/^[a-zA-Z0-9-]{32,150}$/.test(request.participantKey))throw new Error('INVALID_KEY');
+ var p=request.response;validateCollectionRecord_(p);var l=definition_(p);validate_(p,l);if(typeof request.participantKey!=='string'||!/^[a-zA-Z0-9-]{32,150}$/.test(request.participantKey))throw new Error('INVALID_KEY');
  var lock=LockService.getScriptLock();lock.waitLock(20000);try{
  if(p.studyMode==='research'){if(typeof requireResearchConsent_!=='function')throw new Error('CONSENT_EXTENSION_REQUIRED');requireResearchConsent_(p);}
  var identities=rows_('_Identities'),identity=identities.filter(function(r){return r[0]===p.participantId;})[0],hashed=hash_(request.participantKey);
@@ -64,7 +65,7 @@ function save_(request){
  var raw=sheet_('Raw'),data=raw.getDataRange().getValues(),at=-1;
  for(var i=1;i<data.length;i++){var r=data[i];if(r[0]===p.id){at=i+1;break;}}
  if(at>0){var prior=JSON.parse(data[at-1][15]);if(String(p.createdAt)>=String(prior.createdAt))raw.getRange(at,1,1,row.length).setValues([row]);}else raw.appendRow(row);
- sheet_('Audit').appendRow(row);SpreadsheetApp.flush();if(typeof refreshMode2Summary_==='function')refreshMode2Summary_(true);
+ sheet_('Audit').appendRow(row);writeSubmissionMetadata_(p);SpreadsheetApp.flush();if(typeof refreshMode2Summary_==='function')refreshMode2Summary_(true);
  }finally{lock.releaseLock();}
 }
 function stats_(q){
@@ -90,7 +91,8 @@ function doGet(e){
  var q=e.parameter||{},callback=q.callback;
  if(!/^namari_[a-f0-9]{16,64}$/.test(callback||''))return ContentService.createTextOutput('Invalid callback');
  var data;try{
- if(q.action==='stats')data={ok:true,aggregate:stats_(q)};
+ if(q.action==='channel'){validateDatabaseTarget_();data={ok:true,collectionChannel:collectionChannel_(),contract:'source-isolation-v1'};}
+ else if((validateCollectionQuery_(q),q.action==='stats'))data={ok:true,aggregate:stats_(q)};
  else if(q.action==='stats_mode1')data={ok:true,aggregate:mode1Stats_(q)};
  else if(q.action==='receipt'&&/^[a-zA-Z0-9-]{16,80}$/.test(q.submissionId||'')){var received=(typeof RESEARCH_HEADERS_!=='undefined'&&spreadsheet_().getSheetByName('ResearchAudit')&&rows_('ResearchAudit').some(function(r){return r[0]===q.submissionId;}))||rows_('Audit').some(function(r){return r[0]===q.submissionId;})||(typeof MODE1_HEADERS_!=='undefined'&&rows_('Mode1Audit').some(function(r){return r[0]===q.submissionId;}));data={ok:true,received:received,rejected:!received&&!!CacheService.getScriptCache().get('reject:'+q.submissionId)};}
  else data={ok:false,error:'INVALID_ACTION'};
@@ -102,3 +104,35 @@ function doGet(e){
 
 // Owner-only editor action; not exposed by doGet/doPost and does not enable research.
 function setupCurrentDataSystem(){setup_();setupResearchExtension_();refreshMode1Summary_();refreshMode2Summary_();}
+
+// Additive source metadata. Original Raw/Audit/SurveyResponses columns stay unchanged.
+var SOURCE_HEADERS_={SourceAssignments:['participant_id','source','valid_from','valid_until','assigned_at','assignment_basis','app_version','note'],SubmissionMetadata:['submission_id','participant_id','game_mode','recording_id','level_id','app_version','source','timestamp','collection_channel','source_basis','updated_at']};
+function collectionChannel_(){return PropertiesService.getScriptProperties().getProperty('COLLECTION_CHANNEL')==='research'?'research':'public';}
+function validateDatabaseTarget_(){
+ var p=PropertiesService.getScriptProperties(),id=p.getProperty('SPREADSHEET_ID'),pub=p.getProperty('PUBLIC_SPREADSHEET_ID');
+ if(collectionChannel_()==='research'&&(!pub||id===pub))throw new Error('DATABASE_CHANNEL_MISMATCH');
+ if(collectionChannel_()==='public'&&pub&&id!==pub)throw new Error('DATABASE_CHANNEL_MISMATCH');
+}
+function validateCollectionQuery_(q){validateDatabaseTarget_();if(q.collectionChannel&&q.collectionChannel!==collectionChannel_())throw new Error('CHANNEL_MISMATCH');if(collectionChannel_()==='research'&&q.collectionChannel!=='research')throw new Error('CHANNEL_REQUIRED');}
+function validateCollectionRecord_(p){
+ if(!p)throw new Error('INVALID_RESPONSE');validateDatabaseTarget_();var server=collectionChannel_();
+ // Pre-migration records stay in the existing public database with their original mode/source.
+ if(!p.collectionChannel){if(server==='research')throw new Error('CHANNEL_REQUIRED');return;}
+ if(p.collectionChannel!==server)throw new Error('CHANNEL_MISMATCH');
+ if(typeof p.app_version!=='string'||!p.app_version.trim())throw new Error('APP_VERSION_REQUIRED');
+ if(server==='public'){if(p.studyMode!=='test'||!['pilot','speaker','public','dev'].includes(p.source))throw new Error('INVALID_PUBLIC_SOURCE');}
+ else{var frozen=PropertiesService.getScriptProperties().getProperty('FROZEN_APP_VERSION');if(p.source!=='research'||!frozen||p.app_version!==frozen)throw new Error('FROZEN_VERSION_MISMATCH');if(p.studyMode!=='research'&&!(p.studyMode==='test'&&/^tutorial-/.test(p.levelId||'')))throw new Error('INVALID_RESEARCH_MODE');}
+}
+function sourceMetadata_(p){
+ var source=p.source||'',basis=source?'recorded_at_submission':'unassigned',at=p.createdAt||p.submitted_at||'';
+ if(!source&&collectionChannel_()==='public')rows_('SourceAssignments').forEach(function(r){if(r[0]===p.participantId&&['pilot','speaker','public','dev'].includes(r[1])&&(!r[2]||at>=r[2])&&(!r[3]||at<=r[3])){source=r[1];basis='owner_confirmed_mapping';}});
+ return {source:source,basis:basis,timestamp:at};
+}
+function writeSubmissionMetadata_(p){
+ var m=sourceMetadata_(p),s=sheet_('SubmissionMetadata'),rows=s.getDataRange().getValues(),row=[p.id,p.participantId,p.gameMode||'mode2',p.recordingId||'',p.levelId||'',p.app_version||'',m.source,m.timestamp,p.collectionChannel||'public',m.basis,new Date().toISOString()],at=-1;
+ for(var i=1;i<rows.length;i++)if(rows[i][0]===p.id){at=i+1;break;}
+ if(at>0)s.getRange(at,1,1,row.length).setValues([row]);else s.appendRow(row);
+}
+// Owner editor functions; these never approve consent or enable a formal study.
+function setupPublicCollection(){var p=PropertiesService.getScriptProperties(),id=p.getProperty('SPREADSHEET_ID');if(!id)throw new Error('OWNER_SETUP_REQUIRED');if(p.getProperty('COLLECTION_CHANNEL')==='research'||(p.getProperty('PUBLIC_SPREADSHEET_ID')&&p.getProperty('PUBLIC_SPREADSHEET_ID')!==id))throw new Error('SEPARATE_SCRIPT_PROJECT_REQUIRED');validateSetupHeaders_(SpreadsheetApp.openById(id),setupSpecs_());p.setProperty('COLLECTION_CHANNEL','public');p.setProperty('PUBLIC_SPREADSHEET_ID',id);return setup();}
+function setupResearchCollection(){var p=PropertiesService.getScriptProperties();if(p.getProperty('COLLECTION_CHANNEL')==='public')throw new Error('SEPARATE_SCRIPT_PROJECT_REQUIRED');if(!p.getProperty('SPREADSHEET_ID')||!p.getProperty('PUBLIC_SPREADSHEET_ID')||p.getProperty('SPREADSHEET_ID')===p.getProperty('PUBLIC_SPREADSHEET_ID'))throw new Error('DATABASE_CHANNEL_MISMATCH');if(!p.getProperty('FROZEN_APP_VERSION'))throw new Error('FROZEN_VERSION_REQUIRED');p.setProperty('COLLECTION_CHANNEL','research');validateDatabaseTarget_();return setup();}

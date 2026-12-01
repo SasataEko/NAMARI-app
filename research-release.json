@@ -1,0 +1,7 @@
+{
+  "enabled": true,
+  "ref": "research-evaluation-2026-12-01-v1",
+  "appVersion": "2026.12.01-research-v1",
+  "base": "/NAMARI-app/research/",
+  "consentVersion": "2026-12-01-web-v1"
+}
