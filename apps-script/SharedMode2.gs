@@ -1,4 +1,5 @@
-// Read-only federation. Never copies peer raw rows into this database.
+// Read-only display federation. Pilot/speaker responses may be displayed in either database.
+// Formal analysis keeps its independent source=research restriction; raw sources never change.
 function sharedMode2Enabled_(){return PropertiesService.getScriptProperties().getProperty('MODE2_SHARED_ENABLED')==='true';}
 function sharedReadRows_(book,name){var s=book.getSheetByName(name);if(!s)throw new Error('SHARED_SHEET_MISSING:'+name);return s.getDataRange().getValues().slice(1).filter(function(r){return r[0];});}
 function sharedVersionAllowed_(p,l){
@@ -20,7 +21,7 @@ function sharedMode2Rows_(q,l){
    if(channel==='public'){if(['pilot','speaker','public'].indexOf(source)<0||(p.collectionChannel&&p.collectionChannel!=='public'))return;}
    else{
     var consent=participants[p.participantId],version=props.getProperty('SHARED_RESEARCH_CONSENT_VERSION');
-    var oral=p.participation_method==='oral_explanation'&&p.protocol_version==='2026-12-01-oral-v1';if(source!=='research'||p.collectionChannel!=='research'||p.studyMode!=='research'||(!oral&&(!version||!consent||consent.consent_status!=='consented'||p.consent_version!==version||consent.consent_version!==version||p.consented_at!==consent.consented_at||!Number.isFinite(Date.parse(p.startedAt))||Date.parse(p.startedAt)<Date.parse(p.consented_at))))return;
+    var oral=p.participation_method==='oral_explanation'&&p.protocol_version==='2026-12-01-oral-v1';if(['research','pilot','speaker'].indexOf(source)<0||p.collectionChannel!=='research'||p.studyMode!=='research'||(!oral&&(!version||!consent||consent.consent_status!=='consented'||p.consent_version!==version||consent.consent_version!==version||p.consented_at!==consent.consented_at||!Number.isFinite(Date.parse(p.startedAt))||Date.parse(p.startedAt)<Date.parse(p.consented_at))))return;
    }
    validate_(p,l);
    if(p.qualityRulesVersion!==RULES_.version||flags_(p,l).some(function(flag){return RULES_.excludeFlags.indexOf(flag)>=0;})||(p.quality_flag||[]).some(function(flag){return RULES_.excludeFlags.indexOf(flag)>=0;}))return;
@@ -31,7 +32,7 @@ function sharedMode2Rows_(q,l){
 function decorateSharedAggregate_(g,q,l,values){
  if(!sharedMode2Enabled_())return g;
  var counts={public:0,research:0};values.forEach(function(p){counts[p._sharedChannel]++;});
- g.sharedStatsVersion=1;g.aggregationScope='public_and_research';g.compatibilityVersion='exact-level-and-visual-v1';g.interactionVersion=MODE2_VISUAL_VERSION_;g.levelId=l.levelId;g.recordingId=l.recordingId;g.levelVersion=l.levelVersion;
+ g.sharedStatsVersion=1;g.aggregationScope='public_and_research';g.compatibilityVersion='exact-level-and-visual-v2-pilot-display';g.displayEligibilityVersion='2026-12-02-pilot-display-v1';g.interactionVersion=MODE2_VISUAL_VERSION_;g.levelId=l.levelId;g.recordingId=l.recordingId;g.levelVersion=l.levelVersion;
  g.snapshotId=Utilities.getUuid();g.computedAt=new Date().toISOString();g.datasetCounts=counts;return g;
 }
 function validateAggregateView_(p){
