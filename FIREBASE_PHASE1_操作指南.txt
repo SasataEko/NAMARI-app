@@ -1,0 +1,69 @@
+NAMARI Firebase 第一阶段：零基础操作指南（2026-12-02）
+
+当前阶段做了什么
+项目技术：Vite + 原生 JavaScript ES modules；已加入锁定版本的 Firebase Web SDK 12.19.0，按模块引入 app/auth/firestore，不使用 Admin SDK，不初始化 Analytics。
+只在独立本地诊断页调用Firebase。正常标题、Mode1、Mode2、图鉴、问卷、Google Sheets收发队列、Apps Script及统计入口均未修改。
+没有导入旧表格，没有切换正式数据发送，没有推送GitHub，没有部署当前公开网页。
+
+一、备份与分支
+本地备份分支：backup/pre-firestore-2026-12-02（包含当时可运行的Sheets及共享集计修复）。
+实验开发分支：dev/firestore-connection-2026-12-02。
+main及原有研究版标签没有移动。需要回看旧版时，可在GitHub Desktop的Current Branch中选择备份分支；切换前先保存当前文件。
+
+二、你需要在Firebase控制台完成/确认的项目
+1. 打开 https://console.firebase.google.com/ ，选择项目NAMARI，确认项目ID为namari-70ee8。
+2. 你当前中文界面的入口：左侧“数据库和存储” > “Firestore”。某些界面写Cloud Firestore，但不是Realtime Database，也不需要再创建Realtime Database。
+3. 确认数据库版本Standard，数据库ID为(default)。若不是(default)，先告诉我实际ID，不能只修改projectId来猜。
+4. 在数据库上方找“规则/Rules”标签，复制项目firebase/firestore.rules全部内容，替换规则编辑器，点击“发布/Publish”。本规则仅为本阶段连接测试使用。
+5. Authentication > 登录方法/Sign-in method：确认Anonymous/匿名已启用。
+6. 如果遇到auth/unauthorized-domain：进入Authentication的设置/Settings > 已授权网域/Authorized domains，添加实际测试使用的localhost或127.0.0.1（不填http和端口）。没有此报错时不必为了匿名登录额外修改授权网域。
+不需要启用Firebase Hosting、Cloud Functions、Analytics，不需要提供密码、服务账号私钥或开通付费套餐。
+
+三、打开测试页
+我会打开本地开发服务器中的 scripts/firebase-connection-check.html。它不在游戏里添加按钮。
+如果服务器以后关闭：在项目文件夹打开终端，执行 pnpm dev -- --host 127.0.0.1，查看终端显示的端口；打开 http://127.0.0.1:端口/NAMARI-app/scripts/firebase-connection-check.html 。
+诊断页只允许本地Vite开发模式运行，不作为公开生产构建入口。
+勾选“我已发布专用规则”，点击“运行连接与安全测试”。
+
+四、通过时会看到什么
+1. 一个Firebase匿名UID。它属于独立命名的测试App，不会替换游戏已有的匿名participantId或清除存档。
+2. 写入和服务器读回均通过，以及真实服务端createdAt时间戳；读取明确使用getDocFromServer，不把本地缓存当成连通证明。
+3. 控制台查看路径：connectionChecks / 你的UID / runs / 本次runId。
+4. 安全检查通过：未登录不能读取；另一匿名身份不能读取；不能列出全部文档；不能修改既有文档；不能写入额外字段；其他回答路径关闭。
+5. 测试会暂时创建第二个匿名账号来检查隔离，并尝试在结束时删除这个临时账号；主测试匿名身份与测试文档会保留供你确认。
+
+五、在控制台核对结果
+Authentication > 用户/Users：能找到页面显示的匿名UID。
+Firestore > 数据/Data：connectionChecks > UID > runs > runId。父文档可能显示不存在但仍有子集合，这是正常结构。
+文档只有ownerUid、schemaVersion=1、purpose=firebase-connection-check、dataset=dev、nonce、createdAt六个字段，没有单词回答、录音或问卷。
+确认后可点击诊断页的“删除本次测试文档”，只删除当前匿名用户的这一个测试文档；不会删除任何Google表格记录。
+
+六、安全规则的范围
+仅匿名登录者可以创建、读取、删除本人路径中的严格格式测试文档；更新、列表查询、其他人的路径及所有其他集合一律拒绝。
+本阶段规则不会让普通玩家看到任何正式原始回答。不能改成allow read, write: if true来解决报错。
+将来接正式游戏、问卷及汇总时，必须另外设计对应规则与可信集计机制；当前规则不是完成迁移的规则。
+firebaseConfig中的Web API key是客户端项目标识，按Firebase设计可放在前端；它不能替代身份认证和Security Rules。服务账号私钥绝不能放入仓库。
+
+七、常见问题
+permission-denied：先核对规则是否发布到namari-70ee8的(default)，再检查是否复制了完整规则。不要开放所有读写。
+auth/operation-not-allowed：admin控制台中启用Anonymous/匿名登录。
+auth/invalid-api-key或API key限制错误：核对Web应用配置及项目，先不要创建服务账号或公开私钥。
+unavailable/timeout：检查本机是否能访问Firebase服务。本次测试不会证明其他地区或中国境内网络一定可用；超时不等于文档未写入，先查页面给出的路径。
+“未登录访问应被拒绝”失败：当前规则可能过于宽松；测试会在写入前停止，请重新发布专用规则。
+测试失败时不要修改旧Google Sheets的配置，本阶段两套系统没有连接。
+
+八、现有收发与集计的对应关系（本阶段只审查，不迁移）
+Mode1：src/data/modeOneStats.js保存本地事件/通关记录；Mode2：src/data/explorationStore.js保存本地原始表达；问卷/查看快照：src/data/studyEvents.js。
+三者均走src/data/cloudCollection.js：本地outbox > 对应渠道Apps Script text/plain POST > JSONP保存回执。src/data/bulkDelivery.js和deliveryReport.js负责批量重发与状态。
+public/content/collection.json分别配置公测与研究两个/exec。src/data/collectionChannel.js负责渠道、来源和版本；本阶段不改这些配置。
+后端Code.gs/Mode1.gs/Research.gs/Surveys.gs保存原始记录与Audit；FastDelivery.gs负责回执/定时派生汇总；SharedMode2.gs按兼容ID/录音/levelVersion/回答规格与质量规则读取两库，仅共享展示平均和常见表达。
+统计仍保留原始来源、首次回答/重试、问卷独立、正式样本筛选等现有规则。Firestore尚未承接这些逻辑。
+
+官方依据（核对日期2026-12-02）
+https://firebase.google.com/docs/web/setup
+https://firebase.google.com/docs/auth/web/anonymous-auth
+https://firebase.google.com/docs/firestore/security/rules-conditions
+https://firebase.google.com/docs/firestore/security/rules-fields
+https://firebase.google.com/docs/projects/api-keys
+
+本机真实验证结果已完成；详细路径、匿名UID和两轮数据保存在 .research-results/FIREBASE_PHASE1_测试结果.txt（仅本地，不提交Git）。

@@ -11,6 +11,7 @@
     "manifest": "node scripts/generate-study-manifest.mjs"
   },
   "dependencies": {
+    "firebase": "12.19.0",
     "flubber": "^0.4.2"
   },
   "devDependencies": {
