@@ -23,6 +23,7 @@ export async function rasterizeArtwork(host){
   const source=button.querySelector('svg');if(!source)continue;const b=button.getBoundingClientRect(),glyph=clonePaint(source),x=b.left-bounds.left,y=b.top-bounds.top;
   glyph.setAttribute('x',x);glyph.setAttribute('y',y);glyph.setAttribute('width',b.width);glyph.setAttribute('height',b.height);
   const group=svg('g',{transform:'rotate('+(Number(source.dataset.rotation)||0)+' '+(x+b.width/2)+' '+(y+b.height/2)+')'});group.append(glyph);drawing.append(group);
+  if(button.classList.contains('is-reduced')){const mark=button.querySelector('.beat-reduced-mark'),r=mark.getBoundingClientRect(),cx=r.left-bounds.left+r.width/2,cy=r.top-bounds.top+r.height/2,length=r.height*1.15;for(const angle of [42,-42])drawing.append(svg('line',{x1:cx,y1:cy-length/2,x2:cx,y2:cy+length/2,transform:'rotate('+angle+' '+cx+' '+cy+')',stroke:'#cf5b51','stroke-width':7,'stroke-linecap':'round'}));}
  }
  if(drawing.querySelector('text')){
   const response=await fetch(assetUrl('assets/fonts/GothicA1-Black.ttf'));if(!response.ok)throw Error('画像用のフォントを読み込めなかったよ。');

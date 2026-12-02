@@ -1,0 +1,4 @@
+.lesson-beat-stage .explore-unit.is-reduced{position:relative}.lesson-beat-stage .explore-unit.is-reduced .explore-kana{opacity:.28}.m3-kana.is-reduced>svg{opacity:.28!important}
+.lesson-beat-stage .beat-reduced-mark,.m3-kana .beat-reduced-mark{position:absolute;inset:10% 5%;pointer-events:none;z-index:3;background:transparent;border:0;border-radius:0;display:block}
+.beat-reduced-mark::before,.beat-reduced-mark::after{content:'';position:absolute;left:50%;top:50%;width:7px;height:115%;border-radius:99px;background:#cf5b51;transform:translate(-50%,-50%) rotate(42deg)}.beat-reduced-mark::after{transform:translate(-50%,-50%) rotate(-42deg)}
+.beat-position-restore{display:block;margin:12px auto 0!important;width:auto!important;min-height:40px}.m3-kana.is-reduced{cursor:pointer}

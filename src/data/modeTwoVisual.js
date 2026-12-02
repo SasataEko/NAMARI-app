@@ -31,7 +31,7 @@ export function averageEmphasisVisual(node,data){
  return {first,second,probability,type:first?3:second?2:1,scale:.65+(3.1-.65)*first+(1.85-.65)*second,color};
 }
 export function toVisualPreview(answer,level){
- return {...answer,featureRates:answer.featureRates||level.characters.map((c,i)=>Object.fromEntries((c.features||[]).map(f=>[f.id,answer.pattern?.[i]===f.id?1:0]))),longRates:answer.longRates||answer.beats.map(b=>Number(b===2)),omissionRates:answer.omissionRates||answer.beats.map(b=>Number(b===0)),emphasisRates:answer.emphasisRates||Object.fromEntries((answer.emphasis||[]).map((key,i)=>[key,{first:Number(i===0),second:Number(i===1)}]))};
+ return {...answer,featureRates:answer.featureRates||level.characters.map((c,i)=>Object.fromEntries((c.features||[]).map(f=>[f.id,(answer.patterns||answer.pattern)?.[i]===f.id?1:0]))),longRates:answer.longRates||answer.beats.map(b=>Number(b===2)),omissionRates:answer.omissionRates||answer.beats.map(b=>Number(b===0)),emphasisRates:answer.emphasisRates||Object.fromEntries((answer.emphasis||[]).map((key,i)=>[key,{first:Number(i===0),second:Number(i===1)}]))};
 }
 export function visualAnswerKey(answer){return JSON.stringify([answer.noticed||[],answer.pattern,answer.pitch,answer.beats,answer.blanks,answer.emphasis||[]]);}
 // Only eligible rows may be passed here. No identifiers or event metadata leave this projection.

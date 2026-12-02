@@ -1,7 +1,8 @@
 {
   "enabled": true,
-  "ref": "research-evaluation-2026-12-01-v3",
+  "ref": "research-evaluation-2026-12-03-ui-v1",
   "appVersion": "2026.12.01-research-v3",
+  "uiRevision": "2026.12.03-ui-v1",
   "base": "/NAMARI-app/research/",
   "participationMethod": "oral_explanation",
   "protocolVersion": "2026-12-01-oral-v1"

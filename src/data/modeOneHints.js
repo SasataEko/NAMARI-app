@@ -1,5 +1,6 @@
 import {accentProgress} from './accentBaseline.js';
 export const hintText={
+ accentAdjust:'聞こえた音声のアクセントに調整しよう',
  round:'丸みを帯びたように聞こえる発音は？',
  voiced:'濁音ぽく聞こえる部分はありますか？',
  clear:'清音ぽく聞こえる発音は？',
@@ -54,4 +55,10 @@ export function rhythmQuestionHints(definition){
  if(definition.beats.some(b=>b<1))text.push(hintText.short);
  if(definition.blanks.some(Boolean))text.push(hintText.gap);
  return (text.length?text:[hintText.rhythm]).map(text=>({text}));
+}
+
+export function lessonQuestionHints(question,definition,normal,pitch){
+ if(question.mode==='diyMora')return rhythmQuestionHints(definition);
+ const directional=accentQuestionHints(question.reading,normal,definition.pitch,pitch),total=directional.reduce((n,h)=>n+(h.total||0),0),correct=directional.reduce((n,h)=>n+(h.correct||0),0);
+ return [{text:hintText.accentAdjust,...(total?{correct,total,countLabel:'調整が必要な場所'}:{})}];
 }

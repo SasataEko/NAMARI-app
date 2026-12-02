@@ -25,3 +25,14 @@ export function appendReductionControls(host,{tokens,beats,state,disabled=false,
  }
  bar.hidden=!bar.children.length;host.append(bar);return bar;
 }
+
+// Both game editors use the same reversible addition buttons.
+export function toggleBeatAddition(beats,blanks,index,kind,history){
+ if(!Number.isInteger(index)||index<0||index>=beats.length||beats[index]===0)return false;
+ if(history)history.history=history.history.filter(e=>e.index!==index||e.blank);
+ if(kind==='long'){beats[index]=beats[index]===2?1:2;return true;}
+ if(kind==='blank'&&index<blanks.length){blanks[index]=!blanks[index];return true;}return false;
+}
+
+export function hasBeatReduction(beats,index,state){const entry=[...state.history].reverse().find(e=>e.index===index&&!e.blank);return beats[index]===0||!!entry&&beats[index]===entry.before-1;}
+export function restoreBeatReduction(beats,index,state){const at=state.history.findLastIndex(e=>e.index===index&&!e.blank&&beats[index]===e.before-1);if(at>=0){const [entry]=state.history.splice(at,1);beats[index]=entry.before;return true;}return restoreBeat(beats,index,state);}

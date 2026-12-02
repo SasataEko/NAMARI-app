@@ -5,3 +5,5 @@
 /* Solved letters retain their exact Morph, but no longer accept another answer. */
 .mode-one-characters .character-button.is-solved{cursor:default;background:transparent!important;border-color:transparent!important}
 .mode-one-characters .character-button.is-solved>svg,.mode-one-characters .character-button.is-solved>.mode-one-text{filter:grayscale(1);opacity:.6}
+
+.mode-one-hint-count-label{font-size:11px;font-weight:500;margin-left:5px;vertical-align:middle}

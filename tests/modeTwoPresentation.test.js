@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {comparisonBackgroundAngles,createSubmissionGate,proportion} from '../src/data/modeTwoPresentation.js';
+import {toVisualPreview} from '../src/data/modeTwoVisual.js';
+test('review/cancel never sends and duplicate confirmation invokes persistence once',async()=>{
+ let sendCount=0,resolve;const send=new Promise(r=>resolve=r),gate=createSubmissionGate(async value=>{sendCount++;assert.equal(value.pattern[0],'p');await send;});
+ assert.equal(await gate.confirm({}),false);assert.equal(gate.review(),true);gate.cancel();assert.equal(sendCount,0);assert.equal(gate.phase,'editing');assert.equal(gate.review(),true);assert.equal(gate.review(),false);
+ const pending=gate.confirm({pattern:['p']});assert.equal(sendCount,1);assert.equal(await gate.confirm({}),false);assert.equal(gate.review(),false);resolve();assert.equal(await pending,true);assert.equal(gate.phase,'submitted');assert.equal(gate.review(),false);
+});
+test('failed local save allows another review with edits retained by the caller',async()=>{let calls=0;const gate=createSubmissionGate(async()=>{if(!calls++)throw Error('offline-local-failure');});gate.review();await assert.rejects(gate.confirm({}),/offline-local-failure/);assert.equal(gate.phase,'editing');assert.equal(gate.review(),true);assert.equal(await gate.confirm({}),true);});
+test('comparative orientation copies player angles without changing semantic answers',()=>{const record={backgroundAngles:{'base:0':123,'long:0':45},emphasis:['long:0','base:1']},before=structuredClone(record),level={characters:[{},{}]};const map=comparisonBackgroundAngles(record,level);assert.equal(map['base:0'],123);assert.equal(map['long:0'],45);assert.equal(map['blank:1'],0);map['base:0']=7;assert.deepEqual(record,before);});
+test('confirmation preview uses editor pattern IDs and keeps strength, pitch and beats',()=>{const level={characters:[{text:'か',features:[{id:'p'}]}],defaultAccent:['low']},art={patterns:['p'],pitch:['high'],beats:[2],blanks:[],emphasis:['base:0'],backgroundAngles:{'base:0':150}};const preview=toVisualPreview(art,level);assert.equal(preview.featureRates[0].p,1);assert.equal(preview.emphasisRates['base:0'].first,1);assert.deepEqual(preview.backgroundAngles,art.backgroundAngles);assert.deepEqual(preview.pitch,['high']);});
+test('pie proportions reflect counts and distinguish no responses',()=>{assert.equal(proportion(3,4),.75);assert.equal(proportion(0,4),0);assert.equal(proportion(0,0),null);});

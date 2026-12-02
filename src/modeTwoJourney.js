@@ -37,16 +37,16 @@ export function mountJourneyLayer(root,{step,onAdvance,onSkip,onInteract,result=
  for(const event of ['click','keydown','pointerdown','touchmove'])document.addEventListener(event,gate,{capture:true,passive:false});
  function draw(){
   frame=0;if(dead)return;if(!root.isConnected){dispose();return;}const s=step();
-  const noCards=s.event==='pattern'&&!query('.m3-choice[data-pattern-id]:not([data-pattern-id=""]):not(:disabled)').length;
-  const portal=s.portalNode||(s.portal&&query(s.portal)[0]);if(layer.parentElement!==(portal||document.body))(portal||document.body).append(layer);layer.hidden=!!s.free||!!s.hideVisual;if(s.free||s.hideVisual)return;layer.dataset.free='false';const words=translateText(noCards?'この文字の変形はまだ準備中だよ。ほかの文字を選んでみよう。':s.text||'');const paragraph=note.querySelector('p');paragraph.replaceChildren();const segments=journeyWords(words);for(const part of segments){const span=document.createElement('span');span.textContent=part.text;if(part.keep)span.className='journey-word';paragraph.append(span);}layer.querySelector('[data-skip]').hidden=result||!!s.finished;
+  const noCards=s.event==='pattern'&&!query('.m3-pattern-arrow:not(:disabled),.m3-choice[data-pattern-id]:not([data-pattern-id=""]):not(:disabled)').length;
+  const portal=s.portalNode||(s.portal&&query(s.portal)[0]);if(layer.parentElement!==(portal||document.body))(portal||document.body).append(layer);layer.hidden=!!s.free||!!s.hideVisual;if(s.free||s.hideVisual)return;layer.dataset.free='false';const words=translateText(noCards?'この文字の変形はまだ準備中だよ。ほかの文字を選んでみよう。':s.text||'');const paragraph=note.querySelector('p');paragraph.replaceChildren();note.dataset.lines=String(!!s.lines);const segments=s.lines?words.split('\n').map(text=>({text,line:true})):journeyWords(words);for(const part of segments){const span=document.createElement('span');span.textContent=part.text;if(part.line)span.className='journey-line';else if(part.keep)span.className='journey-word';paragraph.append(span);}layer.querySelector('[data-skip]').hidden=!!s.finished;
   holes.replaceChildren();const targets=(s.highlight||['.m3-canvas']).flatMap(query);
   for(const target of [...(allowReplay?query('.m3-audio-button'):[]),...targets,...(s.allow||[]).flatMap(query)]){const b=target.getBoundingClientRect();if(!b.width||!b.height)continue;const rect=document.createElementNS(ns,'rect');for(const[k,v]of Object.entries({x:b.left-4,y:b.top-4,width:b.width+8,height:b.height+8,rx:14,fill:'black'}))rect.setAttribute(k,String(v));holes.append(rect);}
   const selectors=noCards?['.m3-canvas']:(s.points||[s.point]).filter(Boolean);
   const pointed=selectors.map(selector=>query(selector).find(n=>n.getClientRects().length)).filter(Boolean);
   const anchor=pointed[0]||query(s.anchor||'.m3-word-row')[0]||root;
   const currentTargets=new Set([root,...targets,...pointed,anchor]);for(const target of resizeTargets)if(!currentTargets.has(target)){observer.unobserve(target);resizeTargets.delete(target);}for(const target of currentTargets)if(!resizeTargets.has(target)){observer.observe(target);resizeTargets.add(target);}
-  const text=note.querySelector('p').textContent;const preferred=Math.min(innerWidth-28,Math.max(210,Math.min(430,text.length<=18?text.length*15+32:text.length<=30?340:410)));note.style.width=preferred+'px';
-  const protectedBoxes=query(s.protect||'.m3-word-row,.m3-panel button,.m3-audio-rail,.edit-undo,.m3-sequence-actions').map(e=>e.getBoundingClientRect()).filter(b=>b.width&&b.height);
+  const text=note.querySelector('p').textContent;const preferred=Math.min(innerWidth-28,Math.max(210,Math.min(430,s.lines?Math.max(...text.split('\n').map(line=>line.length))*14+40:text.length<=18?text.length*15+32:text.length<=30?340:410)));note.style.width=preferred+'px';
+  const protectedBoxes=query(s.protect||'.m3-word-row,.m3-panel button,.m3-audio-rail,.edit-undo,.m3-sequence-actions,.m3-pattern-float,.m3-beat-float').map(e=>e.getBoundingClientRect()).filter(b=>b.width&&b.height);
   if(s.regionPoint)protectedBoxes.push(...pointed.map(e=>e.getBoundingClientRect()));
   const position=placeJourneyBubble({width:innerWidth,height:innerHeight,target:anchor.getBoundingClientRect(),avoid:protectedBoxes,noteWidth:preferred,noteHeight:note.getBoundingClientRect().height,placement:s.placement});
   if(s.centered){position.left=(innerWidth-position.width)/2;position.top=(innerHeight-note.getBoundingClientRect().height)/2;}
@@ -66,18 +66,18 @@ export function mountJourneyLayer(root,{step,onAdvance,onSkip,onInteract,result=
  function dispose(){if(dead)return;dead=true;cancelAnimationFrame(frame);observer.disconnect();mutations.disconnect();for(const event of ['click','keydown','pointerdown','touchmove'])document.removeEventListener(event,gate,true);window.removeEventListener('resize',schedule);window.removeEventListener('scroll',schedule,true);layer.remove();}
  schedule();return {refresh(){cancelAnimationFrame(frame);frame=0;draw();},dispose,blocked(play,error=false){retry=play;const b=note.querySelector('[data-listen]');b.hidden=false;if(error)b.textContent='音声を再生できません。もう一度再生';schedule();},started(){note.querySelector('[data-listen]').hidden=true;}};
 }
-export function mountModeTwoJourney(root,{audio,onState}={}){
+export function mountModeTwoJourney(root,{audio,onState,dialog=()=>null}={}){
  const model=createJourneyModel();let disposed=false,completed=false;
  onState?.('started',journeyVersion);
  const update=()=>{if(model.phase==='durationFree'&&!completed){completed=true;onState?.('completed',journeyVersion);}layer.refresh();};
- const layer=mountJourneyLayer(root,{allowReplay:true,step:()=>model.step,onAdvance:()=>{if(model.advance())update();},onSkip:()=>{onState?.('skipped',journeyVersion);model.skip();dispose();}});
- const ended=()=>notify('listened');audio?.addEventListener('ended',ended);
- function notify(event){if(!disposed&&model.notify(event))update();}
+ const layer=mountJourneyLayer(root,{allowReplay:true,step:()=>({...model.step,...(dialog()?{portalNode:dialog()}: {})}),onAdvance:()=>{if(model.advance()){if(model.phase==='listen'&&heard)model.notify('listened');update();}},onSkip:()=>{onState?.('skipped',journeyVersion);model.skip();dispose();}});
+ let heard=false;const ended=()=>{heard=true;notify('listened');};audio?.addEventListener('ended',ended);
+ function notify(event){if(!disposed&&model.notify(event)){if(model.phase==='listen'&&heard)model.notify('listened');update();}}
  function dispose(){if(disposed)return;disposed=true;audio?.removeEventListener('ended',ended);layer.dispose();}
  return {notify,dispose,refresh:()=>layer.refresh(),blocked:(play,error)=>layer.blocked(play,error),started:()=>layer.started(),get phase(){return model.phase;}};
 }
-export function mountModeTwoResultJourney(root,onComplete=()=>{},{hasGroup=true}={}){
- const model=createResultJourneyModel(hasGroup);let detail=null;
- const layer=mountJourneyLayer(root,{result:true,step:()=>({...model.step,...(model.phase==='statistics'&&detail?{queryRoot:detail,portalNode:detail,highlight:['.mode2-comparison-dialog'],anchor:'header',protect:'header,[data-result-detail-close]',placement:'above'}:{})}),onAdvance:()=>{if(model.advance()){if(model.phase==='finished'){onComplete();layer.dispose();}else layer.refresh();}}});
- const dispose=()=>layer.dispose();dispose.detailOpened=d=>{if(model.opened()){detail=d;layer.refresh();}};dispose.detailClosed=()=>{if(model.closed()){detail=null;layer.refresh();}};return dispose;
+export function mountModeTwoResultJourney(root,onComplete=()=>{},{hasGroup=true,canInspect=hasGroup}={}){
+ const model=createResultJourneyModel(hasGroup,canInspect);let detail=null;
+ const layer=mountJourneyLayer(root,{result:true,step:()=>({...model.step,...(model.phase==='statistics'&&detail?{queryRoot:detail,portalNode:detail,highlight:['.mode2-comparison-dialog'],anchor:'header',protect:'header,[data-result-detail-close]',placement:'above'}:{})}),onSkip:()=>{onComplete();layer.dispose();},onAdvance:()=>{if(model.advance()){if(model.phase==='finished'){onComplete();layer.dispose();}else layer.refresh();}}});
+ const dispose=()=>layer.dispose();dispose.availability=(group,inspect)=>{model.availability(group,inspect);layer.refresh();};dispose.detailOpened=d=>{if(model.opened()){detail=d;layer.refresh();}};dispose.detailClosed=()=>{if(model.closed()){detail=null;layer.refresh();}};return dispose;
 }
