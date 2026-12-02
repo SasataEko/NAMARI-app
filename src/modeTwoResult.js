@@ -1,3 +1,4 @@
+import {loadExpressionExamples} from './data/cloudCollection.js';
 import {aggregateSnapshot} from './data/aggregateSnapshot.js';
 import {recommendModeOne} from './data/gameProgress.js';
 import {updateSurveySession} from './data/surveySession.js';
@@ -68,7 +69,7 @@ rememberComparison(studyMode,level.id,{otherAnswersAvailable:currentGroup.otherA
  compare.onclick=async()=>{
   if(!currentGroup?.count)return;rememberView();void rememberFull();const d=dialog('聞こえ方を見比べる');
   for(const [title,data]of [['みんなの聞こえ方',currentGroup],['あなたの聞こえ方',record]]){const block=el('section','mode2-compare-art'),host=el('div');block.append(el('h3','',title),host);d.append(block);await preview(host,data,{displayBase:100});if(!d.isConnected)return;}
-  const examples=currentGroup.expressionExamples||currentGroup.commonExamples||[];if(!examples.length)return;
+  const examples=await loadExpressionExamples(currentGroup);if(!d.isConnected)return;if(!examples.length)return;
   const block=el('section','mode2-all-expressions'),label=el('h3','','それぞれの聞こえ方'),art=el('div','mode2-expression-art'),navigation=el('nav'),back=el('button','outline-button','←'),forward=el('button','outline-button','→'),page=el('span');back.setAttribute('aria-label','前の表現');forward.setAttribute('aria-label','次の表現');navigation.append(back,page,forward);block.append(label,art,navigation);d.append(block);let index=0,rendering=false;
   async function draw(){if(rendering)return;rendering=true;back.disabled=forward.disabled=true;art.modeThreeSession?.dispose();const item=examples[index];page.textContent=(index+1)+' / '+examples.length+' · '+item.count+'人';await preview(art,item.answer,{displayBase:105});back.disabled=index===0;forward.disabled=index===examples.length-1;rendering=false;}
   back.onclick=()=>{if(index>0){index--;void draw();}};forward.onclick=()=>{if(index<examples.length-1){index++;void draw();}};await draw();

@@ -1,0 +1,7 @@
+packages:
+ - '.'
+allowBuilds:
+ '@firebase/util': true
+ protobufjs: true
+overrides:
+ 'cloudevents>uuid': '11.1.1'

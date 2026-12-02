@@ -15,6 +15,7 @@
     "flubber": "^0.4.2"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "5.0.2",
     "vite": "^6.4.1"
   }
 }

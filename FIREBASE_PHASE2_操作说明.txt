@@ -1,0 +1,161 @@
+NAMARI — Firebase 数据记录与 Mode2 增量统计
+2026-12-02；开发分支 dev/firestore-records-2026-12-02
+
+目前状态
+代码与本地模拟器验证已完成。尚未部署 Cloud Functions，尚未替换公开网页。
+当前公开版和研究版继续使用原来的 Google 后端，旧表格未改动。
+必须完成下述账号配置、云端验证后，才开启 VITE_RECORDS_BACKEND=firestore。
+
+一、你需要亲自完成的账号操作（不用发送密码、银行卡或私钥）
+1. Firebase 控制台 → 选择 NAMARI → 左下角「升级」→ Blaze。
+   绑定自己的结算账号。若已经是 Blaze，不用重复操作。
+2. Google Cloud → Billing／结算 → Budgets & alerts／预算和提醒。
+   建议设置相当于 5 美元的月预算，提醒 50%、90%、100%。
+   预算提醒不是自动停机，也不是绝对费用上限。
+3. Firestore 位置已确认 asia-northeast1（东京）；本项目函数默认也使用东京。
+4. Firebase → 安全 → App Check／应用检查 → 找到 NAMARI-Web → 注册。
+   选择 reCAPTCHA Enterprise。按页面链接去 Google Cloud 创建 Website 网站密钥。
+   域名填写 GitHub Pages 的主机名（只有 example.github.io，不包含 /NAMARI-app/）。
+   使用 same project namari-70ee8；本地开发需要再注册 Debug token。
+   将网站公开 site key 填到本地 .env.local 的 VITE_FIREBASE_APP_CHECK_SITE_KEY。
+   网站 site key 可以给我；私密 debug token 不要发聊天，不要提交 Git。
+   函数启用了强制 App Check。没有配置时不会放宽为公开写入。
+5. Firebase CLI 需要你在自己的浏览器登录。项目根目录运行 firebase login。
+   本机检查结果：目前没有已登录的 Firebase CLI 账号。
+   可由我打开登录流程，你只需本人完成 Google 账户登录授权。
+   本机也准备了一键启动文件：
+   C:\Users\hyz34\.codex\.chatgpt-projects\g-p-68f511d3863481918ee68f185f285ba2\outputs\firebase-login.cmd
+   在文件资源管理器中双击它即可，不要求自行安装全局 firebase 命令。
+   下文 firebase 部署命令由我在本机已安装的 CLI 中执行，不能假定普通终端已经有全局 firebase 命令。
+
+二、我将执行的部署与检查（不要求你手动编写代码）
+1. 安装 functions 的锁定依赖，运行完整测试与关卡 registry 检查。
+2. firebase deploy --only functions:namari-records,firestore --project namari-70ee8
+   部署前会自动检查素材版本并保留已经登记过的旧关卡版本。
+   如果询问 RECORDS_REGION，保持 asia-northeast1。
+3. firebase functions:artifacts:setpolicy --days 7 --location asia-northeast1 --project namari-70ee8
+   清理七天前的部署容器镜像，不删除回答数据。
+   目前没有本次新增的线上镜像，因而还没有实际执行清理。
+4. 建立 runtime/config：填写 firebase/runtime-config.example.json 的字段。
+   enabled 为 boolean true；publicVersions 与 studyVersions 为字符串数组。
+   它们是服务器版本白名单，研究版不在白名单时不会写入正式研究区。
+5. 先以 test_records 完成实际云端测试，检查 App Check、匿名认证、东京函数、断网重试。
+   部署新规则后，旧 Phase1 的浏览器直写诊断不再开放；生产数据全部通过 recordApi。
+6. 确认后才构建启用 Firebase 的公测版与新的冻结研究版；研究版界面与玩法不变。
+   现有冻结标签仍保留。仅更新 main 而不更新冻结研究来源，不会自动迁移旧研究页面。
+   此阶段没有推送或替换任何公开页面。
+
+三、本地配置
+将 .env.firebase.example 中的设置填写到 .env.local，然后重启 Vite。
+  VITE_RECORDS_BACKEND=firestore
+  VITE_FIREBASE_RECORDS_REGION=asia-northeast1
+  VITE_FIREBASE_APP_CHECK_SITE_KEY=你自己的公开网站密钥
+本地 Debug token 只能填到 .env.local，并在 App Check 控制台登记。
+不填写开关时仍使用 Google，便于分阶段验证；不要在已产生 Firebase 待发送记录后随意来回切换。
+本地 scripts/firebase-records-check.html 只展示当前 Firebase UID 和已有匿名 ID，不上传游戏回答。
+
+四、正式参加者如何识别
+普通 research 链接或 source=research 参数本身不能授权。
+研究者预先发放一次性邀请链接，服务端核对邀请、冻结版本、协议版本，再绑定匿名 Firebase UID 和既有 participant_id。
+邀请随机生成 256 bit，仅能被一个匿名账户使用，有效期十四天。
+清除浏览器身份或换设备后需要重新发放邀请／研究者重新登记，不会自动变成正式样本。
+邀请 CSV 是私密文件，保存在 .research-data 中，不可公开或提交 Git。
+未授权研究回答仍留在本机待发送，不会降级写入 public_records。
+需要反复测试时将邀请 source 设为 pilot；其原始数据进入 test_records。
+研究者可明确允许 pilot 进入展示统计，dev 始终排除。
+
+五、数据存放与含义
+study_records：服务器已授权、source=research 的正式研究记录。
+public_records：public／研究者指定的 public pilot、speaker 的记录。
+test_records：dev，以及研究版 pilot／speaker；不会当作正式研究样本。
+record_receipts：唯一 ID 与原始内容的回执；重复发送不重复写入。
+first_answers：首次接收记录的不可变指针，不覆盖第一次回答。
+survey_scopes：同一匿名 ID、会话、模式、问卷类别、篇章和问卷版本只计一次。
+display_aggregates：两个来源共享的 Mode2 展示统计；不是论文原始数据。
+mode2_display_answers：每个参与者在兼容题目中的最新有效贡献，不对玩家开放。
+study_invites／participant_access／participant_bindings：服务端授权，玩家不能自行改写。
+每条原始记录保存 payload_json 全量原始 JSON，以及 UID、既有 participant_id、source、版本、客户端与服务器时间。
+analysis 保存服务端重新计算的 Mode1 正误／完成情况、质量标记、首次回答和问卷是否计数。
+native language 只来自明确选择的 zh／ja 或原有背景字段；未回答不补填，界面语言不会被当作母语。
+原有操作时间、点击顺序、回放、Pattern、音高、节拍、重音、教程、问卷及查看统计快照都留在 payload_json。
+
+六、发送与离线
+先持久保存本地原始记录和队列，之后异步发送；不等待网络才继续游戏。
+本地保存成功不等于服务器同步成功。只有服务端事务返回相同记录 ID 的确认，才标记 synced 并移除队列。
+断网保留记录；刷新后启动时重试，恢复网络时重试，失败后采用有上限的退避。
+未授权、无效版本等配置错误保留记录，但不反复自动请求，避免无谓费用；配置修正后可从既有送信レポート重发。
+注意：清除浏览器站点数据／隐私模式关闭会丢失尚未同步的记录，这是本地保存的边界。
+如果浏览器存储满，明确报错，不伪装成已经同步。
+
+七、群体统计规则
+每个服务端绑定的匿名参与者，在同一 level_id、recording_id、level_version、交互规格中，只贡献最新有效已完成回答。
+重试相同记录 ID 不写第二条，也不再次统计；后续不同 ID 的修改保留原始记录，增量扣旧加新。
+被标记比例与 Pattern 选择比例使用独立计数／有效参与者总数，分别驱动颜色与 Morph。
+音高、重音、延长、空白拍、删拍、各字调整统计保留原来的计算规则。
+TOP3 只读有限频率桶；完整比较在点击比较按钮时按 40 条分页读取，少数表达不删除。
+没有轮询、常驻监听、定时全表扫描或 Firestore 触发器。
+Google 历史不迁移、不删除，也不自动混入 Firestore 分母。后续如需导入，需要单独审核去重，不可直接叠加旧平均值。
+未来如果要剔除已计入的回答，应通过增量维护工具处理；不要只在控制台删除原始文档，否则派生统计不会自动扣除。
+
+八、CSV 导出（仅研究者）
+导出使用本机 Google Cloud 的 Application Default Credentials，不把服务账号私钥写入项目。
+先安装 Google Cloud CLI：https://cloud.google.com/sdk/docs/install
+在终端执行 gcloud auth application-default login，用项目拥有者账号完成浏览器授权。
+然后在项目根目录分别运行：
+  node functions/scripts/owner.mjs export --project namari-70ee8 --dataset study_records
+  node functions/scripts/owner.mjs export --project namari-70ee8 --dataset public_records
+需要测试数据时用 --dataset test_records。
+CSV 自动保存至 .research-data；包含 UTF-8 BOM，可用 Excel 打开；自由文本防止被当成公式。
+原始 payload_json 与 events_json／answers_json 完整保留。问卷分析使用 survey_counted=true；不要把重复原始提交再次计分。
+study_records 与 public_records 分文件，不能为了展示共享统计而混算论文样本。
+不会向普通玩家开放导出，网页不含拥有者凭据。
+
+九、研究者工具示例
+设置白名单：
+  node functions/scripts/owner.mjs configure --project namari-70ee8 --file firebase/runtime-config.example.json
+批量生成十个私密邀请：
+  node functions/scripts/owner.mjs invites --project namari-70ee8 --count 10 --version 实际冻结研究版本号 --source research --base https://实际研究网址/
+手动授权已知 UID（可选）：
+  node functions/scripts/owner.mjs enroll --project namari-70ee8 --uid 实际FirebaseUID --file 本机填写好的授权JSON
+不要直接提交 enrollment.example.json 中的占位字符串。
+
+官方资料
+App Check：https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider
+函数访问保护：https://firebase.google.com/docs/app-check/cloud-functions
+函数镜像清理：https://firebase.google.com/docs/functions/manage-functions#clean_up_deployment_artifacts
+Firestore 计费：https://cloud.google.com/firestore/pricing
+Cloud Run 计费：https://cloud.google.com/run/pricing
+本机拥有者授权：https://cloud.google.com/docs/authentication/provide-credentials-adc
+
+
+【2026-12-02 云端部署完成后的更新】
+上述“尚未部署／CLI未登录／App Check待设置”的段落是早先准备阶段的状态，已由本节更新。
+Firebase CLI 已登录；Blaze 已启用；App Check 已登记公开站点密钥，TTL 3600 秒。
+recordApi 已部署为东京 asia-northeast1 的 Node.js 22 第二代函数。
+限制已核对：256 MiB、30秒、最大2实例、并发16、不设置常驻实例。
+安全规则与索引已部署；gcf-artifacts 已设置七天旧镜像自动清理。
+构建补齐 @google-cloud/functions-framework 5.0.5，cloudevents 的 uuid 依赖锁定到已修复的11.1.1；后端生产依赖安全审计0已知漏洞。
+
+真实云端验证（本机网络、单轮样本，不代表所有网络条件）：
+reject_missing_App_Check：通过，269 ms
+test_record_submit：通过，822 ms
+idempotent_retry：通过，120 ms
+mode1_test_submit：通过，234 ms
+mode1_survey_test_submit：通过，147 ms
+survey_retry：通过，104 ms
+owner_reads_test_payload：通过，253 ms
+anonymous_raw_read_denied：通过，83 ms
+uninvited_research_rejected：通过，106 ms
+aggregate_read：通过，107 ms
+这些写入均为source=dev且diagnostic=true，只进入test_records。没有向study_records或public_records写入假样本；群体结果仍为0，测试不进入分母。
+浏览器SDK额外确认匿名登录、App Check令牌与callable跨域调用均成功，首次组合初始化约2856ms。
+在本地诊断模拟navigator离线状态后，真实队列先保存；刷新后同一记录仍在；恢复发送847ms同步成功。该步骤没有断开用户电脑网络。
+临时诊断身份已退出；今后诊断使用独立named app，避免与正常游戏参与者绑定混用。
+本地Vite现已启用Firebase发送，source=dev；当前GitHub Pages公测／研究网页尚未切换、未推送，旧Google历史完全保留。
+本地预览：http://127.0.0.1:5175/NAMARI-app/
+本地诊断：http://127.0.0.1:5175/NAMARI-app/scripts/firebase-records-check.html
+真实研究版仍须经服务器一次性邀请／研究者授权，不能仅修改URL参数获得正式身份。
+
+生产CSV导出方法仍按上文独立数据集导出。已有Google表格历史没有自动导入Firestore展示统计，须另行审核去重后处理。
+
+真实云端CSV验证：study_records 0条；public_records 0条；test_records 4条。三份CSV均写入本机.research-data，未公开。

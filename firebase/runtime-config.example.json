@@ -1,0 +1,5 @@
+{
+ "enabled": true,
+ "publicVersions": ["2026.12.01-public-flow-v14"],
+ "studyVersions": ["2026.12.01-research-v3"]
+}

@@ -1,0 +1,8 @@
+{
+ "status": "active",
+ "studyParticipantId": "REPLACE_WITH_EXISTING_ANONYMOUS_PARTICIPANT_ID",
+ "studySource": "research",
+ "protocolVersion": "2026-12-01-oral-v1",
+ "allowedAppVersions": ["2026.12.01-research-v3"],
+ "includeInDisplay": true
+}

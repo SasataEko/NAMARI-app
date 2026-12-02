@@ -15,3 +15,9 @@ authoring-backups/
 # Frozen release checkout used only by the Pages build.
 .research-release-source/
 dist-research/
+
+# Firebase migration: local credentials and emulator logs
+functions/.env*
+!functions/.env.example
+*-debug.log
+.firebase/

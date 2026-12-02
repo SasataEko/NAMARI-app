@@ -1,35 +1,9 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAnonymousOwner(ownerUid) {
-      return request.auth != null
-        && request.auth.uid == ownerUid
-        && request.auth.token.firebase.sign_in_provider == 'anonymous';
-    }
-
-    // Phase 1 only: no game answers, questionnaires or aggregates are opened.
-    match /connectionChecks/{ownerUid}/runs/{runId} {
-      allow create: if isAnonymousOwner(ownerUid)
-        && runId.matches('^[a-zA-Z0-9-]{16,80}$')
-        && request.resource.data.keys().hasAll([
-          'ownerUid', 'schemaVersion', 'purpose', 'dataset', 'nonce', 'createdAt'
-        ])
-        && request.resource.data.keys().hasOnly([
-          'ownerUid', 'schemaVersion', 'purpose', 'dataset', 'nonce', 'createdAt'
-        ])
-        && request.resource.data.ownerUid == request.auth.uid
-        && request.resource.data.schemaVersion == 1
-        && request.resource.data.purpose == 'firebase-connection-check'
-        && request.resource.data.dataset == 'dev'
-        && request.resource.data.nonce == runId
-        && request.resource.data.createdAt is timestamp
-        && request.resource.data.createdAt == request.time;
-
-      allow get, delete: if isAnonymousOwner(ownerUid);
-      allow update, list: if false;
-    }
-
-    // Default deny. Anonymous login alone does not grant access to raw records.
+    // Phase 2: clients never access raw records, aggregates, receipts or enrollment.
+    // App Check + authenticated callable functions validate every request and use Admin SDK.
+    // Owner exports use IAM/ADC. Close the old Phase 1 diagnostic write path as well.
     match /{document=**} {
       allow read, write: if false;
     }

@@ -1,0 +1,15 @@
+{
+ "indexes": [],
+ "fieldOverrides": [
+  {"collectionGroup":"study_records","fieldPath":"payload_json","indexes":[]},
+  {"collectionGroup":"study_records","fieldPath":"analysis","indexes":[]},
+  {"collectionGroup":"public_records","fieldPath":"payload_json","indexes":[]},
+  {"collectionGroup":"public_records","fieldPath":"analysis","indexes":[]},
+  {"collectionGroup":"test_records","fieldPath":"payload_json","indexes":[]},
+  {"collectionGroup":"test_records","fieldPath":"analysis","indexes":[]},
+  {"collectionGroup":"participants","fieldPath":"totals","indexes":[]},
+  {"collectionGroup":"display_aggregates","fieldPath":"totals","indexes":[]},
+  {"collectionGroup":"display_aggregates","fieldPath":"commonExamples","indexes":[]},
+  {"collectionGroup":"expressions","fieldPath":"answer","indexes":[]}
+ ]
+}

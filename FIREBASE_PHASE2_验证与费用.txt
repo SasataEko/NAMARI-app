@@ -1,0 +1,114 @@
+NAMARI Firebase Phase 2 — 验证范围与成本模型
+2026-12-02
+
+实现与成本控制
+只导出一个 callable Cloud Function：recordApi。
+minInstances=0；maxInstances=2；concurrency=16；timeoutSeconds=30；memory=256 MiB；地区东京 asia-northeast1。
+没有 Firestore 触发器，所以原始记录、频率桶和统计更新不会再次触发函数。
+原始记录、回执、首次回答指针、最新贡献、计数器和 TOP3 在同一事务中一起提交。
+重试相同 ID 只读一个回执，不重写、不重复统计。不同内容重复用同一个 ID 会被拒绝。
+公共读取必须有 Firebase Authentication 和 App Check；数据库客户端规则默认全部拒绝。
+每个 UID 最多接受 600 条新记录／小时；相同读取 action 另有每实例 500 ms 节流。
+App Check 降低非网页恶意访问的风险，但不能保证消除所有自动化或新匿名身份滥用。
+预算告警不等于硬性费用上限；上线后应观察实际用量。
+大 JSON、分析 map、计数 map、表达内容已取消不必要的字段索引。
+函数容器镜像清理命令设为七天；需部署后实际执行，当前并无新部署镜像。
+
+读取与写入：直接从代码计算，不包含事务冲突重试
+一次新的一般记录：6 次文档读（回执、授权、运行配置、限额、首次指针、身份绑定）。
+一般记录固定 3 次写（原始记录、回执、限额），首次指针／首次身份绑定／首次公共身份另各加 1 次写。
+问卷额外 1 次作用域读取，首份问卷额外 1 次作用域写入。
+一个新 Mode2 有效回答：再读最新贡献和统计各 1 次、当前表达桶 1 次、TOP4 查询最多 4 份表达文档。
+修改为不同表达：还会多读旧表达桶 1 次。
+因此普通新 Mode2 回答通常 10～13 次文档读，修订最多约 14 次。
+TOP4 查询的索引读取按官方规则可能另产生约 1 个计费读取；估算已留余量。
+Mode2 派生写入通常额外 3 次（最新贡献、统计、表达频率桶）；换表达时最多额外 4 次，旧空桶会被删除。
+一个群体结果请求最多读取统计、授权和自己的贡献 3 份文档。
+完整比较只在玩家点击时读取表达桶，每页 40 份。没有循环扫描 raw 集合，没有实时监听或高频轮询。
+研究邀请首次绑定约 4 读、2～3 写、1 次额外函数调用／参加者。
+
+每 100 人的模型
+当前 library 中有 14 个自编 Mode1 问题、6 个 Mode2 问题；引导教程不上传试题记录。
+为保守估计，假设：
+  Mode1 母音子音 6 题每题 3 次快照（完成、关卡卡片关闭、离开）。
+  Mode1 其他 8 题每题 2 次快照（完成、离开）。
+  Mode2 6 次提交、6 次实际查看统计记录。
+  5 份问卷（Mode1 三篇章＋综合；Mode2 综合）。
+  可选：每一关均打开完整比较，额外 6 条查看事件和表达分页请求。
+  只计算一次完整体验；反馈、重玩、额外操作、失败重试与事务冲突会增加请求。
+无完整比较：约 5,700 次函数调用。
+全部打开完整比较、100 人几乎每人表达都不同：约 7,400～8,000 次函数调用。
+数据库读取约 4 万～8 万次；写入约 2.3 万～3 万次；频率桶变更可能另有少量删除。
+研究者导出时，读取数量另按导出的原始记录数计；不会由每个玩家触发导出。
+
+费用判断（USD，估算而非账单承诺）
+Firestore 免费额度：每天 50,000 次读、20,000 次写、20,000 次删，默认数据库 1 GiB，按太平洋时间日界重置。
+Cloud Run 请求计费的免费额度包含每月 200 万请求、180,000 vCPU 秒和 360,000 GiB 秒；按结算账号共享，并有地区差异。
+本项目量级通常接近免费或很少量费用。如果 100 人同一天全部完成，Firestore 写入可能略超每日免费额度。
+作为数量级示例：以官方默认 us-central1 单价（不是东京报价）$0.03/10万读、$0.09/10万写计算，8万读＋3万写即使完全不扣免费额度也只有约 $0.051。
+函数按每个请求占用 1 秒、1 vCPU＋256 MiB、8,000 次估算，使用默认示例单价且不扣免费额度约 $0.20；同地区并发通常还能共享资源。
+如果单次实际需数秒、冷启动、事务冲突或网络出口增加，费用相应增长；正式云端尚未部署，不能把模拟器耗时当作东京实测延迟。
+实际东京价格、网络出口、构建、Artifact Registry、日志与 App Check 的服务方配额应单独以控制台账单为准。
+正常 100 人完整体验的可变费用预计远低于 1 美元；不保证整个 Google Cloud 账号所有服务完全免费。
+按平均每份原始 JSON 20 KB、约 5,700 份计算，纯 payload 约 114 MB，另加文档与索引开销；真实大小需上线后观察。
+费用主要风险是异常滥用、频繁重建／保留镜像及无上限监听，而不是正常几百人的答题。
+
+本地实际验证
+1. 旧 Google 发送与回执恢复 7 项通过。
+2. 完整既有测试第一次运行：300 项，其中 299 通过、1 项为需要模拟器而跳过，失败 0。
+3. 离线队列独立验证：断网保存、模块重新加载后恢复、原 ID 重试、重复请求共享、无服务端确认不标为同步、存储失败先于网络，4 项通过。
+4. 真正 Firestore 模拟器：demo-namari-migration，127.0.0.1:8088，验证真实事务；未向 namari-70ee8 的正式集合写入假数据。
+5. 验证研究／公测／测试三类物理集合、授权版本、首次回答、问卷作用域去重、客户端伪造来源被拒、原始字段保留、共享统计。
+6. 6 名模拟参与者连续修改 24 次，包括不同 Pattern、音高、重音、长音、空白拍、删拍；每轮均与原有完整统计算法比对。
+7. 规则模拟器验证匿名客户端对 raw、授权、绑定、回执、配置及统计集合的 create/get/list/delete 全部被拒。
+8. CSV 导出有独立的拥有者 CLI；模拟器测试会实际导出 study/public/test 三份 CSV，检查内容、编码及原始 JSON。
+9. 原有网页生产构建通过。当前公开网站未部署；既有 Google 历史未动。
+10. 后端／规则最终验证 17 项通过，失败 0；三个数据集的 CSV 均通过真实文件导出检查。
+11. 后端运行依赖更新到 firebase-admin 14.5.1、firebase-functions 7.4.0（支持 Node 22）；生产依赖审计 0 项已知漏洞。
+12. Phase1 的诊断写入口在新规则中也已关闭，避免绕开 callable 的 App Check／限额保护。
+
+尚需完成的云端验证
+Firebase CLI 本机还未登录；Blaze、App Check site key／本地 debug token 尚待账号拥有者完成。
+因此当前结果是本地模拟器／代码验证，尚不能声称真实云函数写入、App Check 验证或线上首次冷启动延迟已通过。
+部署后会先用 dev/test 数据验证，再切换公测与新的冻结研究版。
+没有将测试数据转为正式研究数据，也没有删除原始数据。
+
+价格与配置出处（官方）
+https://cloud.google.com/firestore/pricing
+https://cloud.google.com/run/pricing
+https://firebase.google.com/pricing
+https://firebase.google.com/docs/functions/manage-functions
+https://firebase.google.com/docs/app-check/cloud-functions
+
+
+【2026-12-02 云端部署完成后的更新】
+上述“尚未部署／CLI未登录／App Check待设置”的段落是早先准备阶段的状态，已由本节更新。
+Firebase CLI 已登录；Blaze 已启用；App Check 已登记公开站点密钥，TTL 3600 秒。
+recordApi 已部署为东京 asia-northeast1 的 Node.js 22 第二代函数。
+限制已核对：256 MiB、30秒、最大2实例、并发16、不设置常驻实例。
+安全规则与索引已部署；gcf-artifacts 已设置七天旧镜像自动清理。
+构建补齐 @google-cloud/functions-framework 5.0.5，cloudevents 的 uuid 依赖锁定到已修复的11.1.1；后端生产依赖安全审计0已知漏洞。
+
+真实云端验证（本机网络、单轮样本，不代表所有网络条件）：
+reject_missing_App_Check：通过，269 ms
+test_record_submit：通过，822 ms
+idempotent_retry：通过，120 ms
+mode1_test_submit：通过，234 ms
+mode1_survey_test_submit：通过，147 ms
+survey_retry：通过，104 ms
+owner_reads_test_payload：通过，253 ms
+anonymous_raw_read_denied：通过，83 ms
+uninvited_research_rejected：通过，106 ms
+aggregate_read：通过，107 ms
+这些写入均为source=dev且diagnostic=true，只进入test_records。没有向study_records或public_records写入假样本；群体结果仍为0，测试不进入分母。
+浏览器SDK额外确认匿名登录、App Check令牌与callable跨域调用均成功，首次组合初始化约2856ms。
+在本地诊断模拟navigator离线状态后，真实队列先保存；刷新后同一记录仍在；恢复发送847ms同步成功。该步骤没有断开用户电脑网络。
+临时诊断身份已退出；今后诊断使用独立named app，避免与正常游戏参与者绑定混用。
+本地Vite现已启用Firebase发送，source=dev；当前GitHub Pages公测／研究网页尚未切换、未推送，旧Google历史完全保留。
+本地预览：http://127.0.0.1:5175/NAMARI-app/
+本地诊断：http://127.0.0.1:5175/NAMARI-app/scripts/firebase-records-check.html
+真实研究版仍须经服务器一次性邀请／研究者授权，不能仅修改URL参数获得正式身份。
+
+生产CSV导出方法仍按上文独立数据集导出。已有Google表格历史没有自动导入Firestore展示统计，须另行审核去重后处理。
+
+真实云端CSV验证：study_records 0条；public_records 0条；test_records 4条。三份CSV均写入本机.research-data，未公开。
