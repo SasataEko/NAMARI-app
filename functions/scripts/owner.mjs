@@ -10,11 +10,12 @@ const args=process.argv.slice(2),action=args.shift(),option=k=>args[args.indexOf
 const project=option('--project'),emulator=process.env.FIRESTORE_EMULATOR_HOST==='127.0.0.1:8088'&&project==='demo-namari-migration';if(project!=='namari-70ee8'&&!emulator)throw Error('Pass --project namari-70ee8 explicitly (isolated emulator project is test-only).');
 initializeApp({projectId:project,...emulator?{}:{credential:applicationDefault()}});const db=getFirestore();
 if(action==='invites'){
- const count=Number(option('--count')),version=option('--version'),source=option('--source')||'research',base=option('--base');
+ const count=Number(option('--count')),version=option('--version'),source=option('--source')||'research',base=option('--base'),shared=args.includes('--shared');
+ if(shared&&(source!=='research'||count!==1))throw Error('Shared research link requires --source research --count 1');
  if(!Number.isInteger(count)||count<1||count>300||!version||!['research','pilot'].includes(source)||!/^https:\/\//.test(base||''))throw Error('Specify --count 1..300 --version APPROVED_VERSION --source research|pilot --base HTTPS_RESEARCH_LINK');
  const batch=db.batch(),rows=['invite_number,source,expires_at,private_link'],expires=new Date(Date.now()+14*86400000).toISOString();
- for(let n=1;n<=count;n++){const token=randomBytes(32).toString('hex'),url=new URL(base);url.searchParams.set('study_invite',token);batch.create(db.doc('study_invites/'+hash(token)),{source,allowedAppVersions:[version],protocolVersion:'2026-12-01-oral-v1',expires_at:expires,includeInDisplay:source==='research'});rows.push([n,source,expires,url.href].join(','));}
- fs.mkdirSync('.research-data',{recursive:true});const output=path.resolve('.research-data','private-invites-'+Date.now()+'.csv');await batch.commit();fs.writeFileSync(output,'\uFEFF'+rows.join('\r\n'));console.log('Private one-use links saved locally: '+output+' (never commit or publish this file)');
+ for(let n=1;n<=count;n++){const token=randomBytes(32).toString('hex'),url=new URL(base);url.searchParams.set('study_invite',token);batch.create(db.doc('study_invites/'+hash(token)),{source,shared,allowedAppVersions:[version],protocolVersion:'2026-12-01-oral-v1',expires_at:expires,includeInDisplay:source==='research'});rows.push([n,source,expires,url.href].join(','));}
+ fs.mkdirSync('.research-data',{recursive:true});const output=path.resolve('.research-data','private-invites-'+Date.now()+'.csv');await batch.commit();fs.writeFileSync(output,'\uFEFF'+rows.join('\r\n'));console.log('Private '+(shared?'shared research':'one-use')+' links saved locally: '+output+' (never commit or publish this file)');
 }else if(action==='export'){
  const dataset=option('--dataset');if(!['study_records','public_records','test_records','legacy_public_mode2_records','legacy_study_mode2_records'].includes(dataset))throw Error('Choose one dataset.');
  const out=path.resolve('.research-data',dataset+'-'+new Date().toISOString().replaceAll(':','-')+'.csv');fs.mkdirSync(path.dirname(out),{recursive:true});

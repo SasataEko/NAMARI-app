@@ -15,11 +15,18 @@ export function createService(db,{clock=()=>Date.now()}={}){
    const ref=doc('study_invites/'+hash(invite)),accessRef=doc('participant_access/'+uid),bind=doc('participant_bindings/'+hash(['research',participantId]));
    const [i,a,c,b]=await Promise.all([tx.get(ref),tx.get(accessRef),tx.get(doc('runtime/config')),tx.get(bind)]);
    const invitation=i.data(),access=a.data()||{};
-   if(!invitation||invitation.disabled||!['research','pilot'].includes(invitation.source)||Date.parse(invitation.expires_at)<clock()||!invitation.allowedAppVersions?.includes(appVersion)||!c.data()?.studyVersions?.includes(appVersion)||!c.data()?.enabled)fail('INVALID_OR_EXPIRED_INVITE');
-   if(invitation.used_by&&invitation.used_by!==uid||b.exists&&b.data().owner_uid!==uid||access.studyParticipantId&&access.studyParticipantId!==participantId)fail('INVITE_ALREADY_USED');
+   if(!invitation||invitation.disabled||!['research','pilot'].includes(invitation.source)||!Number.isFinite(Date.parse(invitation.expires_at))||Date.parse(invitation.expires_at)<=clock()||!invitation.allowedAppVersions?.includes(appVersion)||!c.data()?.studyVersions?.includes(appVersion)||!c.data()?.enabled)fail('INVALID_OR_EXPIRED_INVITE');
+   const shared=invitation.shared===true&&invitation.source==='research';
+   if(invitation.shared===true&&!shared)fail('INVALID_INVITE_TYPE');
+   if((!shared&&invitation.used_by&&invitation.used_by!==uid)||(b.exists&&b.data().owner_uid!==uid)||(access.studyParticipantId&&access.studyParticipantId!==participantId))fail('INVITE_ALREADY_USED');
+   // Opening the common link must not promote a known developer/pilot to a formal sample.
+   if(shared&&access.status==='active'&&access.studySource==='pilot')return {enrolled:true,source:'pilot'};
+   if(shared&&access.status==='active'&&access.enrollmentId===ref.id&&access.allowedAppVersions?.includes(appVersion))return {enrolled:true};
    if(invitation.used_by===uid&&access.status==='active')return {enrolled:true};
    const at=new Date(clock()).toISOString();tx.set(accessRef,{...access,status:'active',studyParticipantId:participantId,studySource:invitation.source,protocolVersion:invitation.protocolVersion,allowedAppVersions:invitation.allowedAppVersions,includeInDisplay:invitation.includeInDisplay===true,enrollmentId:ref.id,enrolled_at:at});
-   if(!b.exists)tx.create(bind,{owner_uid:uid});tx.set(ref,{used_by:uid,used_at:at},{merge:true});return {enrolled:true};
+   if(!b.exists)tx.create(bind,{owner_uid:uid});
+   // A shared link is read-only during enrollment: ten arrivals do not contend on one counter.
+   if(!shared)tx.set(ref,{used_by:uid,used_at:at},{merge:true});return {enrolled:true};
   });
  }
  async function submit(uid,input){

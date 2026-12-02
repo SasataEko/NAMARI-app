@@ -64,6 +64,21 @@ test('Firestore migration integration (isolated emulator only)',{skip:!process.e
   await assert.rejects(()=>service.enroll('unknown-owner',{invite:'b'.repeat(64),participantId:randomUUID(),appVersion:'study-fixture-v1'}),/INVALID_OR_EXPIRED_INVITE/);
   assert.equal((await db.doc('participant_access/invited-owner').get()).data().studyParticipantId,participantId);
  });
+ await t.test('ten browsers share one research link concurrently, keep separate identities and count each answer once',async()=>{
+  const invite='c'.repeat(64),ref=db.doc('study_invites/'+hash(invite)),lev=registries.mode2.filter(x=>x.levelId!==l.levelId).at(-1),people=Array.from({length:10},()=>({uid:'shared-'+randomUUID(),participantId:randomUUID()}));
+  const invitation={source:'research',shared:true,allowedAppVersions:['study-fixture-v1'],protocolVersion:'oral-fixture',expires_at:new Date(Date.now()+60000).toISOString(),includeInDisplay:true};await ref.set(invitation);
+  const enrolled=await Promise.all(people.map(x=>service.enroll(x.uid,{invite,participantId:x.participantId,appVersion:'study-fixture-v1'})));assert.equal(enrolled.filter(x=>x.enrolled).length,10);assert.deepEqual((await ref.get()).data(),invitation);
+  const answers=people.map(x=>({...base(),participantId:x.participantId,collectionChannel:'research',source:'research',studyMode:'research',app_version:'study-fixture-v1',protocol_version:'oral-fixture',levelId:lev.levelId,recordingId:lev.recordingId,levelVersion:lev.levelVersion,noticed:lev.characters.map(()=>false),pattern:lev.characters.map(()=>null),pitch:lev.defaultAccent,beats:lev.characters.map(()=>1),blanks:lev.characters.slice(1).map(()=>false)}));
+  await Promise.all(answers.map((p,i)=>service.submit(people[i].uid,p)));assert.equal((await service.aggregate(people[0].uid,answers[0])).count,10);
+  const retries=await Promise.all(answers.map((p,i)=>service.submit(people[i].uid,p)));assert.ok(retries.every(r=>r.duplicate));assert.equal((await service.aggregate(people[0].uid,answers[0])).count,10);
+  const saved=await Promise.all(people.map(x=>db.doc('participant_access/'+x.uid).get()));assert.equal(new Set(saved.map(x=>x.data().studyParticipantId)).size,10);assert.ok(saved.every(x=>x.data().studySource==='research'));
+  await ref.set({disabled:true},{merge:true});await assert.rejects(()=>service.enroll('new-after-disable',{invite,participantId:randomUUID(),appVersion:'study-fixture-v1'}),/INVALID_OR_EXPIRED_INVITE/);
+ });
+ await t.test('a common research link never promotes a known pilot to a formal sample',async()=>{
+  const invite='d'.repeat(64),participantId=randomUUID();await db.doc('study_invites/'+hash(invite)).set({source:'research',shared:true,allowedAppVersions:['study-fixture-v1'],protocolVersion:'oral-fixture',expires_at:new Date(Date.now()+60000).toISOString(),includeInDisplay:true});
+  const access={status:'active',studySource:'pilot',studyParticipantId:participantId,allowedAppVersions:['study-fixture-v1'],protocolVersion:'oral-fixture',includeInDisplay:false,enrollmentId:'original-pilot'};await db.doc('participant_access/pilot-shared-check').set(access);await db.doc('participant_bindings/'+hash(['research',participantId])).set({owner_uid:'pilot-shared-check'});
+  assert.equal((await service.enroll('pilot-shared-check',{invite,participantId,appVersion:'study-fixture-v1'})).source,'pilot');assert.deepEqual((await db.doc('participant_access/pilot-shared-check').get()).data(),access);
+ });
  await t.test('actual owner CLI exports separate CSV files for all three datasets',async()=>{
   assert.ok(csvHeader().startsWith('\uFEFF'));assert.equal(csvRow(raw).length,columns.length);assert.ok(csvRow(raw).join(',').includes('audioReplayCount'));
   for(const dataset of ['study_records','public_records','test_records']){const result=JSON.parse(execFileSync(process.execPath,[fileURLToPath(new URL('../scripts/owner.mjs',import.meta.url)),'export','--project',projectId,'--dataset',dataset],{encoding:'utf8',env:process.env}));const text=fs.readFileSync(result.path,'utf8');assert.ok(result.rows>0);assert.ok(text.includes('payload_json'));assert.ok(text.startsWith('\uFEFF'));if(dataset==='public_records')assert.ok(text.includes("'=test"));}
