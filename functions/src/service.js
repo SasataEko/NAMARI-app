@@ -3,6 +3,10 @@ import {randomUUID} from 'node:crypto';
 import {normalizePayload,canonical,hash,destination,firstKey,surveyKey,levelKey,voterKey,explicitBackground,sumTree,meanTree,fail} from './contract.js';
 import {validateRecord,eligible,contribution} from './legacyContract.js';
 
+function presentAggregate(data,q){const lk=levelKey(q),n=data?.count||0,includesViewer=false,g=meanTree(data?.totals||{},n);
+  return {...g,positionStats:data?.totals?.positionStats||[],fieldCoverage:data?.totals?.fieldCoverage||{core:0,emphasis:0,completeExpressions:0},count:n,participantCount:n,suppressed:!n,includesViewer,otherAnswersAvailable:n>0,source:'firestore',aggregation:'mean',aggregationPolicy:'submission_pool_v3',sharedStatsVersion:1,positionStatsVersion:1,visualStatsVersion:1,interactionVersion:'mode2-make-v1',aggregationScope:'public_and_research',compatibilityVersion:'exact-level-and-visual-v2',snapshotId:data?.snapshotId||randomUUID(),computedAt:data?.computedAt||new Date().toISOString(),levelId:q.levelId,recordingId:q.recordingId,levelVersion:q.levelVersion,datasetCounts:data?.datasetCounts||{public:0,research:0},features:(g.noticedRates||[]).map(()=>null),pattern:(g.noticedRates||[]).map(()=>null),noticed:(g.noticedRates||[]).map(v=>v>0),noticedCounts:data?.totals?.noticedRates||[],unspecifiedCounts:data?.totals?.unspecifiedRates||[],patternCounts:data?.totals?.featureRates||[],intensity:(g.featureRates||[]).map(r=>Object.values(r).reduce((a,b)=>a+b,0)),emphasisCount:data?.totals?.fieldCoverage?.emphasis||0,emphasisRates:meanTree(data?.totals?.emphasisRates||{},data?.totals?.fieldCoverage?.emphasis||0),commonExamples:data?.commonExamples||[],expressionsKey:lk};
+ }
+
 export function createService(db,{clock=()=>Date.now()}={}){
  const doc=path=>db.doc(path);
  async function enroll(uid,{invite,participantId,appVersion}){
@@ -24,7 +28,7 @@ export function createService(db,{clock=()=>Date.now()}={}){
    const previous=await tx.get(receipt);
    if(previous.exists){const r=previous.data();if(r.owner_uid!==uid||r.payload_hash!==digest)fail('RECORD_ID_CONFLICT');return {status:'synced',recordId:p.id,dataset:r.dataset,receivedAt:r.received_at,duplicate:true};}
    const [a,c,limit]=await Promise.all([tx.get(doc('participant_access/'+uid)),tx.get(doc('runtime/config')),tx.get(doc('api_limits/'+uid))]);
-   const access=a.data()||{},target=destination(p,access,c.data());
+   const access=a.data()||{},target={...destination(p,access,c.data()),submissionBased:true};
    const window=Math.floor(clock()/3600000),priorLimit=limit.data(),used=priorLimit?.window===window?priorLimit.count:0;if(used>=600)fail('RATE_LIMITED');
    const first=doc('first_answers/'+firstKey(p,target)),scope=surveyKey(p,target),scopeRef=scope?doc('survey_scopes/'+scope):null,bindingRef=doc('participant_bindings/'+hash([target.channel,p.participantId]));
    const [firstSnap,surveySnap,binding]=await Promise.all([tx.get(first),scopeRef?tx.get(scopeRef):Promise.resolve(null),tx.get(bindingRef)]);
@@ -35,6 +39,7 @@ export function createService(db,{clock=()=>Date.now()}={}){
    // Every read precedes every write. A retry either commits all counters or none.
    const analysis={...validated.analysis,display_eligible:display,display_eligibility_version:'firestore-delta-v1',language_background:explicitBackground(p),japanese_learning_experience:p.japanese_learning_experience??null,first_submission_id:firstId,is_first_submission:firstId===p.id,survey_counted:scope? !surveySnap.exists:null};
    const envelope={schema_version:1,record_id:p.id,record_type:validated.type,owner_uid:uid,participant_id:p.participantId,source:target.source,source_basis:'server-enrollment-v1',enrollment_id:target.channel==='research'?access.enrollmentId||null:null,client_reported_source:p.source??null,collection_channel:target.channel,app_version:p.app_version,session_id:p.session_id??null,level_id:p.levelId??null,recording_id:p.recordingId??null,level_version:p.levelVersion??null,client_created_at:p.createdAt||p.submitted_at,server_received_at:receivedAt,payload_json:canonical(p),analysis};
+   if(change){envelope.comparison_snapshot=presentAggregate(change.before,p);envelope.comparison_snapshot.excludedSubmissionId=p.id;envelope.comparison_snapshot.comparisonPolicy='exclude_current_submission_v1';envelope.display_expression_id=change.value.expression_id;envelope.display_aggregation_key=lk;}
    tx.create(doc(target.dataset+'/'+p.id),envelope);
    tx.create(receipt,{owner_uid:uid,payload_hash:digest,dataset:target.dataset,received_at:receivedAt});
    if(!binding.exists)tx.create(bindingRef,{owner_uid:uid});
@@ -46,18 +51,26 @@ export function createService(db,{clock=()=>Date.now()}={}){
    return {status:'synced',recordId:p.id,dataset:target.dataset,receivedAt,firstSubmissionId:firstId};
   });
  }
- async function aggregate(uid,q){
-  const lk=levelKey(q),[s,a]=await Promise.all([doc('display_aggregates/'+lk).get(),doc('participant_access/'+uid).get()]);
-  const data=s.data(),access=a.data()||{},participant=q.collectionChannel==='research'?access.studyParticipantId:access.publicParticipantId;
-  const viewer=participant?await doc('mode2_display_answers/'+lk+'/participants/'+voterKey({participantId:participant},{channel:q.collectionChannel})).get():null;
-  const n=data?.count||0,includesViewer=!!viewer?.exists,g=meanTree(data?.totals||{},n);
-  return {...g,positionStats:data?.totals?.positionStats||[],fieldCoverage:data?.totals?.fieldCoverage||{core:0,emphasis:0,completeExpressions:0},count:n,participantCount:n,suppressed:!n,includesViewer,otherAnswersAvailable:n>Number(includesViewer),source:'firestore',aggregation:'mean',aggregationPolicy:'latest_completed_participant_v2',sharedStatsVersion:1,positionStatsVersion:1,visualStatsVersion:1,interactionVersion:'mode2-make-v1',aggregationScope:'public_and_research',compatibilityVersion:'exact-level-and-visual-v2',snapshotId:data?.snapshotId||randomUUID(),computedAt:data?.computedAt||new Date(clock()).toISOString(),levelId:q.levelId,recordingId:q.recordingId,levelVersion:q.levelVersion,datasetCounts:data?.datasetCounts||{public:0,research:0},features:(g.noticedRates||[]).map(()=>null),pattern:(g.noticedRates||[]).map(()=>null),noticed:(g.noticedRates||[]).map(v=>v>0),noticedCounts:data?.totals?.noticedRates||[],unspecifiedCounts:data?.totals?.unspecifiedRates||[],patternCounts:data?.totals?.featureRates||[],intensity:(g.featureRates||[]).map(r=>Object.values(r).reduce((a,b)=>a+b,0)),emphasisCount:data?.totals?.fieldCoverage?.emphasis||0,emphasisRates:meanTree(data?.totals?.emphasisRates||{},data?.totals?.fieldCoverage?.emphasis||0),commonExamples:data?.commonExamples||[],expressionsKey:lk};
+ async function ownExcluded(uid,id,key){
+  if(!id)return null;if(!/^[a-zA-Z0-9-]{16,80}$/.test(id))fail('INVALID_SUBMISSION_ID');
+  const r=await doc('record_receipts/'+id).get();if(!r.exists)return null;
+  if(r.data().owner_uid!==uid)fail('EXCLUSION_OWNER_REQUIRED');
+  const raw=await doc(r.data().dataset+'/'+id).get(),value=raw.data();
+  if(value?.display_aggregation_key&&value.display_aggregation_key!==key)fail('EXCLUSION_LEVEL_MISMATCH');
+  return value;
  }
- async function expressions(q){
+ async function aggregate(uid,q){
+  const lk=levelKey(q),excluded=await ownExcluded(uid,q.excludeSubmissionId,lk);
+  const saved=excluded?.comparison_snapshot;
+  const result=saved?{...saved}:presentAggregate((await doc('display_aggregates/'+lk).get()).data(),q);
+  return {...result,comparisonPolicy:'exclude_current_submission_v1',excludedSubmissionId:q.excludeSubmissionId||null,includesCurrentSubmission:false,otherAnswersAvailable:result.count>0};
+ }
+ async function expressions(q,uid){
   if(!/^[a-f0-9]{64}$/.test(q.key||''))fail('INVALID_AGGREGATE_KEY');
+  const excluded=await ownExcluded(uid,q.excludeSubmissionId,q.key);
   let query=db.collection('display_aggregates/'+q.key+'/expressions').orderBy('__name__').limit(40);
   if(q.after){if(!/^[a-f0-9]{64}$/.test(q.after))fail('INVALID_CURSOR');query=query.startAfter(q.after);}
-  const result=await query.get();return {items:result.docs.map(d=>d.data()),after:result.size===40?result.docs.at(-1).id:null};
+  const result=await query.get();return {items:result.docs.map(d=>({...d.data(),count:d.data().count-Number(d.id===excluded?.display_expression_id)})).filter(x=>x.count>0),after:result.size===40?result.docs.at(-1).id:null};
  }
  async function importLegacy({payload,source,channel,spreadsheetId,sheetRow,originalRow,originalPayloadJson,originalReceivedAt,sourceMetadata}){
   const p=normalizePayload(payload),validated=validateRecord(p),target={display:true,source,channel},display=eligible(p,target,validated);

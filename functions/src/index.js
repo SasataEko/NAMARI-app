@@ -15,7 +15,7 @@ export const recordApi=onCall({region,minInstances:0,maxInstances:2,concurrency:
   if(action==='submit')return await service.submit(uid,data.record);
   if(action==='enroll')return await service.enroll(uid,data);
   if(action==='aggregate')return await service.aggregate(uid,data);
-  if(action==='expressions')return await service.expressions(data);
+  if(action==='expressions')return await service.expressions(data,uid);
   throw new HttpsError('invalid-argument','UNKNOWN_ACTION');
  }catch(e){if(e instanceof HttpsError)throw e;const code=e.code||e.message;throw new HttpsError(code==='RESEARCH_ENROLLMENT_REQUIRED'?'permission-denied':code==='RATE_LIMITED'?'resource-exhausted':'failed-precondition',String(code).slice(0,120));}
 });

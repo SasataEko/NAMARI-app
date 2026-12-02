@@ -31,17 +31,18 @@ async function enrollIfInvited(record){
  const r=await api({action:'enroll',invite,participantId:record.participantId,appVersion:record.app_version});if(r.enrolled){enrolled=true;localStorage.removeItem(key);}
 }
 function reschedule(error){clearTimeout(retryTimer);if(/permission-denied|failed-precondition/.test(error?.code||'')||/CONFIGURATION_REQUIRED/.test(error?.message||''))return;const rows=readQueue().filter(own);if(!rows.length||navigator.onLine===false)return;retryTimer=setTimeout(()=>void retryFirestorePending(),Math.min(300000,5000*3**Math.min(failures++,4)));}
-export async function queueFirestore(record,level){
+export async function queueFirestore(record,level,{beforeSend}={}){
  if(record.visualExperiment||record.local_only||level?.tutorial)return {status:'local'};
  // Durable save occurs before authentication, configuration fetches, or network I/O.
  const rows=readQueue(),existing=rows.find(r=>r.id===record.id);
  if(!existing){rows.push({...record,storageBackend:'firestore',_deliveryLevel:{id:level?.id||record.levelId,recordingId:record.recordingId},levelVersion:record.levelVersion||null});write(rows);rememberDelivery(record,'pending');}
- return sendFirestore(record.id);
+ return sendFirestore(record.id,{beforeSend});
 }
-export function sendFirestore(id){
+export function sendFirestore(id,{beforeSend}={}){
  if(jobs.has(id))return jobs.get(id);
  const job=(async()=>{
   let record=readQueue().find(r=>r.id===id);if(!record)return {status:'synced'};
+  if(beforeSend)await beforeSend();
   if(globalThis.navigator?.onLine===false)throw Error('OFFLINE_LOCAL_SAVE_COMPLETE');
   if(!record.levelVersion){record=record.schemaType==='study_event'?{...record,levelVersion:record.levelId? (await attachLevelVersion(record,{id:record.levelId})).levelVersion:record.app_version}:await attachLevelVersion(record,record._deliveryLevel);write(readQueue().map(r=>r.id===id?record:r));}
   const payload={...record};delete payload._deliveryLevel;delete payload.sync;
@@ -52,9 +53,9 @@ export function sendFirestore(id){
  })().catch(e=>{const record=readQueue().find(r=>r.id===id);if(record)rememberDelivery(record,'pending',e.message);reschedule(e);throw e;}).finally(()=>jobs.delete(id));jobs.set(id,job);return job;
 }
 export async function retryFirestorePending(){let n=0;for(const r of readQueue().filter(r=>own(r)&&channelForRecord(r)===currentCollectionContext().collectionChannel)){try{if((await sendFirestore(r.id)).status==='synced')n++;}catch{break;}}return n;}
-export async function firestoreAggregate(level){const versioned=await attachLevelVersion({recordingId:level.recordingId||`${level.id}-recording-v1`},level);return api({action:'aggregate',levelId:level.id,recordingId:versioned.recordingId,levelVersion:versioned.levelVersion,collectionChannel:currentCollectionContext().collectionChannel});}
+export async function firestoreAggregate(level,options={}){const versioned=await attachLevelVersion({recordingId:level.recordingId||`${level.id}-recording-v1`},level);return api({action:'aggregate',levelId:level.id,recordingId:versioned.recordingId,levelVersion:versioned.levelVersion,collectionChannel:currentCollectionContext().collectionChannel,excludeSubmissionId:options.excludeSubmissionId||null});}
 export async function allFirestoreExpressions(group){
- let after=null,items=[];do{const page=await api({action:'expressions',key:group.expressionsKey,after});items.push(...page.items);after=page.after;if(after)await new Promise(r=>setTimeout(r,510));}while(after);
+ let after=null,items=[];do{const page=await api({action:'expressions',key:group.expressionsKey,after,excludeSubmissionId:group.excludedSubmissionId||null});items.push(...page.items);after=page.after;if(after)await new Promise(r=>setTimeout(r,510));}while(after);
  return items.map(x=>({...x,share:group.count?x.count/group.count:0}));
 }
 if(firestoreEnabled()&&typeof window!=='undefined'){

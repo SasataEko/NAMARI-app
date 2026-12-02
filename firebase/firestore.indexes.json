@@ -100,6 +100,21 @@
       "collectionGroup": "legacy_study_mode2_records",
       "fieldPath": "migration",
       "indexes": []
+    },
+    {
+      "collectionGroup": "study_records",
+      "fieldPath": "comparison_snapshot",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "public_records",
+      "fieldPath": "comparison_snapshot",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "test_records",
+      "fieldPath": "comparison_snapshot",
+      "indexes": []
     }
   ]
 }

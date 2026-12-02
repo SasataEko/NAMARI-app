@@ -251,15 +251,3 @@ test('owner-mapped research pilot records remain traceable and excluded from for
  const p={...record(c),collectionChannel:'research',source:'research',app_version:'v3',participation_method:'oral_explanation',protocol_version:'2026-12-01-oral-v1'};sheets.get('SourceAssignments').appendRow([p.participantId,'pilot','','','now','owner_confirmed','','']);c.save_({response:p,participantKey:crypto.randomUUID()});
  const saved=JSON.parse(sheets.get('Raw').data[1][15]);assert.equal(saved.source,'pilot');assert.equal(saved.reported_source,'research');assert.equal(sheets.get('SubmissionMetadata').data[1][6],'pilot');assert.equal(c.stats_(p).count,0);assert.equal(c.receiptBatch_([{id:p.id}])[p.id].received,true);
 });
-
-test('research pilot contributes to shared display, including future answers, but not formal analysis',()=>{
- const pub=server(),formal=server(),set=(s,k,v)=>s.c.PropertiesService.getScriptProperties().setProperty(k,v);
- for(const s of [pub,formal]){set(s,'SPREADSHEET_ID',s===pub?'public-book':'research-book');set(s,'PUBLIC_SPREADSHEET_ID','public-book');set(s,'RESEARCH_SPREADSHEET_ID','research-book');set(s,'MODE2_SHARED_ENABLED','true');set(s,'SHARED_RESEARCH_CONSENT_VERSION','test-approved-v1');s.c.SpreadsheetApp.openById=id=>id==='public-book'?pub.ss:formal.ss;}
- set(formal,'COLLECTION_CHANNEL','research');set(formal,'FROZEN_APP_VERSION','test-app');
- const p={...record(pub.c,crypto.randomUUID(),'test'),collectionChannel:'public',source:'public',app_version:'public-v2'};pub.c.save_({response:p,participantKey:crypto.randomUUID()});
- const pilot={...record(formal.c),collectionChannel:'research',source:'research'},key=crypto.randomUUID();formal.sheets.get('SourceAssignments').appendRow([pilot.participantId,'pilot','','','now','owner_confirmed','','']);formal.c.save_({response:pilot,participantKey:key});
- assert.equal(pub.c.stats_(p).count,2);assert.equal(formal.c.stats_(pilot).count,2);assert.equal(formal.c.stats_(pilot).datasetCounts.research,1);const stored=JSON.parse(formal.sheets.get('Raw').data.at(-1)[15]);assert.equal(stored.source,'pilot');assert.equal(formal.c.hasResearchConsent_(stored),false);
- const later={...pilot,id:crypto.randomUUID(),createdAt:new Date(Date.parse(pilot.createdAt)+1000).toISOString(),noticed:pilot.noticed.map(()=>false),pattern:pilot.pattern.map(()=>null)};formal.c.save_({response:later,participantKey:key});assert.equal(pub.c.stats_(p).count,2);assert.equal(pub.c.stats_(p).noticedRates[0],.5);
- const fresh={...record(formal.c),collectionChannel:'research',source:'research'};formal.c.save_({response:fresh,participantKey:crypto.randomUUID()});assert.equal(pub.c.stats_(p).count,3);assert.equal(formal.c.stats_(pilot).count,3);
- const developer={...record(formal.c),collectionChannel:'research',source:'research'};formal.sheets.get('SourceAssignments').appendRow([developer.participantId,'dev','','','now','owner_confirmed','','']);formal.c.save_({response:developer,participantKey:crypto.randomUUID()});assert.equal(pub.c.stats_(p).count,3);
-});

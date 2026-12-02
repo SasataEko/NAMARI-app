@@ -27,24 +27,30 @@ test('Firestore migration integration (isolated emulator only)',{skip:!process.e
   assert.equal((await service.aggregate(uid,first)).count,1);
   await assert.rejects(()=>service.submit(uid,{...first,noticed:first.noticed.map(()=>true)}),/RECORD_ID_CONFLICT/);
  });
- await t.test('latest revision replaces only that participant; marked and Pattern ratios independent',async()=>{
+ await t.test('each new submission counts independently; marked and Pattern ratios remain independent',async()=>{
   const next={...base(),createdAt:new Date(Date.now()+1000).toISOString()};next.noticed[0]=true;next.pattern[0]=l.characters[0].patterns[0];
-  await service.submit(uid,next);const g=await service.aggregate(uid,next);assert.equal(g.count,1);assert.equal(g.noticedRates[0],1);assert.equal(g.featureRates[0][next.pattern[0]],1);assert.equal((await db.doc('public_records/'+next.id).get()).data().analysis.first_submission_id,first.id);
-  const stale={...first,id:randomUUID()};await service.submit(uid,stale);assert.equal((await service.aggregate(uid,stale)).noticedRates[0],1);
+  await service.submit(uid,next);const g=await service.aggregate(uid,next);assert.equal(g.count,2);assert.equal(g.noticedRates[0],.5);assert.equal(g.featureRates[0][next.pattern[0]],.5);assert.equal((await db.doc('public_records/'+next.id).get()).data().analysis.first_submission_id,first.id);
+  const stale={...first,id:randomUUID()};await service.submit(uid,stale);assert.equal((await service.aggregate(uid,stale)).noticedRates[0],1/3);
  });
  await t.test('second participant with no selected Pattern, positions/Accent/Mora match existing contract',async()=>{
   const p={...base(),participantId:randomUUID()};p.noticed[0]=true;p.pitch=p.pitch.map((v,i)=>i===0?(v==='low'?'high':'low'):v);p.beats[0]=2;p.emphasis=['base:0'];
-  await service.submit('second-'+randomUUID(),p);const g=await service.aggregate(uid,p);assert.equal(g.count,2);assert.equal(g.unspecifiedRates[0],.5);assert.equal(g.noticedRates[0],1);assert.equal(Object.values(g.featureRates[0]).reduce((a,b)=>a+b),.5);assert.equal(g.positionStats[0].long,1);assert.equal(g.positionStats[0].pitch,1);assert.equal(g.emphasisRates['base:0'].first,.5);assert.equal(g.commonExamples.length,2);
+  await service.submit('second-'+randomUUID(),p);const g=await service.aggregate(uid,p);assert.equal(g.count,4);assert.equal(g.unspecifiedRates[0],.25);assert.equal(g.noticedRates[0],.5);assert.equal(Object.values(g.featureRates[0]).reduce((a,b)=>a+b),.25);assert.equal(g.positionStats[0].long,1);assert.equal(g.positionStats[0].pitch,1);assert.equal(g.emphasisRates['base:0'].first,.25);assert.equal(g.commonExamples.length,3);
+ });
+ await t.test('comparison excludes only this submission, retains previous same-ID submissions and freezes before-write counters',async()=>{
+  const q={...first,excludeSubmissionId:first.id},g=await service.aggregate(uid,q);assert.equal(g.count,0);assert.equal(g.includesCurrentSubmission,false);assert.equal(g.excludedSubmissionId,first.id);assert.equal(g.comparisonPolicy,'exclude_current_submission_v1');
+  const saved=(await db.doc('public_records/'+first.id).get()).data();assert.equal(saved.comparison_snapshot.count,0);assert.equal((await service.aggregate(uid,first)).count,4);
+  await assert.rejects(()=>service.aggregate('stranger',q),/EXCLUSION_OWNER_REQUIRED/);
+  const items=await service.expressions({key:levelKey(first),excludeSubmissionId:first.id},uid);assert.equal(items.items.reduce((n,x)=>n+x.count,0),3);
  });
  await t.test('dev excluded; URL/client source cannot grant study or pilot status',async()=>{
-  const p={...base(),participantId:randomUUID(),source:'dev'};const ack=await service.submit('dev-'+randomUUID(),p);assert.equal(ack.dataset,'test_records');assert.equal((await service.aggregate(uid,p)).count,2);
+  const p={...base(),participantId:randomUUID(),source:'dev'};const ack=await service.submit('dev-'+randomUUID(),p);assert.equal(ack.dataset,'test_records');assert.equal((await service.aggregate(uid,p)).count,4);
   const forged={...base(),participantId:randomUUID(),source:'research',collectionChannel:'research',studyMode:'research',app_version:'study-fixture-v1',protocol_version:'oral-fixture'};await assert.rejects(()=>service.submit('unknown-study',forged),/RESEARCH_ENROLLMENT_REQUIRED/);
   const fakePilot={...base(),participantId:randomUUID(),source:'pilot'};await service.submit('fake-pilot',fakePilot);assert.equal((await db.doc('public_records/'+fakePilot.id).get()).data().source,'public');
  });
  await t.test('trusted formal enrollment isolated raw data; shared aggregates update atomically',async()=>{
   const p={...base(),participantId:randomUUID(),collectionChannel:'research',source:'research',studyMode:'research',app_version:'study-fixture-v1',protocol_version:'oral-fixture'};
   await db.doc('participant_access/formal-owner').set({status:'active',studySource:'research',studyParticipantId:p.participantId,protocolVersion:p.protocol_version,allowedAppVersions:['study-fixture-v1']});
-  const ack=await service.submit('formal-owner',p);assert.equal(ack.dataset,'study_records');assert.equal((await db.doc('public_records/'+p.id).get()).exists,false);const g=await service.aggregate('formal-owner',p);assert.equal(g.datasetCounts.research,1);assert.equal(g.includesViewer,true);assert.equal(g.otherAnswersAvailable,true);
+  const ack=await service.submit('formal-owner',p);assert.equal(ack.dataset,'study_records');assert.equal((await db.doc('public_records/'+p.id).get()).exists,false);const g=await service.aggregate('formal-owner',p);assert.equal(g.datasetCounts.research,1);assert.equal(g.includesViewer,false);assert.equal(g.otherAnswersAvailable,true);
   await assert.rejects(()=>service.submit('formal-owner',{...p,id:randomUUID(),app_version:'unapproved'}),/RESEARCH_ENROLLMENT_REQUIRED/);
  });
  await t.test('surveys retain raw duplicates but count one questionnaire scope',async()=>{
@@ -73,7 +79,7 @@ test('Firestore migration integration (isolated emulator only)',{skip:!process.e
   for(let turn=0;turn<24;turn++){
    const index=turn%6,participantId=people[index],p={...base(),participantId,levelId:lev.levelId,recordingId:lev.recordingId,levelVersion:lev.levelVersion,createdAt:new Date(Date.now()+2000+turn).toISOString(),noticed:lev.characters.map((_,i)=>(turn+i)%3!==0),pattern:lev.characters.map((c,i)=>(turn+i)%3&&c.patterns.length?c.patterns[turn%c.patterns.length]:null),pitch:lev.defaultAccent.map((v,i)=>(turn+i)%2?'high':'low'),beats:lev.characters.map((_,i)=>(turn+i)%3),blanks:lev.characters.slice(1).map((_,i)=>(turn+i)%2===0)};
    p.emphasis=p.beats.some(x=>x>0)?['base:'+p.beats.findIndex(x=>x>0)]:[];
-   await service.submit('parity-'+index,p);latest.set(participantId,p);
+   await service.submit('parity-'+index,p);latest.set(p.id,{...p,participantId:p.id});
    const actual=await service.aggregate('parity-'+index,p),expected=referenceAggregate([...latest.values()],p);
    for(const key of ['count','noticedCounts','patternCounts','unspecifiedCounts','positionStats'])assert.deepEqual(actual[key],expected[key],key+' turn '+turn);
    for(const key of ['pitch','beats','noticedRates','featureRates','emphasisRates','longRates','blanks']){

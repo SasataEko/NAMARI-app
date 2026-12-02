@@ -34,7 +34,7 @@ export function destination(p,access,config){
 export function firstKey(p,target){return hash(p.schemaType==='study_event'?[target.dataset,p.participantId,'event',p.event_type,p.gameMode,p.session_id,p.chapter,p.survey_type||'',p.levelId||'',p.levelVersion||p.question_version||'']:[target.dataset,p.participantId,'answer',p.gameMode,p.levelId,p.recordingId,p.levelVersion]);}
 export function surveyKey(p,target){return p.event_type==='survey'?hash([target.dataset,p.participantId,p.session_id,p.gameMode,p.survey_type,p.chapter,p.question_version]):null;}
 export function levelKey(p){return hash([p.levelId,p.recordingId,p.levelVersion,'mode2-make-v1']);}
-export function voterKey(p,target){return hash([target.channel,p.participantId]);}
+export function voterKey(p,target){return hash(target.submissionBased?[target.channel,'submission',p.id]:[target.channel,p.participantId]);}
 export function explicitBackground(p){return p.language_background??({zh:'chinese_native',ja:'japanese_native'}[p.profileId]??null);}
 // Recursively add/subtract sufficient statistics; never average averages.
 export function sumTree(a,b,sign=1){

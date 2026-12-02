@@ -26,3 +26,5 @@ test('ambiguous server error retains payload and same ID for safe retry; missing
  const storage=memory(),h=harness(storage,async()=>({status:'accepted'}));await assert.rejects(()=>h.queueFirestore(record,{}),/SERVER_ACK/);assert.equal(h.readQueue()[0].id,record.id);assert.equal(h.ledger.at(-1).status,'pending');
 });
 test('storage quota failure surfaces before any network call',async()=>{const h=harness({getItem:()=>null,setItem:()=>{throw Error('QuotaExceededError');}},()=>assert.fail('not durably saved'));await assert.rejects(()=>h.queueFirestore(record,{}),/QuotaExceeded/);});
+
+test('comparison prefetch can delay delivery only after the record is durably queued',async()=>{const storage=memory();let release,calls=0;const h=harness(storage,async()=>{calls++;return {status:'synced',recordId:record.id};});const gate=new Promise(r=>release=r),job=h.queueFirestore(record,{}, {beforeSend:()=>gate});assert.equal(h.readQueue()[0].id,record.id);assert.equal(calls,0);release();await job;assert.equal(calls,1);assert.equal(h.readQueue().length,0);});

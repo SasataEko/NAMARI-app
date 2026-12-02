@@ -1,7 +1,7 @@
 export const PUBLIC_SOURCES=['pilot','speaker','public','dev'];
-export function deploymentContext({edition='public',search='',development=false,appVersion='2026.12.03-public-ui-v15'}={}){
+export function deploymentContext({edition='public',search='',development=false,appVersion='2026.12.03-public-firebase-v16'}={}){
  const q=new URLSearchParams(search),formal=edition==='research';
- return {collectionChannel:formal?'research':'public',source:formal?'research':PUBLIC_SOURCES.includes(q.get('source'))?q.get('source'):development?'dev':'public',studyMode:formal?'research':'test',appVersion:formal?appVersion:'2026.12.03-public-ui-v15',reservedResearchLink:!formal&&q.get('edition')==='research'};
+ return {collectionChannel:formal?'research':'public',source:formal?'research':PUBLIC_SOURCES.includes(q.get('source'))?q.get('source'):development?'dev':'public',studyMode:formal?'research':'test',appVersion:formal?appVersion:'2026.12.03-public-firebase-v16',reservedResearchLink:!formal&&q.get('edition')==='research'};
 }
 export const currentCollectionContext=()=>deploymentContext({edition:import.meta.env?.VITE_COLLECTION_EDITION,search:globalThis.location?.search||'',development:import.meta.env?.DEV===true,appVersion:import.meta.env?.VITE_FROZEN_APP_VERSION||'research-unreleased'});
 // Missing fields identify pre-migration records in the existing public database, not a new source.

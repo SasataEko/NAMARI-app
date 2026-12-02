@@ -1,0 +1,85 @@
+NAMARI Firebase 上线说明（取代 Phase1 / Phase2 文档中的旧准备状态）
+
+公测版：https://sasataeko.github.io/NAMARI-app/
+版本：2026.12.03-public-firebase-v16
+研究版：https://sasataeko.github.io/NAMARI-app/research/
+固定构建标签：research-evaluation-2026-12-03-firebase-v4
+版本：2026.12.03-research-firebase-v4
+界面仍为已确认的 2026.12.03-ui-v1；本次只切换数据后端及统计规则。
+
+一、正式研究参加者怎么进入
+研究网页可直接打开，但写入正式研究记录必须经过服务器的一次性邀请授权。
+不是用 ?source=research 等参数决定正式身份。邀请会绑定 Firebase 匿名登录身份和现有匿名参加者 ID。
+本机私密 .research-data/研究评价私人链接.csv 内准备了 21 条链接：
+编号 0 是研究者自己检验用的 pilot 链接，其新记录进入 test_records，不计入大家的结果。
+编号 1～20 是正式研究链接，分别发给参加者。每条只能由一个浏览器身份首次领取。
+这些链接不要放到公开仓库或公共网页。有效期 30 天，实际截止时间见 CSV expires_at（UTC）。
+研究者在公测网址自行验证时，可用 ?source=dev；此标签只能排除记录，不能取得正式研究权限。
+多人共用设备可使用游戏内的清空存档开始新体验，匿名身份和待发送队列保留；新提交仍分别计入展示统计。
+若换了浏览器或清空整个网站存储，需要使用未领取的新邀请；普通刷新不需要重新邀请。
+
+二、数据库
+study_records：经过服务器正式授权的研究记录。
+public_records：一般公测记录。客户端不能自行把来源升级为 pilot / speaker / research。
+test_records：开发诊断及 pilot 邀请产生的测试记录。pilot 可否展示由服务器授权决定；本次验证邀请明确不展示。
+legacy_public_mode2_records / legacy_study_mode2_records：旧 Google Mode2 的迁移档案，不当作新正式研究样本。
+原 Google Sheets 的全部历史原表保留，旧记录不转换为新的正式研究数据。
+旧版 Google 待发送项保留原发送通道，新生成记录才进入 Firebase。
+两版原始数据分别存储，共享的只有经版本、录音和质量规则审核的 Mode2 展示统计。
+
+三、统计规则
+既有 46 条历史回答完整归档，按原规则形成 42 份历史展示贡献；六个词各 7 份。
+2026-12-03 Firebase 切换后，每次新的有效提交分别计数，不因同一匿名 ID 而覆盖前一次提交。
+网络重试沿用原记录 ID，事务回执防止重复计数。首次回答指针与所有原始提交分别保存。
+展示使用关卡 ID＋录音 ID＋关卡版本＋回答规格的兼容键。
+开发诊断、未完成、质量不合格或不兼容回答不计入。明确无差异的有效提交计入分母。
+进入编辑时预读统计，提交前锁定比较快照，不因本次同步成功重载平均值。
+服务器还原子保存该回答加入前的比较快照；读失败后重试可以按本次记录 ID 排除本次回答。
+下一个回答者可看到前一个已同步的回答。
+结果查看事件保留实际展示快照、数量、时间和是否打开完整比较。
+主要平均结果和 TOP3 保持该次快照；完整表达列表按打开时的统计读取，并扣除本次提交，保留少数表达。
+比较快照在 CSV 的 comparison_snapshot_json 列中；实际展示的快照也保留在查看事件的 payload_json。
+
+四、可靠性和安全
+先持久保存到浏览器，再执行身份验证和网络发送；游戏操作不等待网络回执。
+离线或异常时保留原记录 ID；联网、刷新启动及设置里的统一发送可以重试。
+只有服务器返回相同记录 ID 的 synced 回执，才标记为同步成功。
+问卷按参加者、体验 session、模式、章节、题目版本去重；重试相同 ID 不新增，变更 ID 的原始重复仍可追溯但不重复计分。
+Firestore 客户端规则拒绝所有直接读写；经匿名认证及 App Check 的 callable 验证请求。
+Cloud Function 在东京运行，minInstances=0，maxInstances=2，concurrency=16，timeoutSeconds=30，256 MiB。
+仅 callable，不使用写入触发器，避免自触发循环；增量更新统计，不反复扫描原始记录。
+未设置实时监听或高频轮询。构建镜像七天自动清理。
+公开网页不包含拥有者凭据、服务账号私钥或本机 App Check Debug token。
+
+五、导出 CSV（只有研究者）
+本机已提供 导出Firebase数据.cmd，双击后使用本机 Firebase CLI 已登录账号导出三份独立 CSV。
+输出在本机 .research-data，包含 UTF-8 BOM，Excel 可打开；自由记述以文本处理，避免公式注入。
+保留 payload_json、events_json、answers_json、analysis_json、comparison_snapshot_json，以及匿名 ID、背景、复听、版本、来源和时间等独立列。
+已验证当前空的研究/公测集合也能导出完整表头，test_records 可导出全部测试字段；模拟器另验证了非空正式研究及公测的分文件导出。
+命令方式（已配置 Google Application Default Credentials 的其他电脑）：
+node functions/scripts/owner.mjs export --project namari-70ee8 --dataset study_records
+node functions/scripts/owner.mjs export --project namari-70ee8 --dataset public_records
+需要旧迁移档案时将 dataset 改为 legacy_public_mode2_records 或 legacy_study_mode2_records。
+普通玩家不能调用这些拥有者导出工具。
+
+六、验证
+前端/契约测试：329 项，328 通过，1 项依赖模拟器单独执行，0 失败。
+真实 Firestore 模拟器：迁移与新统计 15 项通过；安全规则测试另行通过。
+真实东京云端：19 项通过，测试记录仅进入 test_records，正式研究/公测集合未被测试污染。
+本轮实测 Mode1 问卷 136 ms、Mode2 问卷 139 ms、统计读取约 67～82 ms；仅本机单轮，不含首次 SDK 初始化。
+真实浏览器：匿名认证、App Check、callable 跨域通过；模拟离线后本地保存、刷新后自动重试已同步。
+285 项素材及关卡注册通过核对；生产包私密凭据隔离检查通过。
+未要求更新 Google Apps Script；未删除或覆盖历史资料。
+
+七、回退与费用
+回退到 Git 提交 d9df46b 及研究标签 research-evaluation-2026-12-03-ui-v1 可恢复切换前的网页。
+不要删除 Firebase 待发送队列、原始集合或回执；已收集的 Firebase 记录保留用于后续处理。
+每 100 人完整体验的保守量级仍约 4～8 万次读、2.3～3 万次写、约 5700～8000 次函数调用（详见 Phase2 费用文档）。
+独立提交不再读取/覆盖上一次个人表达桶，通常降低修订的额外读写；服务器比较快照跟随原始文档同一次写入，不另增加文档写次数。
+读取排除本次回答时额外最多读取该 ID 的回执和原始文档；初次提交前只有一次未命中的回执读取。
+本规模正常体验的可变费用通常很小，仍需保留已讨论的预算提醒；预算提醒不是硬性费用上限。
+
+实现依据（官方）：
+https://firebase.google.com/docs/firestore/manage-data/transactions
+https://firebase.google.com/docs/app-check/cloud-functions
+https://firebase.google.com/docs/functions/manage-functions
