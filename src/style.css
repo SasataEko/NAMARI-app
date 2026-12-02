@@ -515,3 +515,10 @@ body, button, input { font-family: "Noto Sans JP", "Noto Sans", "Yu Gothic UI", 
 .mode2-tutorial-entry{display:grid;gap:9px;width:100%;padding:23px;border:0;border-radius:24px;background:var(--yellow-soft);text-align:left;color:var(--ink);cursor:pointer}.mode2-tutorial-entry small{font-size:11px}.mode2-tutorial-entry b{font-size:23px}.mode2-tutorial-entry span{font-size:12px}
 
 .reference-audio{margin:16px 0}.reference-audio audio{width:100%}.audio-role-label{font-size:12px;font-weight:700;margin:10px 0 6px}
+
+/* Mode1: preserve the reduced mora's slot; only its ink fades. */
+.mode-one-progress-note{margin:4px 0 8px;text-align:center;font-size:clamp(13px,2.5vw,16px);font-weight:700;line-height:1.4;color:#080887}
+.lesson-beat-stage .explore-unit.is-reduced{position:relative;flex-shrink:0}
+.lesson-beat-stage .explore-unit.is-reduced .explore-kana{opacity:.28}
+
+.beat-choice[aria-pressed=true]{background:#ffe7ee;border-color:#d42962;box-shadow:inset 0 0 0 1px #d42962}.beat-choice[aria-pressed=true] small{color:#a91445;font-weight:800}

@@ -2,20 +2,10 @@ import {publicDiyRoute} from '../src/diyAvailability.js';
 import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import fs from 'node:fs/promises';
 import {createModeTwoSequence} from '../src/data/sequentialModeTwo.js';
 import {deliverySummary,deliveryEntries,rememberDelivery} from '../src/data/deliveryReport.js';
-test('real next and previous handlers keep edits and submit only after the three ordered categories',async()=>{
- const source=await fs.readFile('src/modeThree.js','utf8'),start=source.indexOf('  save.onclick=async()=>{'),end=source.indexOf('\n  reset.onclick=',start),submit=source.slice(start,end);
- const backStart=source.indexOf('previous.onclick=()=>{'),backEnd=source.indexOf(';const actions=',backStart)+1,back=source.slice(backStart,backEnd);
- const records=[],sequence=createModeTwoSequence(),state={pitch:['high','low'],patterns:[null,null],beats:[1,1],blanks:[false],emphasis:['base:0']};
- const context=vm.createContext({journey:null,sequence,state,tab:'pitch',save:{},previous:{},status:{},structuredClone,options:{onSubmit:async answer=>records.push(answer)},renderControls(){},fit(){}});
- new vm.Script(submit+'\n'+back).runInContext(context);
- assert.equal(sequence.current.title,'アクセント');assert.equal(sequence.current.next,'母音・子音の判断へ');
- await context.save.onclick();assert.equal(context.tab,'patterns');assert.equal(records.length,0);state.patterns[0]='ka-round';
- context.previous.onclick();assert.equal(context.tab,'pitch');assert.equal(state.patterns[0],'ka-round');assert.deepEqual(state.pitch,['high','low']);
- await context.save.onclick();await context.save.onclick();assert.equal(context.tab,'duration');assert.equal(sequence.current.next,'こう聞こえた');assert.equal(records.length,0);
- state.beats[0]=2;state.blanks[0]=true;context.previous.onclick();assert.equal(context.tab,'patterns');assert.equal(state.beats[0],2);
- await context.save.onclick();await context.save.onclick();assert.equal(records.length,1);assert.equal(records[0].patterns[0],'ka-round');assert.equal(records[0].beats[0],2);assert.deepEqual(records[0].emphasis,['base:0']);
- assert.ok(!source.includes('createModeTwoMakeGuide'));assert.ok(!source.includes("setAttribute('role','tablist')"));
+test('character editor keeps Accent dock and defers persistence until confirmation',async()=>{
+ const source=await fs.readFile('src/modeThree.js','utf8');assert.ok(source.includes("renderTool('pitch',panel)"));assert.ok(source.includes('gate.review()'));assert.ok(source.includes('gate.confirm(art)'));assert.ok(!source.includes('sequence.next()'));
 });
+
 test('delivery report separates modes and study modes, deduplicates Mode1 revisions and never guesses a receipt',()=>{
  const memory=new Map(),storage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)};
  const rows=[{id:'old',attemptId:'try-1',gameMode:'mode1',studyMode:'test',createdAt:'2026-11-26T00:00:00Z'},{id:'latest',attemptId:'try-1',gameMode:'mode1',studyMode:'test',createdAt:'2026-11-26T00:01:00Z'},{id:'research',gameMode:'mode1',studyMode:'research'},{id:'tutorial',gameMode:'mode1',studyMode:'test',levelId:'tutorial-mora'}];

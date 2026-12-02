@@ -1,8 +1,8 @@
 // One eligible completed expression per anonymous participant. Raw submissions stay append-only.
-export const groupPolicy='latest_completed_participant_v2';
+export const groupPolicy='submission_pool_v3';
 export function participantExpressions(rows){
  const latest=new Map();
- for(const row of rows){if(row.skipped||row.completed===false||row.completionStatus==='incomplete')continue;const prior=latest.get(row.participantId);if(!prior||String(row.createdAt||'')>=String(prior.createdAt||''))latest.set(row.participantId,row);}
+ for(const row of rows){if(row.skipped||row.completed===false||row.completionStatus==='incomplete')continue;const key=row.groupAggregationVersion==='submission-v1'?'submission:'+row.id:'legacy:'+row.participantId,prior=latest.get(key);if(!prior||String(row.createdAt||'')>=String(prior.createdAt||''))latest.set(key,row);}
  return [...latest.values()];
 }
 export function markedColor(value){const t=Math.max(0,Math.min(1,Number(value)||0));return 'rgb('+[26,27,29].map((c,i)=>Math.round(c+([229,35,91][i]-c)*t)).join(',')+')';}

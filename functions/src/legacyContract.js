@@ -19,14 +19,17 @@ export function validateRecord(p){
   const level=context.definition_(p);context.validate_(p,level);
   return {type:'mode2',level,analysis:{quality_flag:clone(context.flags_(p,level)),completed:!p.skipped}};
 }
-export function eligible(p,target,validated){return target.display&&validated.type==='mode2'&&p.interactionVersion==='mode2-make-v1'&&!p.skipped&&p.completed!==false&&p.completionStatus!=='incomplete'&&!p.diagnostic&&!p.visualExperiment&&!p.qualityCheck&&!validated.level.qualityCheck&&!context.flags_(p,validated.level).some(f=>context.RULES_.excludeFlags.includes(f))&&!(p.quality_flag||[]).some(f=>context.RULES_.excludeFlags.includes(f));}
+export function legacyCoreCompatible(p){return context.legacyCoreCompatible_(p);}
+export function eligible(p,target,validated){return target.display&&validated.type==='mode2'&&(p.interactionVersion==='mode2-make-v1'||legacyCoreCompatible(p))&&!p.skipped&&p.completed!==false&&p.completionStatus!=='incomplete'&&!p.diagnostic&&!p.visualExperiment&&!p.qualityCheck&&!validated.level.qualityCheck&&!context.flags_(p,validated.level).some(f=>context.RULES_.excludeFlags.includes(f))&&!(p.quality_flag||[]).some(f=>context.RULES_.excludeFlags.includes(f));}
 export function contribution(p){
   const g=referenceAggregate([p],p);
   const fields=['noticedRates','unspecifiedRates','featureRates','pitch','beats','omissionRates','blanks','longRates','positionStats','emphasisRates','fieldCoverage'];
-  return {totals:Object.fromEntries(fields.map(k=>[k,clone(g[k])])),answer:clone(g.expressionExamples[0].answer)};
+  return {totals:Object.fromEntries(fields.map(k=>[k,clone(g[k])])),answer:g.expressionExamples[0]?clone(g.expressionExamples[0].answer):null};
 }
-export function referenceAggregate(rows,query){
+export function referenceAggregate(rows,query,{federated=false}={}){
+  const previousDecorator=context.decorateSharedAggregate_,previousSharedRows=context.sharedMode2Rows_;
   context.rows_=()=>rows.map(p=>{const row=Array(16).fill(null);Object.assign(row,{0:p.id,3:p.studyMode,4:p.recordingId,5:p.levelId,6:p.levelVersion,7:JSON.stringify(p.noticed),8:JSON.stringify(p.pattern),9:JSON.stringify(p.pitch),10:JSON.stringify(p.beats),11:JSON.stringify(p.blanks),12:p.audioPlayed,13:p.responseDurationMs,15:JSON.stringify({...p,qualityRulesVersion:context.RULES_.version})});return row;});
-  return clone(context.stats_({...query,viewerId:query.participantId}));
+  if(federated){context.sharedMode2Enabled_=()=>true;context.sharedMode2Rows_=()=>rows.map(p=>({...p,_sharedParticipantKey:(p.collectionChannel||'public')+':'+p.participantId}));context.decorateSharedAggregate_=g=>g;}
+  try{return clone(context.stats_({...query,viewerId:query.participantId}));}finally{context.sharedMode2Enabled_=()=>false;context.decorateSharedAggregate_=previousDecorator;context.sharedMode2Rows_=previousSharedRows;}
 }
 export const registries={mode1:context.MODE1_MANIFEST,mode2:context.LEVEL_MANIFEST};

@@ -46,9 +46,9 @@ export function qualityFlags(r, level, rules) {
   // These flags never depend on agreement with the majority.
   return flags;
 }
-export async function saveExploration(record, level, {waitForSync=true}={}) {
+export async function saveExploration(record, level, {waitForSync=true,beforeSend}={}) {
   const rows = readRawResponses(), rules = structuredClone(level.visualExperiment?experimentRules:studyConfig.qualityRules);
-  const saved = { ...studyMetadata(record.studyMode,'mode2','exploration'),...structuredClone(record), visualExperiment:!!level.visualExperiment,studyMode:level.visualExperiment?'test':record.studyMode,schemaVersion:3, recordingId:recordingIdFor(level), qualityCheck:qualityCheckFor(level), qualityRulesVersion:rules.version, qualityRulesSnapshot:rules, quality_flag:qualityFlags({...record,qualityCheck:qualityCheckFor(level)},level,rules) };
+  const saved = { ...studyMetadata(record.studyMode,'mode2','exploration'),...structuredClone(record), groupAggregationVersion:'submission-v1',developerRun:import.meta.env?.DEV===true||record.source==='dev',diagnostic:Boolean(record.diagnostic||import.meta.env?.DEV===true||record.source==='dev'),visualExperiment:!!level.visualExperiment,studyMode:level.visualExperiment?'test':record.studyMode,schemaVersion:3, recordingId:recordingIdFor(level), qualityCheck:qualityCheckFor(level), qualityRulesVersion:rules.version, qualityRulesSnapshot:rules, quality_flag:qualityFlags({...record,qualityCheck:qualityCheckFor(level)},level,rules) };
   const check=saved.qualityCheck;
   if(check?.type==='repeat'){
     const reference=[...rows].reverse().find(r=>r.participantId===saved.participantId&&r.studyMode===saved.studyMode&&r.recordingId===check.referenceRecordingId&&!r.qualityCheck);
@@ -62,16 +62,16 @@ export async function saveExploration(record, level, {waitForSync=true}={}) {
   if(saved.visualExperiment){saved.visualExperiment=true;saved.sync={status:'local',visualExperiment:true};rememberDelivery(saved,'local');return saved;}
   if(level.tutorial){saved.sync={status:'local',tutorial:true};rememberDelivery(saved,'local');return saved;}
   saved.sync={status:'pending'};
-  const delivery=queueAndSend(saved,level).then(sync=>{saved.sync=sync;return sync;}).catch(e=>{saved.sync={status:'pending',error:e.message};return saved.sync;});
+  const delivery=queueAndSend(saved,level,{beforeSend}).then(sync=>{saved.sync=sync;return sync;}).catch(e=>{saved.sync={status:'pending',error:e.message};return saved.sync;});
   Object.defineProperty(saved,'deliveryPromise',{value:delivery});
   if(waitForSync)await delivery;
   return saved;
 }
 const optionsVersion=level=>level.levelVersion;
-export function includedResponses(records, level, { studyMode = 'test', excludeParticipantId = null, rules = studyConfig.qualityRules } = {}) {
+export function includedResponses(records, level, { studyMode = 'test', excludeParticipantId = null, excludeSubmissionId = null, rules = studyConfig.qualityRules } = {}) {
   const latest = new Map();
   for (const r of records) {
-    if (r.schemaVersion !== 3 || r.studyMode !== studyMode || r.recordingId !== recordingIdFor(level) || r.levelId !== level.id || (optionsVersion(level)&&r.levelVersion!==optionsVersion(level)) || r.participantId === excludeParticipantId) continue;
+    if (r.schemaVersion !== 3 || r.studyMode !== studyMode || r.recordingId !== recordingIdFor(level) || r.levelId !== level.id || (optionsVersion(level)&&r.levelVersion!==optionsVersion(level)) || r.participantId === excludeParticipantId || r.id===excludeSubmissionId || r.developerRun || r.diagnostic || r.source==='dev') continue;
     // Repeat controls have their own slot so they cannot overwrite the main recording response.
     const slot = r.id; // One explicit submission is one response; retransmissions retain the same ID.
     latest.set(slot,r);
@@ -98,7 +98,7 @@ export function aggregateExplorations(records, level, options = {}) {
     result.pitch.push(mean(rows.map(r=>pitchValue(r.skipped?defaults[i]:r.pitch[i])),pitchValue(defaults[i])));
     result.beats.push(mean(rows.map(r=>r.skipped?1:r.beats[i]),1));result.omissionRates.push(mean(rows.map(r=>!r.skipped&&r.beats[i]===0?1:0),0));
     if(i<level.characters.length-1)result.blanks.push(mean(rows.map(r=>!r.skipped&&r.blanks[i]?1:0),0));
-  }); result.noticedCounts=result.noticedRates.map(v=>Math.round(v*count));result.unspecifiedCounts=result.unspecifiedRates.map(v=>Math.round(v*count));result.patternCounts=result.featureRates.map(r=>Object.fromEntries(Object.entries(r).map(([id,v])=>[id,Math.round(v*count)])));result.suppressed=!count;result.includesViewer=rows.some(r=>r.participantId===(options.viewerId||participantId()));result.otherAnswersAvailable=rows.some(r=>r.participantId!==(options.viewerId||participantId()));return Object.assign(result,visualStatistics(rows,level.characters.length,defaults));
+  }); result.noticedCounts=result.noticedRates.map(v=>Math.round(v*count));result.unspecifiedCounts=result.unspecifiedRates.map(v=>Math.round(v*count));result.patternCounts=result.featureRates.map(r=>Object.fromEntries(Object.entries(r).map(([id,v])=>[id,Math.round(v*count)])));result.suppressed=!count;result.includesViewer=rows.some(r=>r.participantId===(options.viewerId||participantId()));result.otherAnswersAvailable=rows.some(r=>r.participantId!==(options.viewerId||participantId()));if(options.excludeSubmissionId){result.comparisonPolicy='exclude_current_submission_v1';result.excludedSubmissionId=options.excludeSubmissionId;result.includesCurrentSubmission=false;result.otherAnswersAvailable=count>0;}return Object.assign(result,visualStatistics(rows,level.characters.length,defaults));
 }
 export async function getExplorationAggregate(level, options = {}) {
   if(import.meta.env?.DEV&&new URLSearchParams(globalThis.location?.search||'').has('qa-local'))return {...aggregateExplorations(readRawResponses().filter(recordInCurrentChannel),level,options),source:'local-qa'};

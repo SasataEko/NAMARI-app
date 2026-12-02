@@ -75,3 +75,40 @@
 .mode2-answer-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;min-height:24px}.mode2-answer-title h2{margin:0}.result-png-button{border:0;border-radius:999px;background:#e7e2da;color:#524b48;font:inherit;font-size:10px;padding:4px 9px;min-height:24px;cursor:pointer;white-space:nowrap}.result-png-button:disabled{opacity:.4}.mode2-common-example>.result-png-button{align-self:flex-end;font-size:8px;min-height:18px;padding:2px 7px;margin-top:2px}
 
 .mode-two-lab .mode-three>p.m3-listen-question{font-size:clamp(20px,3vw,27px);line-height:1.3;color:#000;font-weight:900;margin:3px 0 7px}.mode-two-lab .mode-three>p.m3-listen-question small{display:block;font-size:12px;line-height:1.4;margin-bottom:3px;color:#000}
+
+/* Character editing is a local dialog; Accent remains in the main dock. */
+.m3-tool-dialog,.m3-confirm-dialog{box-sizing:border-box;width:min(680px,calc(100vw - 24px));max-height:70dvh;border:0;border-radius:24px;padding:18px;background:#fcfaf6;color:#080887;overflow:auto}
+.m3-tool-dialog::backdrop,.m3-confirm-dialog::backdrop{background:#19162366}
+.m3-tool-dialog>header{display:flex;align-items:center;justify-content:space-between;gap:12px}.m3-tool-dialog h2,.m3-confirm-dialog h2{font-size:19px;margin:0 0 12px}
+.m3-tool-dialog header button{width:auto;min-height:34px;margin:0;padding:6px 14px;font-size:13px}
+.m3-tool-tabs{display:flex;gap:8px;margin:10px 0}.m3-tool-tabs button{flex:1;margin:0;font-size:14px;min-height:38px;padding:8px}.m3-tool-tabs button[aria-pressed=true]{background:#080887;color:white}
+.m3-tool-dialog .m3-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;overflow:visible;max-height:none}.m3-tool-dialog .m3-choice{width:100%;max-width:none;min-width:0;min-height:90px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:5px;border-radius:15px;border:2px solid transparent}.m3-tool-dialog .m3-choice[aria-pressed=true]{border-color:#080887;box-shadow:0 0 0 2px white inset}.m3-tool-dialog .m3-choice svg{width:65px;height:65px}.m3-tool-dialog .m3-choice span{font-size:12px}.m3-tool-dialog .m3-pattern-note{display:flex;flex-direction:column;gap:8px;margin-top:14px}.m3-tool-dialog textarea{width:100%;box-sizing:border-box}
+.m3-tool-dialog .beat-choice{font-size:14px}.m3-confirm-art{height:190px}.m3-confirm-actions{display:flex;gap:10px;margin-top:16px}.m3-confirm-actions button{flex:1;width:0;margin:0;padding:12px;font-size:15px;min-height:46px;border-radius:999px}
+.mode-two-lab .m3-listen-question{color:#080887}.mode-two-lab .m3-sequence-actions{justify-content:center}.mode-two-lab .m3-sequence-actions .m3-save{width:100%}
+@media(max-width:600px){.m3-tool-dialog{max-height:60dvh;padding:14px}.m3-tool-dialog .m3-choice svg{width:52px;height:52px}.m3-confirm-art{height:150px}}
+
+.m3-tool-dialog header .m3-audio-button{width:34px;min-width:34px;padding:4px;border:0;background:transparent}.m3-tool-dialog header .m3-audio-button img{width:100%;height:auto}.m3-tool-dialog>header h2{margin-bottom:0}.m3-confirm-art.mode-three{height:190px}.m3-tool-dialog .m3-options .m3-fill{fill:var(--glyph-color,#fb557c)}
+@media(max-width:600px){.m3-confirm-art.mode-three{height:150px}.mode-two-lab .m3-listen-question{font-size:clamp(17px,4.5vw,22px)}}
+
+/* Floating tools leave the actual animated glyph unobscured and fully clickable. */
+.mode-two-lab .mode-three:not([data-preview=true]) > .m3-canvas{padding-top:94px;padding-bottom:82px;min-height:295px}
+.m3-floating-tools{position:absolute;inset:0;pointer-events:none;z-index:7}.m3-pattern-float,.m3-beat-float{position:absolute;pointer-events:auto;width:210px;max-width:calc(100% - 16px);box-sizing:border-box;background:#fffdf8;border:1px solid #dfd8ca;border-radius:16px;box-shadow:0 4px 15px #08088716;padding:7px 8px;text-align:center;color:#080887}.m3-pattern-count{display:block;font-size:10px;font-weight:700;margin-bottom:4px}.m3-carousel{display:flex;align-items:center;gap:5px}.m3-pattern-arrow{border:0;border-radius:50%;color:#080887;background:#f0ece3;width:29px;height:29px;padding:0;min-width:29px;min-height:29px;font-size:24px;font-weight:800;line-height:1}.m3-pattern-name{display:grid;place-items:center;min-height:32px;flex:1;min-width:0;font-size:11px;font-weight:800;border-radius:9px;padding:3px 4px;line-height:1.35;overflow:hidden}.m3-unmatched-inline{font:inherit;font-size:9px;color:#706969;background:transparent;border:0;padding:4px 2px 0;margin:0}.m3-pattern-float textarea{width:100%;box-sizing:border-box;font-size:12px;margin-top:5px}.m3-beat-float{width:246px;padding:6px}.m3-beat-float .beat-choices{margin:0;padding:0}.m3-beat-float .beat-choices>p{display:none}.m3-beat-float .beat-choice-list{display:flex;gap:5px}.m3-beat-float .beat-choice{flex:1;min-width:0;min-height:47px;border-radius:10px;margin:0;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.m3-beat-float .beat-choice b{font-size:22px;line-height:1}.m3-beat-float .beat-choice small{font-size:9px;white-space:nowrap}.m3-beat-float .m3-restore-beat{font-size:12px;min-height:36px;padding:7px 14px;margin:0;width:100%}.m3-pattern-float[hidden]{display:none!important}
+@media(max-width:600px){.mode-two-lab .mode-three:not([data-preview=true]) > .m3-canvas{min-height:295px;padding-top:94px;padding-bottom:78px}.m3-pattern-float{width:185px}.m3-beat-float{width:215px}.m3-pattern-name{font-size:10px}.m3-beat-float .beat-choice small{font-size:8px}}
+@media(max-height:650px) and (min-width:650px){.mode-two-lab .mode-three:not([data-preview=true]) > .m3-canvas{min-height:230px}}
+
+.mode-two-lab .mode-three:not([data-preview=true]) > .m3-canvas{min-height:350px}.m3-beat-float .beat-choice b{font-size:19px;white-space:nowrap}.m3-pattern-count{font-size:10px}
+@media(max-width:600px){.mode-two-lab .mode-three:not([data-preview=true]) > .m3-canvas{min-height:350px}}
+@media(max-height:650px) and (min-width:650px){.mode-two-lab .mode-three:not([data-preview=true]) > .m3-canvas{min-height:290px}}
+
+/* Use the dock's empty space for the reset link, keeping every control in one viewport. */
+.mode-two-lab .mode-three:not([data-preview=true]) .m3-editor{position:relative}.mode-two-lab .mode-three:not([data-preview=true]) .m3-panel{min-height:80px}.mode-two-lab .mode-three:not([data-preview=true]) .m3-foot{position:absolute;top:8px;right:14px;margin:0;min-height:0}.mode-two-lab .mode-three:not([data-preview=true]) .m3-step-heading{padding-right:110px}
+
+/* Confirmation owns its three layout rows; editor spacing must not reach its preview. */
+.m3-confirm-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:16px;max-height:calc(100dvh - 32px);overflow:hidden;padding:20px}
+.m3-confirm-dialog>h2{margin:0;font-size:19px;line-height:1.4;position:relative;z-index:1}
+.m3-confirm-dialog>.m3-confirm-art.mode-three{width:100%;height:clamp(180px,30dvh,260px);min-height:0;min-width:0;margin:0;gap:0;isolation:isolate}
+.m3-confirm-dialog>.m3-confirm-art>.m3-canvas{height:100%;min-height:0;padding:20px;box-sizing:border-box;background:transparent}
+.m3-confirm-dialog>.m3-confirm-actions{position:relative;z-index:1;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+.m3-confirm-dialog>.m3-confirm-actions>button{width:100%;min-width:0;min-height:46px;margin:0;padding:11px 8px;font-size:14px;line-height:1.35;white-space:normal;box-sizing:border-box}
+@media(max-width:600px){.m3-confirm-dialog[open]{padding:16px;gap:12px}.m3-confirm-dialog>h2{font-size:17px}.m3-confirm-dialog>.m3-confirm-art.mode-three{height:clamp(170px,28dvh,230px)}}
+@media(max-height:500px){.m3-confirm-dialog>.m3-confirm-art.mode-three{height:130px}.m3-confirm-dialog[open]{gap:8px;padding:12px}}

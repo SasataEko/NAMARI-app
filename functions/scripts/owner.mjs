@@ -16,7 +16,7 @@ if(action==='invites'){
  for(let n=1;n<=count;n++){const token=randomBytes(32).toString('hex'),url=new URL(base);url.searchParams.set('study_invite',token);batch.create(db.doc('study_invites/'+hash(token)),{source,allowedAppVersions:[version],protocolVersion:'2026-12-01-oral-v1',expires_at:expires,includeInDisplay:source==='research'});rows.push([n,source,expires,url.href].join(','));}
  fs.mkdirSync('.research-data',{recursive:true});const output=path.resolve('.research-data','private-invites-'+Date.now()+'.csv');await batch.commit();fs.writeFileSync(output,'\uFEFF'+rows.join('\r\n'));console.log('Private one-use links saved locally: '+output+' (never commit or publish this file)');
 }else if(action==='export'){
- const dataset=option('--dataset');if(!['study_records','public_records','test_records'].includes(dataset))throw Error('Choose one dataset.');
+ const dataset=option('--dataset');if(!['study_records','public_records','test_records','legacy_public_mode2_records','legacy_study_mode2_records'].includes(dataset))throw Error('Choose one dataset.');
  const out=path.resolve('.research-data',dataset+'-'+new Date().toISOString().replaceAll(':','-')+'.csv');fs.mkdirSync(path.dirname(out),{recursive:true});
  const fd=fs.openSync(out,'wx');let cursor=null,n=0;fs.writeSync(fd,csvHeader());
  try{for(;;){let q=db.collection(dataset).orderBy('__name__').limit(200);if(cursor)q=q.startAfter(cursor);const s=await q.get();for(const d of s.docs){fs.writeSync(fd,csvRow(d.data()).join(',')+'\r\n');n++;}if(s.size<200)break;cursor=s.docs.at(-1);}}finally{fs.closeSync(fd);}

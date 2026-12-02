@@ -1,15 +1,105 @@
 {
- "indexes": [],
- "fieldOverrides": [
-  {"collectionGroup":"study_records","fieldPath":"payload_json","indexes":[]},
-  {"collectionGroup":"study_records","fieldPath":"analysis","indexes":[]},
-  {"collectionGroup":"public_records","fieldPath":"payload_json","indexes":[]},
-  {"collectionGroup":"public_records","fieldPath":"analysis","indexes":[]},
-  {"collectionGroup":"test_records","fieldPath":"payload_json","indexes":[]},
-  {"collectionGroup":"test_records","fieldPath":"analysis","indexes":[]},
-  {"collectionGroup":"participants","fieldPath":"totals","indexes":[]},
-  {"collectionGroup":"display_aggregates","fieldPath":"totals","indexes":[]},
-  {"collectionGroup":"display_aggregates","fieldPath":"commonExamples","indexes":[]},
-  {"collectionGroup":"expressions","fieldPath":"answer","indexes":[]}
- ]
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "study_records",
+      "fieldPath": "payload_json",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "study_records",
+      "fieldPath": "analysis",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "public_records",
+      "fieldPath": "payload_json",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "public_records",
+      "fieldPath": "analysis",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "test_records",
+      "fieldPath": "payload_json",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "test_records",
+      "fieldPath": "analysis",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "participants",
+      "fieldPath": "totals",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "display_aggregates",
+      "fieldPath": "totals",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "display_aggregates",
+      "fieldPath": "commonExamples",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "expressions",
+      "fieldPath": "answer",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "legacy_public_mode2_records",
+      "fieldPath": "payload_json",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "legacy_public_mode2_records",
+      "fieldPath": "original_payload_json",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "legacy_public_mode2_records",
+      "fieldPath": "original_row_json",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "legacy_public_mode2_records",
+      "fieldPath": "analysis",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "legacy_public_mode2_records",
+      "fieldPath": "migration",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "legacy_study_mode2_records",
+      "fieldPath": "payload_json",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "legacy_study_mode2_records",
+      "fieldPath": "original_payload_json",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "legacy_study_mode2_records",
+      "fieldPath": "original_row_json",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "legacy_study_mode2_records",
+      "fieldPath": "analysis",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "legacy_study_mode2_records",
+      "fieldPath": "migration",
+      "indexes": []
+    }
+  ]
 }

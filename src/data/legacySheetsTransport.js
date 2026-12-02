@@ -61,7 +61,7 @@ async function sendPendingInternal(id,{checkReceiptFirst=false}={}){
  }
  throw Object.assign(lastError||new Error('保存の確認がまだ取れていません。回答は端末に保管され、再送できます。'),{code:'RECEIPT_PENDING'});
 }
-async function queueAndSendInternal(record,level){
+async function queueAndSendInternal(record,level,{beforeSend}={}){
  if(record.visualExperiment||level?.visualExperiment)return {status:'local',visualExperiment:true};
  await assertResearchUpload(record);
  let config;try{config=await collectionConfig(record);}catch(e){const queue=readOutbox();if(!queue.some(r=>r.id===record.id)){queue.push({...record,levelVersion:null});writeOutbox(queue);}throw e;}if(!config.enabled)return {status:'local'};
@@ -69,6 +69,7 @@ async function queueAndSendInternal(record,level){
  try{versioned=record.schemaType==='study_event'?{...record,levelVersion:record.app_version}:await attachLevelVersion(record,level);}catch(e){versioned={...record,levelVersion:null};}
  const queue=readOutbox();if(!queue.some(r=>r.id===record.id)){queue.push(versioned);writeOutbox(queue);}
  if(!versioned.levelVersion)throw new Error('回答は端末に保管済みです。管理者が問題バージョンを設定した後に再送してください。');
+ if(beforeSend)await beforeSend();
  return sendPending(record.id);
 }
 export async function retryPending(record,level){
@@ -76,10 +77,10 @@ export async function retryPending(record,level){
  if(index>=0&&!queue[index].levelVersion){queue[index]=queue[index].schemaType==='study_event'?{...queue[index],levelVersion:queue[index].app_version}:await attachLevelVersion(queue[index],level);writeOutbox(queue);}
  return sendPending(record.id,{checkReceiptFirst:true});
 }
-export async function cloudAggregate(level,options){
+export async function cloudAggregate(level,options={}){
  const config=await collectionConfig();const request=await attachLevelVersion({recordingId:level.recordingId||`${level.id}-recording-v1`},level);
- const result=await jsonp(config.endpoint,{action:'stats',levelId:level.id,recordingId:request.recordingId,levelVersion:request.levelVersion,studyMode:options.studyMode||'test',collectionChannel:config.collectionChannel,viewerId:localStorage.getItem(channelKey('kotoba-anonymous-participant-v1'))||''},config.timeoutMs||30000);
- if(!result.ok)throw new Error('集団データを取得できませんでした');if(result.aggregate?.aggregationPolicy!=='latest_completed_participant_v2'||result.aggregate?.sharedStatsVersion!==1||(!result.aggregate?.suppressed&&result.aggregate?.positionStatsVersion!==1))throw new Error('Google Sheets側の更新が必要です。管理者がApps Scriptを再デプロイしてください。');return result.aggregate;
+ const result=await jsonp(config.endpoint,{action:'stats',levelId:level.id,recordingId:request.recordingId,levelVersion:request.levelVersion,studyMode:options.studyMode||'test',collectionChannel:config.collectionChannel,viewerId:localStorage.getItem(channelKey('kotoba-anonymous-participant-v1'))||'',aggregationPolicy:options.aggregationPolicy||'submission_pool_v3',excludeSubmissionId:options.excludeSubmissionId||''},config.timeoutMs||30000);
+ if(!result.ok)throw new Error('集団データを取得できませんでした');if(!['latest_completed_participant_v2','submission_pool_v3'].includes(result.aggregate?.aggregationPolicy)||result.aggregate?.sharedStatsVersion!==1||(!result.aggregate?.suppressed&&result.aggregate?.positionStatsVersion!==1))throw new Error('Google Sheets側の更新が必要です。管理者がApps Scriptを再デプロイしてください。');return result.aggregate;
 }
 
 export async function retryAllPending(){
@@ -88,8 +89,8 @@ export async function retryAllPending(){
  return synced;
 }
 
-export async function queueAndSend(record,level){
- try{const result=await queueAndSendInternal(record,level);rememberDelivery(record,result.status);return result;}
+export async function queueAndSend(record,level,options){
+ try{const result=await queueAndSendInternal(record,level,options);rememberDelivery(record,result.status);return result;}
  catch(error){rememberDelivery(record,'pending',error.message);throw error;}
 }
 

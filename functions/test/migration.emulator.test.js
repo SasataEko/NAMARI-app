@@ -83,6 +83,15 @@ test('Firestore migration integration (isolated emulator only)',{skip:!process.e
    const expressions=await service.expressions({key:levelKey(p)});assert.equal(expressions.items.reduce((n,x)=>n+x.count,0),latest.size);assert.equal(actual.commonExamples.reduce((n,x)=>n+x.count,0)<=latest.size,true);
   }
  });
- await t.test('no full raw collection scan is used by submit or aggregate',async()=>{const fs=await import('node:fs');const src=fs.readFileSync(new URL('../src/service.js',import.meta.url),'utf8');assert.ok(!src.includes("collection(target.dataset)"));assert.ok(src.includes('.limit(4)'));});
+
+ await t.test('legacy core answers remain incomplete metadata, share exact averages, and import idempotently',async()=>{
+  const p={...base(),participantId:randomUUID(),app_version:'2026.11.29-bilingual-v9'};delete p.interactionVersion;delete p.emphasis;delete p.glyphAngles;delete p.backgroundAngles;
+  const before=await service.aggregate(uid,p),item={payload:p,source:'pilot',channel:'public',spreadsheetId:'legacy-fixture',sheetRow:2,originalRow:[p.id],originalPayloadJson:JSON.stringify(p),originalReceivedAt:p.createdAt};
+  const imported=await service.importLegacy(item);assert.equal(imported.duplicate,undefined);const after=await service.aggregate(uid,p);assert.equal(after.count,before.count+1);assert.equal(after.emphasisCount,before.emphasisCount);assert.equal(after.fieldCoverage.core,after.count);assert.equal(after.fieldCoverage.emphasis,after.count-1);
+  assert.deepEqual(after.emphasisRates,before.emphasisRates);const archives=await db.collection('legacy_public_mode2_records').get();assert.equal(archives.size,1);assert.equal(JSON.parse(archives.docs[0].data().payload_json).emphasis,undefined);assert.equal(archives.docs[0].data().formal_sample_eligibility,'historical_unreviewed');
+  assert.equal((await service.importLegacy(item)).duplicate,true);assert.equal((await service.aggregate(uid,p)).snapshotId,after.snapshotId);
+  const expected=referenceAggregate([p],p,{federated:true});assert.equal(expected.fieldCoverage.emphasis,0);assert.deepEqual(expected.emphasisRates,{});
+ });
+ await t.test('no full raw collection scan is used by submit or aggregate',async()=>{const fs=await import('node:fs');const src=fs.readFileSync(new URL('../src/service.js',import.meta.url),'utf8');assert.ok(!src.includes("collection(target.dataset)"));assert.ok(fs.readFileSync(new URL('../src/aggregateTransaction.js',import.meta.url),'utf8').includes('.limit(4)'));});
  await db.terminate();
 });
