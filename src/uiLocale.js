@@ -9,6 +9,7 @@ const fragments=Object.keys(chinese).filter(k=>k.length>=2&&(/[ぁ-ヺ]/u.test(k
 const fragmentPattern=new RegExp(fragments.map(escape).join('|'),'gu');
 const translatedValues=new Set(Object.values(chinese));
 const dynamic=[
+ [/^今は([0-9]+)拍 \/ 合計([0-9]+)拍に調整$/u,(_,n,total)=>'当前 '+n+' 拍 / 需要调整为共 '+total+' 拍'],
  [/^割合は全 ([0-9]+)件を分母に表示$/u,(_,n)=>'百分比以全部 '+n+' 份回答为分母'],
 
  [/^「([^」]+)」の後の「([^」]+)」を取り消す$/u,(_,k,mark)=>'取消「'+k+'」后添加的「'+mark+'」'],

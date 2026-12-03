@@ -24,13 +24,13 @@ export async function mountModeOneLesson(root,{question,library,profileId,studyM
   const normal=normalAccent(question),pitch=[...normal],beats=Array(n).fill(1),blanks=Array(Math.max(0,n-1)).fill(false);
   const resumed=session.resumeUI;
   if(resumed){for(const [target,values]of [[pitch,resumed.pitch],[beats,resumed.beats],[blanks,resumed.blanks]])if(Array.isArray(values)&&values.length===target.length)target.splice(0,target.length,...values);}
+  if(rhythm)blanks.forEach((_,i)=>{if(beats[i]!==1)blanks[i]=false;});
   let glyphAngles=Array(n).fill(0),previousPitch=[...normal];
   root.innerHTML='<section class="lesson-card"><p class="eyebrow">'+(guided?'チュートリアル · 練習データ':'MODE 1 · モーラ篇')+'</p><h1></h1><p class="lesson-cue" role="status"></p><audio controls preload="metadata" aria-label="問題の録音"></audio><p class="explore-headphone-note">※イヤホン推奨します</p><div class="lesson-answer"></div><button class="judge-button" data-judge>この答えで判定する</button><p data-feedback role="status"></p><button class="judge-button" data-next hidden></button><p data-sync role="status"></p><button class="text-action" data-retry hidden>未送信の記録を再送</button></section>';
   if(!guided){root.querySelector('.eyebrow').remove();root.querySelector('.explore-headphone-note').remove();}
-  const updateHeading=()=>renderModeOneHints(root.querySelector('h1'),lessonQuestionHints(question,definition,normal,pitch));updateHeading();const number=document.createElement('p');number.className='game-level-number';number.textContent=question.levelNumber?'第'+question.levelNumber+'問 / 共'+question.levelTotal+'問':'';root.querySelector('h1').before(number);
+  const updateHeading=()=>renderModeOneHints(root.querySelector('h1'),lessonQuestionHints(question,definition,normal,pitch,beats,blanks));updateHeading();const number=document.createElement('p');number.className='game-level-number';number.textContent=question.levelNumber?'第'+question.levelNumber+'問 / 共'+question.levelTotal+'問':'';root.querySelector('h1').before(number);
   root.querySelector('.lesson-cue').hidden=true;
   if(rhythm)root.classList.add('mode-one-mora');
-  if(rhythm){const count=document.createElement('div');count.className='mode-one-found-count';count.dataset.moraCount='';count.setAttribute('role','status');count.setAttribute('aria-label','現在の拍数 / 正解の拍数');root.querySelector('.lesson-answer').before(count);}
   if(!rhythm)root.classList.add('mode-one-accent');
   const guide=null;
   const audio=root.querySelector('audio');audio.src=question.audio;session.attachAudio(audio);const reference=mountReferenceAudio(audio,question.referenceAudio,()=>session.referencePlayed());
@@ -39,8 +39,7 @@ export async function mountModeOneLesson(root,{question,library,profileId,studyM
   const openSuccess=()=>{if(!solved||revealed)return;showCorrectDialog(root,{label:nextLabel||'次の問題へ',onNext,onQuestion:()=>session.feedback([]),questionSent:session.feedbackSent});};
   function update(){
     session.saveDraft({pitch:[...pitch],beats:[...beats],blanks:[...blanks]});
-    if(rhythm)root.querySelector('[data-mora-count]').textContent=(beats.reduce((a,b)=>a+b,0)+blanks.filter(Boolean).length)+' / '+(definition.beats.reduce((a,b)=>a+b,0)+definition.blanks.filter(Boolean).length)+' 拍';
-    if(!rhythm)updateHeading();
+    updateHeading();
     reveal.update();cue.textContent=solved||revealed?'':!heard?'① まずは録音を最後まで聞いてみよう。':guided?(rhythm?'② 文字を選んで、参照する拍をつくってみよう。':'② 各拍を '+definition.pitch.map(p=>p==='high'?'H':'L').join('・')+' にして、判定してみよう。'):'';
     next.hidden=!revealed;next.disabled=!revealed;judge.hidden=revealed;if(revealed)next.textContent=nextLabel?.startsWith('おめでとう')?'ホームへ':nextLabel;
     judge.disabled=!heard||(!solved&&!rhythm&&pitch.some(p=>!p));judge.textContent=solved?'正解を見る':'この答えで判定する';
@@ -73,13 +72,13 @@ export async function mountModeOneLesson(root,{question,library,profileId,studyM
   }
   const reveal=mountAnswerReveal(root,{session,before:judge,onReveal:async()=>{
    revealed=true;guide?.hide();judge.hidden=true;judge.disabled=true;answer.querySelectorAll('button').forEach(b=>b.disabled=true);session.markVisualization();feedback.textContent='正解を表示しました。';
-   if(rhythm){beats.splice(0,n,...definition.beats);blanks.splice(0,blanks.length,...definition.blanks);beatEditor?.dispose();beatEditor=await mountBeatEditor(answer,{library,reading:question.reading,beats,blanks,large:true,preserveReducedGlyphs:true,disabled:true});}
+   if(rhythm){beats.splice(0,n,...definition.beats);blanks.splice(0,blanks.length,...definition.blanks);beatEditor?.dispose();beatEditor=await mountBeatEditor(answer,{library,reading:question.reading,beats,blanks,large:true,preserveReducedGlyphs:true,exclusiveChoices:true,disabled:true});}
    else{pitch.splice(0,n,...definition.pitch);drawPitch();}update();
   }});
   audio.addEventListener('play',()=>{if(!heard){cue.textContent='録音を聞いてみよう。聞き終わったら操作できるよ。';guide?.set(audio,{highlight:[cue,audio],showNote:false,text:'聞き終わるまで、そのまま聞いてみよう。',step:'STEP 1 / 録音を聞く',point:false});}});
   audio.addEventListener('pause',()=>{if(!heard)update();});
   audio.addEventListener('ended',()=>{if(!active)return;heard=true;beatEditor?.setDisabled(false);update();});
-  if(rhythm){answer.classList.add('explore-scroll');try{beatEditor=await mountBeatEditor(answer,{library,reading:question.reading,beats,blanks,large:true,preserveReducedGlyphs:true,disabled:!heard,onSelect:()=>{update();const index=answer.querySelector('.beat-selected[data-beat-kana]')?.dataset.beatKana;if(index!==undefined)journey?.notify('select:'+index);},onChange:()=>{session.markVisualization();feedback.textContent='';update();if(JSON.stringify(beats)===JSON.stringify(definition.beats)&&JSON.stringify(blanks)===JSON.stringify(definition.blanks))journey?.notify('beat');}});}catch(e){if(active){feedback.textContent='字形を読み込めません：'+e.message;judge.hidden=true;}return ()=>{active=false;guide?.dispose();session.leave();};}}
+  if(rhythm){answer.classList.add('explore-scroll');try{beatEditor=await mountBeatEditor(answer,{library,reading:question.reading,beats,blanks,large:true,preserveReducedGlyphs:true,exclusiveChoices:true,disabled:!heard,onSelect:()=>{update();const index=answer.querySelector('.beat-selected[data-beat-kana]')?.dataset.beatKana;if(index!==undefined)journey?.notify('select:'+index);},onChange:()=>{session.markVisualization();feedback.textContent='';update();if(JSON.stringify(beats)===JSON.stringify(definition.beats)&&JSON.stringify(blanks)===JSON.stringify(definition.blanks))journey?.notify('beat');}});}catch(e){if(active){feedback.textContent='字形を読み込めません：'+e.message;judge.hidden=true;}return ()=>{active=false;guide?.dispose();session.leave();};}}
   else drawPitch();
   if(!root.isConnected){guide?.dispose();session.leave();return ()=>{};}const audioStage=document.createElement('section');audioStage.className='mode-one-audio-stage';answer.before(audioStage);audioStage.append(answer);const disposeCompact=mountCompactAudio(audioStage,audio,reference);if(guided)journey=mountModeOneJourney(root,{question,audio,onShowCorrect:openSuccess,onSkip:()=>{session.skipTutorial();onSkipTutorial?.();}});update();
   judge.onclick=()=>{

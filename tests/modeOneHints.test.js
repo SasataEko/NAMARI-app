@@ -46,8 +46,10 @@ test('every hint is translated without changing original question words or scori
 import vm from 'node:vm';
 test('real heading renderer separates directional counters and never adds an undefined vowel counter',()=>{
  const source=fs.readFileSync('src/modeOneHints.js','utf8').replace(/^import[^\n]*\n/,'').replace('export function','function');
- const element=()=>({classList:{add(){}},children:[],append(...nodes){this.children.push(...nodes);},replaceChildren(...nodes){this.children=nodes;}});
+ const element=()=>({classList:{add(){}},children:[],attributes:{},setAttribute(k,v){this.attributes[k]=v;},append(...nodes){this.children.push(...nodes);},replaceChildren(...nodes){this.children=nodes;}});
  const context=vm.createContext({document:{createElement:element}});vm.runInContext(source,context);
  const heading=element();context.renderModeOneHints(heading,[{text:hintText.high,correct:0,total:1},{text:hintText.low,correct:1,total:2}]);assert.equal(heading.children.length,2);assert.equal(heading.children[0].children[1].textContent,'0 / 1');assert.equal(heading.children[1].children[1].textContent,'1 / 2');
  context.renderModeOneHints(heading,[{text:hintText.breath,index:1,total:2}]);assert.equal(heading.children.length,1);assert.equal(heading.children[0].children.length,1);
+ context.renderModeOneHints(heading,[{text:hintText.breath,correct:1,total:2,countLabel:'見つけた答え'}]);assert.equal(heading.children[0].children[1].attributes.role,'status');assert.equal(heading.children[0].children[1].textContent,'1 / 2');
+ context.renderModeOneHints(heading,[{text:'拍数を調整しよう',countText:'今は7拍 / 合計6拍に調整'}]);assert.equal(heading.children[0].children[1].textContent,'今は7拍 / 合計6拍に調整');
 });

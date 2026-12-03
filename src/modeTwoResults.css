@@ -32,3 +32,22 @@
 .mode2-result-replay{position:relative;min-height:0;height:0}.mode2-result-replay .m3-audio-rail{position:absolute;left:-8px;top:52px;transform:none;z-index:6}.mode2-result-replay .m3-audio-button{width:34px;height:38px;background:white;border:0;border-radius:10px;padding:4px}.mode2-result-replay .m3-audio-button img{width:100%;height:auto}
 .mode2-stat-pie{display:inline-block;flex:none;width:35px;height:35px;border-radius:50%;background:conic-gradient(#e63271 0 var(--share),#e6e2db var(--share) 100%);border:2px solid white;box-shadow:0 0 0 1px #dcd7ce}.mode2-summary-pie{width:46px;height:46px;vertical-align:middle;margin-right:10px}.mode2-detail-body .mode2-stat-row{align-items:center;font-size:13px}.mode2-detail-body .mode2-stat-row>span:nth-child(2){flex:1;min-width:0}.mode2-detail-body h3{margin-top:18px;border-bottom:2px solid #08088722;padding-bottom:5px}.mode2-detail-body .mode2-stat-row b{font-size:12px}.mode2-detail-denominator{margin-bottom:0!important}
 @media(max-width:600px){.mode2-stat-pie{width:28px;height:28px}.mode2-summary-pie{width:38px;height:38px}.mode2-detail-body .mode2-stat-row{gap:9px}.mode2-detail-body .mode2-stat-row b{font-size:11px}}
+
+/* A compact text distribution, with a separate guide row that cannot cover Close. */
+.mode2-detail-dialog[open]{display:flex;flex-direction:column;width:min(460px,calc(100vw - 28px));max-height:78dvh;padding:16px;gap:0;overflow:hidden}
+.mode2-detail-dialog>header{flex:none;position:relative;top:0;z-index:10022;padding:0 0 10px}
+.mode2-detail-dialog>header h2{font-size:17px;line-height:1.4}
+.mode2-detail-dialog>header>button{flex:none;min-height:36px}
+.mode2-detail-dialog .mode2-detail-body{min-height:0;overflow:auto;overscroll-behavior:contain;flex:1}
+.mode2-detail-dialog .mode2-detail-summary{flex:none;display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 9px;margin:5px 0 8px;font-size:12px}
+.mode2-detail-dialog .mode2-detail-rate{display:inline;font-size:22px;margin:0;color:#635f68}
+.mode2-detail-total{font-size:11px;color:#77727a}
+.mode2-detail-dialog .mode2-stat-row{padding:7px 0;gap:10px;align-items:baseline;font-size:12px}
+.mode2-detail-dialog .mode2-stat-row>span:first-child{flex:1;min-width:0}
+.mode2-detail-dialog .mode2-stat-row>b{flex:none;font-size:11px}
+.mode2-detail-dialog .mode2-detail-body h3{font-size:13px;margin:10px 0 2px;padding-bottom:4px;border-bottom:1px solid #d8d5d1}
+.mode2-detail-dialog .mode2-detail-denominator{flex:none;margin-top:9px;font-size:10px}
+.mode2-detail-guide-slot:empty{display:none}
+.mode2-detail-guide-slot{position:relative;z-index:10021;flex:none;margin-bottom:8px}
+.m2-journey-note[data-inline=true]{position:relative;inset:auto;max-width:100%;margin:0;border-radius:12px;padding:9px 11px;box-shadow:none}
+.m2-journey-note[data-inline=true] p{font-size:12px;line-height:1.55;font-weight:600}

@@ -1018,3 +1018,5 @@
 - 2026-12-01 v3：问卷/关卡写入不再重算汇总；10条批量回执、2条并发上限、发送记录分类；旧核心回答兼容适配与覆盖范围；研究者pilot清理截止标记；口头说明取代网页同意与背景。两份完整部署包及 RESEARCH_V3_SETUP.txt 已更新。
 
 2026-12-03：发布同屏浮动编辑、教程与减拍改进；预读并冻结不含本次回答的比较快照；继续使用 Google 后端，Firebase 与按提交增量统计留待下一阶段。
+
+2026-12-03: Published public Firebase v17 and frozen research Firebase v5/UI v2: unified Mode1 progress, exclusive Mode1 mora controls, mobile fixed-height Mode2 editor, compact text statistics, and non-overlapping result guide. Existing invitation links/roles authorized for v5; historical raw data untouched.

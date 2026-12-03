@@ -1,8 +1,8 @@
 {
   "enabled": true,
-  "ref": "research-evaluation-2026-12-03-firebase-v4",
-  "appVersion": "2026.12.03-research-firebase-v4",
-  "uiRevision": "2026.12.03-ui-v1",
+  "ref": "research-evaluation-2026-12-03-firebase-v5",
+  "appVersion": "2026.12.03-research-firebase-v5",
+  "uiRevision": "2026.12.03-ui-v2",
   "base": "/NAMARI-app/research/",
   "participationMethod": "oral_explanation",
   "protocolVersion": "2026-12-01-oral-v1",

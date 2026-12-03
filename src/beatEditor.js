@@ -1,13 +1,13 @@
 import './glyph/reducedBeat.css';
 import {decorateSticker,decorateBeatMarker} from './glyph/sticker.js';
 import {mountBeatChoices} from './beatChoices.js';
-import {toggleBeatSelection,removeSelectedBeat,undoDecrease,restoreBeat,toggleBeatAddition,hasBeatReduction,restoreBeatReduction} from './rhythmReduction.js';
+import {toggleBeatSelection,removeSelectedBeat,undoDecrease,restoreBeat,toggleBeatAddition,hasBeatReduction,restoreBeatReduction,selectExclusiveBeat} from './rhythmReduction.js';
 import {wrapWordUnits,observeWordStage} from './wordLayout.js';
 import { loadGlyph } from './glyph/loadGlyph.js';
 import { libraryGlyph } from './data/patternLibrary.js';
 import { assetUrl } from './data/projectLibrary.js';
 // Same ink spacing and integer beats as Mode2, without an accent task.
-export async function mountBeatEditor(root,{library,reading,beats,blanks,disabled=false,onChange,onSelect,large=false,preserveReducedGlyphs=false}){
+export async function mountBeatEditor(root,{library,reading,beats,blanks,disabled=false,onChange,onSelect,large=false,preserveReducedGlyphs=false,exclusiveChoices=false}){
   let active=true,wordObserver=null;const reduction={index:null,history:[],hasDeleted:false};
   root.innerHTML='<p role="status">字形を読み込んでいます…</p>';
   const glyphs=await Promise.all(reading.map(async text=>{const glyph=libraryGlyph(library,text);return glyph?.normal?loadGlyph(assetUrl(glyph.normal)):null;}));
@@ -27,12 +27,12 @@ export async function mountBeatEditor(root,{library,reading,beats,blanks,disable
         const marker=document.createElement('button');marker.type='button';marker.disabled=disabled;marker.className='explore-blank-cell lesson-beat-mark';marker.dataset.markKind=kind;
         const blank=kind==='blank',symbol=blank?'ッ':'ー';if(blank)marker.dataset.blankIndex=String(i);
         marker.setAttribute('aria-label',text+'の後の「'+symbol+'」を選ぶ');marker.classList.toggle('beat-selected',reduction.index===i&&(blank?reduction.kind==='blank':reduction.kind!=='blank'));
-        marker.innerHTML='<span>'+symbol+'</span>';marker.onclick=()=>{const nextKind=blank?'blank':'base';reduction.index=reduction.kind===nextKind&&reduction.index===i?null:i;reduction.kind=nextKind;render();onSelect?.();};decorateBeatMarker(marker.querySelector('span'),i);gap.append(marker);
+        marker.innerHTML='<span>'+symbol+'</span>';marker.onclick=()=>{const nextKind=exclusiveChoices?'base':blank?'blank':'base';reduction.index=reduction.kind===nextKind&&reduction.index===i?null:i;reduction.kind=nextKind;render();onSelect?.();};decorateBeatMarker(marker.querySelector('span'),i);gap.append(marker);
       }row.append(gap);
     });root.append(row);wrapWordUnits(row,reading);wordObserver=observeWordStage(row);const i=reduction.index,selected=Number.isInteger(i),blank=reduction.kind==='blank';
-    const choices=mountBeatChoices(root,{showHint:!large,longLabel:large?'一拍を増やす':'1拍増やす',text:selected?(blank?'ッ':reading[i]):null,longActive:selected&&!blank&&beats[i]===2,blankActive:selected&&Boolean(blanks[i]),reduced:selected&&!blank&&hasBeatReduction(beats,i,reduction),canLong:selected&&!blank&&beats[i]>0&&!disabled,canBlank:selected&&beats[i]>0&&i<blanks.length&&!disabled,
-      onLong:()=>{toggleBeatAddition(beats,blanks,i,'long',reduction);render();onChange?.();},onBlank:()=>{toggleBeatAddition(beats,blanks,i,'blank',reduction);reduction.kind='base';render();onChange?.();},
-      onDelete:()=>{if(!blank&&hasBeatReduction(beats,i,reduction)){restoreBeatReduction(beats,i,reduction);render();onChange?.();return;}if(blank){reduction.history.push({blank:true,index:i});blanks[i]=false;reduction.index=null;}else removeSelectedBeat(beats,reduction);reduction.hasDeleted=true;if(preserveReducedGlyphs){reduction.index=i;reduction.kind='base';}render();onChange?.();}});
+    const choices=mountBeatChoices(root,{showHint:!large,longLabel:large?'一拍を増やす':'1拍増やす',text:selected?(blank?'ッ':reading[i]):null,longActive:selected&&!blank&&beats[i]===2,blankActive:selected&&Boolean(blanks[i]),reduced:selected&&!blank&&hasBeatReduction(beats,i,reduction),canLong:selected&&!blank&&(exclusiveChoices||beats[i]>0)&&!disabled,canBlank:selected&&(exclusiveChoices||beats[i]>0)&&i<blanks.length&&!disabled,
+      onLong:()=>{if(exclusiveChoices)selectExclusiveBeat(beats,blanks,i,'long',reduction);else toggleBeatAddition(beats,blanks,i,'long',reduction);render();onChange?.();},onBlank:()=>{if(exclusiveChoices)selectExclusiveBeat(beats,blanks,i,'blank',reduction);else toggleBeatAddition(beats,blanks,i,'blank',reduction);reduction.kind='base';render();onChange?.();},
+      onDelete:()=>{if(exclusiveChoices){selectExclusiveBeat(beats,blanks,i,'delete',reduction);render();onChange?.();return;}if(!blank&&hasBeatReduction(beats,i,reduction)){restoreBeatReduction(beats,i,reduction);render();onChange?.();return;}if(blank){reduction.history.push({blank:true,index:i});blanks[i]=false;reduction.index=null;}else removeSelectedBeat(beats,reduction);reduction.hasDeleted=true;if(preserveReducedGlyphs){reduction.index=i;reduction.kind='base';}render();onChange?.();}});
     if(selected){choices.querySelector('[data-beat-choice=long]').dataset.stretchIndex=String(i);choices.querySelector('[data-beat-choice=blank]').dataset.gapIndex=String(i);if(blank)choices.querySelector('[data-beat-choice=delete]').dataset.deleteBlankIndex=String(i);}
     if(!preserveReducedGlyphs&&(reduction.hasDeleted||beats.includes(0))){const bar=document.createElement('div');bar.className='beat-reduction-controls';const undo=document.createElement('button');undo.type='button';undo.className='outline-button';undo.textContent='拍を戻す';undo.dataset.unavailable=String(!reduction.history.length&&!beats.includes(0));undo.disabled=disabled||undo.dataset.unavailable==='true';undo.onclick=()=>{const last=reduction.history.at(-1);if(last?.blank){reduction.history.pop();blanks[last.index]=true;}else if(!undoDecrease(beats,reduction)){const index=beats.lastIndexOf(0);if(index>=0)beats[index]=1;}reduction.index=null;render();onChange?.();};bar.append(undo);root.append(bar);}
     if(disabled)root.querySelectorAll('button').forEach(b=>b.disabled=true);

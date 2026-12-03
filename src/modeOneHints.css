@@ -7,3 +7,8 @@
 .mode-one-characters .character-button.is-solved>svg,.mode-one-characters .character-button.is-solved>.mode-one-text{filter:grayscale(1);opacity:.6}
 
 .mode-one-hint-count-label{font-size:11px;font-weight:500;margin-left:5px;vertical-align:middle}
+
+/* One quiet progress row below the instruction in all three chapters. */
+.mode-one-hint-heading .mode-one-hint-line{display:flex;flex-direction:column;align-items:center;gap:5px}
+.mode-one-hint-heading .mode-one-hint-count{display:block;margin:0;color:#69676e;font-size:14px;font-weight:600;line-height:1.5;white-space:normal;letter-spacing:0}
+.mode-one-hint-heading .mode-one-hint-count-label{font-size:12px;font-weight:500;margin-left:5px;color:inherit}

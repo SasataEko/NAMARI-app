@@ -45,6 +45,8 @@ export function mountJourneyLayer(root,{step,onAdvance,onSkip,onInteract,result=
   const pointed=selectors.map(selector=>query(selector).find(n=>n.getClientRects().length)).filter(Boolean);
   const anchor=pointed[0]||query(s.anchor||'.m3-word-row')[0]||root;
   const currentTargets=new Set([root,...targets,...pointed,anchor]);for(const target of resizeTargets)if(!currentTargets.has(target)){observer.unobserve(target);resizeTargets.delete(target);}for(const target of currentTargets)if(!resizeTargets.has(target)){observer.observe(target);resizeTargets.add(target);}
+  const inlineHost=s.inlineHost?query(s.inlineHost)[0]:null;if(note.parentElement!==(inlineHost||layer))(inlineHost||layer).append(note);note.dataset.inline=String(!!inlineHost);
+  if(inlineHost){note.style.width='100%';note.style.removeProperty('left');note.style.removeProperty('top');arrows.replaceChildren();return;}
   const text=note.querySelector('p').textContent;const preferred=Math.min(innerWidth-28,Math.max(210,Math.min(430,s.lines?Math.max(...text.split('\n').map(line=>line.length))*14+40:text.length<=18?text.length*15+32:text.length<=30?340:410)));note.style.width=preferred+'px';
   const protectedBoxes=query(s.protect||'.m3-word-row,.m3-panel button,.m3-audio-rail,.edit-undo,.m3-sequence-actions,.m3-pattern-float,.m3-beat-float').map(e=>e.getBoundingClientRect()).filter(b=>b.width&&b.height);
   if(s.regionPoint)protectedBoxes.push(...pointed.map(e=>e.getBoundingClientRect()));
@@ -63,7 +65,7 @@ export function mountJourneyLayer(root,{step,onAdvance,onSkip,onInteract,result=
  const resizeTargets=new Set([root]);const observer=new ResizeObserver(schedule);observer.observe(root);
  const mutations=new MutationObserver(records=>{if(records.some(record=>!layer.contains(record.target)))schedule();});mutations.observe(root,{subtree:true,childList:true});
  window.addEventListener('resize',schedule);window.addEventListener('scroll',schedule,true);
- function dispose(){if(dead)return;dead=true;cancelAnimationFrame(frame);observer.disconnect();mutations.disconnect();for(const event of ['click','keydown','pointerdown','touchmove'])document.removeEventListener(event,gate,true);window.removeEventListener('resize',schedule);window.removeEventListener('scroll',schedule,true);layer.remove();}
+ function dispose(){if(dead)return;dead=true;cancelAnimationFrame(frame);observer.disconnect();mutations.disconnect();for(const event of ['click','keydown','pointerdown','touchmove'])document.removeEventListener(event,gate,true);window.removeEventListener('resize',schedule);window.removeEventListener('scroll',schedule,true);note.remove();layer.remove();}
  schedule();return {refresh(){cancelAnimationFrame(frame);frame=0;draw();},dispose,blocked(play,error=false){retry=play;const b=note.querySelector('[data-listen]');b.hidden=false;if(error)b.textContent='音声を再生できません。もう一度再生';schedule();},started(){note.querySelector('[data-listen]').hidden=true;}};
 }
 export function mountModeTwoJourney(root,{audio,onState,dialog=()=>null}={}){
@@ -78,6 +80,6 @@ export function mountModeTwoJourney(root,{audio,onState,dialog=()=>null}={}){
 }
 export function mountModeTwoResultJourney(root,onComplete=()=>{},{hasGroup=true,canInspect=hasGroup}={}){
  const model=createResultJourneyModel(hasGroup,canInspect);let detail=null;
- const layer=mountJourneyLayer(root,{result:true,step:()=>({...model.step,...(model.phase==='statistics'&&detail?{queryRoot:detail,portalNode:detail,highlight:['.mode2-comparison-dialog'],anchor:'header',protect:'header,[data-result-detail-close]',placement:'above'}:{})}),onSkip:()=>{onComplete();layer.dispose();},onAdvance:()=>{if(model.advance()){if(model.phase==='finished'){onComplete();layer.dispose();}else layer.refresh();}}});
+ const layer=mountJourneyLayer(root,{result:true,step:()=>({...model.step,...(model.phase==='statistics'&&detail?{queryRoot:detail,portalNode:detail,highlight:['.mode2-comparison-dialog'],inlineHost:'.mode2-detail-guide-slot',point:null,points:[],anchor:'header',protect:'header,[data-result-detail-close]'}:{})}),onSkip:()=>{onComplete();layer.dispose();},onAdvance:()=>{if(model.advance()){if(model.phase==='finished'){onComplete();layer.dispose();}else layer.refresh();}}});
  const dispose=()=>layer.dispose();dispose.availability=(group,inspect)=>{model.availability(group,inspect);layer.refresh();};dispose.detailOpened=d=>{if(model.opened()){detail=d;layer.refresh();}};dispose.detailClosed=()=>{if(model.closed()){detail=null;layer.refresh();}};return dispose;
 }

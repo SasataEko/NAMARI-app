@@ -36,3 +36,11 @@ export function toggleBeatAddition(beats,blanks,index,kind,history){
 
 export function hasBeatReduction(beats,index,state){const entry=[...state.history].reverse().find(e=>e.index===index&&!e.blank);return beats[index]===0||!!entry&&beats[index]===entry.before-1;}
 export function restoreBeatReduction(beats,index,state){const at=state.history.findLastIndex(e=>e.index===index&&!e.blank&&beats[index]===e.before-1);if(at>=0){const [entry]=state.history.splice(at,1);beats[index]=entry.before;return true;}return restoreBeat(beats,index,state);}
+
+// Mode1 alternatives are relative to the original one-beat kana, never cumulative.
+export function selectExclusiveBeat(beats,blanks,index,kind,state){
+ if(!Number.isInteger(index)||index<0||index>=beats.length||!['long','blank','delete'].includes(kind)||(kind==='blank'&&index>=blanks.length))return false;
+ const current=beats[index]===0?'delete':beats[index]===2?'long':blanks[index]?'blank':null,next=current===kind?null:kind;
+ beats[index]=next==='delete'?0:next==='long'?2:1;if(index<blanks.length)blanks[index]=next==='blank';
+ state.history=state.history.filter(e=>e.index!==index);state.index=index;state.kind='base';state.hasDeleted=beats.includes(0);return true;
+}

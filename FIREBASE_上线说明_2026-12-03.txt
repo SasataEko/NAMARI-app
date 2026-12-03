@@ -1,11 +1,11 @@
 NAMARI Firebase 上线说明（取代 Phase1 / Phase2 文档中的旧准备状态）
 
 公测版：https://sasataeko.github.io/NAMARI-app/
-版本：2026.12.03-public-firebase-v16
+版本：2026.12.03-public-firebase-v17
 研究版：https://sasataeko.github.io/NAMARI-app/research/
-固定构建标签：research-evaluation-2026-12-03-firebase-v4
-版本：2026.12.03-research-firebase-v4
-界面仍为已确认的 2026.12.03-ui-v1；本次只切换数据后端及统计规则。
+固定构建标签：research-evaluation-2026-12-03-firebase-v5
+版本：2026.12.03-research-firebase-v5
+界面修订：2026.12.03-ui-v2。Mode1 数量提示统一、モーラ三选一、手机 Mode2 固定一屏、统计恢复列表并避免教程遮住关闭按钮。旧版本原始记录保持原样，app_version 可区分本次正式收集使用的界面。
 
 一、正式研究参加者怎么进入
 研究网页可直接打开，正式记录通过服务器登记的共用研究链接授权。

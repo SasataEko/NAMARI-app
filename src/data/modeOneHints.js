@@ -57,8 +57,8 @@ export function rhythmQuestionHints(definition){
  return (text.length?text:[hintText.rhythm]).map(text=>({text}));
 }
 
-export function lessonQuestionHints(question,definition,normal,pitch){
- if(question.mode==='diyMora')return rhythmQuestionHints(definition);
+export function lessonQuestionHints(question,definition,normal,pitch,beats=question.reading.map(()=>1),blanks=[]){
+ if(question.mode==='diyMora'){const current=beats.reduce((a,b)=>a+b,0)+blanks.filter(Boolean).length,total=definition.beats.reduce((a,b)=>a+b,0)+definition.blanks.filter(Boolean).length;return [{text:'聞こえた録音に合わせて、拍数を調整しよう',countText:'今は'+current+'拍 / 合計'+total+'拍に調整'}];}
  const directional=accentQuestionHints(question.reading,normal,definition.pitch,pitch),total=directional.reduce((n,h)=>n+(h.total||0),0),correct=directional.reduce((n,h)=>n+(h.correct||0),0);
  return [{text:hintText.accentAdjust,...(total?{correct,total,countLabel:'調整が必要な場所'}:{})}];
 }
