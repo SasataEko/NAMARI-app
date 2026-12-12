@@ -2,6 +2,7 @@ import {prepareAggregateChange,applyAggregateChange} from './aggregateTransactio
 import {randomUUID} from 'node:crypto';
 import {normalizePayload,canonical,hash,destination,firstKey,surveyKey,levelKey,voterKey,explicitBackground,sumTree,meanTree,fail} from './contract.js';
 import {validateRecord,eligible,contribution} from './legacyContract.js';
+import {uploadPolicy} from './uploadPolicy.js';
 
 function presentAggregate(data,q){const lk=levelKey(q),n=data?.count||0,includesViewer=false,g=meanTree(data?.totals||{},n);
   return {...g,positionStats:data?.totals?.positionStats||[],fieldCoverage:data?.totals?.fieldCoverage||{core:0,emphasis:0,completeExpressions:0},count:n,participantCount:n,suppressed:!n,includesViewer,otherAnswersAvailable:n>0,source:'firestore',aggregation:'mean',aggregationPolicy:'submission_pool_v3',sharedStatsVersion:1,positionStatsVersion:1,visualStatsVersion:1,interactionVersion:'mode2-make-v1',aggregationScope:'public_and_research',compatibilityVersion:'exact-level-and-visual-v2',snapshotId:data?.snapshotId||randomUUID(),computedAt:data?.computedAt||new Date().toISOString(),levelId:q.levelId,recordingId:q.recordingId,levelVersion:q.levelVersion,datasetCounts:data?.datasetCounts||{public:0,research:0},features:(g.noticedRates||[]).map(()=>null),pattern:(g.noticedRates||[]).map(()=>null),noticed:(g.noticedRates||[]).map(v=>v>0),noticedCounts:data?.totals?.noticedRates||[],unspecifiedCounts:data?.totals?.unspecifiedRates||[],patternCounts:data?.totals?.featureRates||[],intensity:(g.featureRates||[]).map(r=>Object.values(r).reduce((a,b)=>a+b,0)),emphasisCount:data?.totals?.fieldCoverage?.emphasis||0,emphasisRates:meanTree(data?.totals?.emphasisRates||{},data?.totals?.fieldCoverage?.emphasis||0),commonExamples:data?.commonExamples||[],expressionsKey:lk};
@@ -16,26 +17,30 @@ export function createService(db,{clock=()=>Date.now()}={}){
    const [i,a,c,b]=await Promise.all([tx.get(ref),tx.get(accessRef),tx.get(doc('runtime/config')),tx.get(bind)]);
    const invitation=i.data(),access=a.data()||{};
    if(!invitation||invitation.disabled||!['research','pilot'].includes(invitation.source)||!Number.isFinite(Date.parse(invitation.expires_at))||Date.parse(invitation.expires_at)<=clock()||!invitation.allowedAppVersions?.includes(appVersion)||!c.data()?.studyVersions?.includes(appVersion)||!c.data()?.enabled)fail('INVALID_OR_EXPIRED_INVITE');
-   const shared=invitation.shared===true&&invitation.source==='research';
-   if(invitation.shared===true&&!shared)fail('INVALID_INVITE_TYPE');
+   const shared=invitation.shared===true;
+   if(shared&&!['research','pilot'].includes(invitation.source))fail('INVALID_INVITE_TYPE');
    if((!shared&&invitation.used_by&&invitation.used_by!==uid)||(b.exists&&b.data().owner_uid!==uid)||(access.studyParticipantId&&access.studyParticipantId!==participantId))fail('INVITE_ALREADY_USED');
    // Opening the common link must not promote a known developer/pilot to a formal sample.
-   if(shared&&access.status==='active'&&access.studySource==='pilot')return {enrolled:true,source:'pilot'};
-   if(shared&&access.status==='active'&&access.enrollmentId===ref.id&&access.allowedAppVersions?.includes(appVersion))return {enrolled:true};
-   if(invitation.used_by===uid&&access.status==='active')return {enrolled:true};
+   if(shared&&invitation.source==='research'&&access.status==='active'&&access.studySource==='pilot')return {enrolled:true,...uploadPolicy(access)};
+   if(shared&&access.status==='active'&&access.enrollmentId===ref.id&&access.allowedAppVersions?.includes(appVersion))return {enrolled:true,...uploadPolicy(access)};
+   if(invitation.used_by===uid&&access.status==='active')return {enrolled:true,...uploadPolicy(access)};
    const at=new Date(clock()).toISOString();tx.set(accessRef,{...access,status:'active',studyParticipantId:participantId,studySource:invitation.source,protocolVersion:invitation.protocolVersion,allowedAppVersions:invitation.allowedAppVersions,includeInDisplay:invitation.includeInDisplay===true,enrollmentId:ref.id,enrolled_at:at});
    if(!b.exists)tx.create(bind,{owner_uid:uid});
    // A shared link is read-only during enrollment: ten arrivals do not contend on one counter.
-   if(!shared)tx.set(ref,{used_by:uid,used_at:at},{merge:true});return {enrolled:true};
+   if(!shared)tx.set(ref,{used_by:uid,used_at:at},{merge:true});return {enrolled:true,...uploadPolicy({studySource:invitation.source})};
   });
  }
  async function submit(uid,input){
   const p=normalizePayload(input),digest=hash(p),validated=validateRecord(p),receipt=doc('record_receipts/'+p.id);
   return db.runTransaction(async tx=>{
-   const previous=await tx.get(receipt);
+   const [accessSnap,previous]=await Promise.all([tx.get(doc('participant_access/'+uid)),tx.get(receipt)]);
+   const access=accessSnap.data()||{};
+   // The server also blocks old clients and retries, before raw records,
+   // receipts, questionnaire scopes or aggregate counters can be written.
+   if(!uploadPolicy(access).uploadsEnabled)return {status:'local',recordId:p.id,reason:'PILOT_LOCAL_ONLY'};
    if(previous.exists){const r=previous.data();if(r.owner_uid!==uid||r.payload_hash!==digest)fail('RECORD_ID_CONFLICT');return {status:'synced',recordId:p.id,dataset:r.dataset,receivedAt:r.received_at,duplicate:true};}
-   const [a,c,limit]=await Promise.all([tx.get(doc('participant_access/'+uid)),tx.get(doc('runtime/config')),tx.get(doc('api_limits/'+uid))]);
-   const access=a.data()||{},target={...destination(p,access,c.data()),submissionBased:true};
+   const [c,limit]=await Promise.all([tx.get(doc('runtime/config')),tx.get(doc('api_limits/'+uid))]);
+   const a=accessSnap,target={...destination(p,access,c.data()),submissionBased:true};
    const window=Math.floor(clock()/3600000),priorLimit=limit.data(),used=priorLimit?.window===window?priorLimit.count:0;if(used>=600)fail('RATE_LIMITED');
    const first=doc('first_answers/'+firstKey(p,target)),scope=surveyKey(p,target),scopeRef=scope?doc('survey_scopes/'+scope):null,bindingRef=doc('participant_bindings/'+hash([target.channel,p.participantId]));
    const [firstSnap,surveySnap,binding]=await Promise.all([tx.get(first),scopeRef?tx.get(scopeRef):Promise.resolve(null),tx.get(bindingRef)]);
@@ -60,7 +65,7 @@ export function createService(db,{clock=()=>Date.now()}={}){
  }
  async function ownExcluded(uid,id,key){
   if(!id)return null;if(!/^[a-zA-Z0-9-]{16,80}$/.test(id))fail('INVALID_SUBMISSION_ID');
-  const r=await doc('record_receipts/'+id).get();if(!r.exists)return null;
+  const r=await doc('record_receipts/'+id).get();if(!r.exists||r.data().deleted===true)return null;
   if(r.data().owner_uid!==uid)fail('EXCLUSION_OWNER_REQUIRED');
   const raw=await doc(r.data().dataset+'/'+id).get(),value=raw.data();
   if(value?.display_aggregation_key&&value.display_aggregation_key!==key)fail('EXCLUSION_LEVEL_MISMATCH');
@@ -90,5 +95,6 @@ export function createService(db,{clock=()=>Date.now()}={}){
    applyAggregateChange(tx,change);return {recordId:p.id,contributionUpdated:!!change};
   });
  }
- return {submit,aggregate,expressions,enroll,importLegacy};
+ async function accessPolicy(uid){return uploadPolicy((await doc('participant_access/'+uid).get()).data()||{});}
+ return {submit,aggregate,expressions,enroll,importLegacy,accessPolicy};
 }

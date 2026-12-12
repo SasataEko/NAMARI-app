@@ -113,6 +113,24 @@ test('Firestore migration integration (isolated emulator only)',{skip:!process.e
   assert.equal((await service.importLegacy(item)).duplicate,true);assert.equal((await service.aggregate(uid,p)).snapshotId,after.snapshotId);
   const expected=referenceAggregate([p],p,{federated:true});assert.equal(expected.fieldCoverage.emphasis,0);assert.deepEqual(expected.emphasisRates,{});
  });
+ await t.test('shared pilot enrollments stay read-only, retain aggregate reads, and cannot be promoted by the common research link',async()=>{
+  const invite='a'.repeat(64),researchInvite='b'.repeat(64),allowedAppVersions=['study-fixture-v1'];
+  await db.doc('study_invites/'+hash(invite)).set({source:'pilot',shared:true,includeInDisplay:false,protocolVersion:'oral-fixture',allowedAppVersions,expires_at:new Date(Date.now()+60000).toISOString()});
+  await db.doc('study_invites/'+hash(researchInvite)).set({source:'research',shared:true,includeInDisplay:true,protocolVersion:'oral-fixture',allowedAppVersions,expires_at:new Date(Date.now()+60000).toISOString()});
+  const before=(await service.aggregate(uid,first)).count;
+  for(const pilot of ['pilot-a','pilot-b']){
+   const participantId=randomUUID(),enrollment=await service.enroll(pilot,{invite,participantId,appVersion:'study-fixture-v1'});
+   assert.equal(enrollment.uploadsEnabled,false);
+   assert.equal((await service.enroll(pilot,{invite:researchInvite,participantId,appVersion:'study-fixture-v1'})).uploadsEnabled,false);
+   const p={...base(),participantId,collectionChannel:'research',studyMode:'research',source:'research',app_version:'study-fixture-v1',protocol_version:'oral-fixture'};
+   assert.equal((await service.submit(pilot,p)).status,'local');
+   assert.equal((await service.submit(pilot,p)).status,'local');
+   assert.equal((await db.doc('record_receipts/'+p.id).get()).exists,false);
+   for(const dataset of ['study_records','public_records','test_records'])assert.equal((await db.doc(dataset+'/'+p.id).get()).exists,false);
+   assert.equal((await service.aggregate(pilot,p)).count,before);
+  }
+  assert.equal((await db.doc('study_invites/'+hash(invite)).get()).data().used_by,undefined);
+ });
  await t.test('no full raw collection scan is used by submit or aggregate',async()=>{const fs=await import('node:fs');const src=fs.readFileSync(new URL('../src/service.js',import.meta.url),'utf8');assert.ok(!src.includes("collection(target.dataset)"));assert.ok(fs.readFileSync(new URL('../src/aggregateTransaction.js',import.meta.url),'utf8').includes('.limit(4)'));});
  await db.terminate();
 });

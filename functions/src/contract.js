@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {uploadPolicy} from './uploadPolicy.js';
 export const hash = value => createHash('sha256').update(typeof value==='string'?value:canonical(value)).digest('hex');
 export function canonical(value){
   if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';
@@ -15,6 +16,7 @@ export function normalizePayload(value){
   return p;
 }
 export function destination(p,access,config){
+  if(!uploadPolicy(access).uploadsEnabled)fail('PILOT_UPLOAD_DISABLED');
   const research=p.collectionChannel==='research';
   if(!config?.enabled)fail('COLLECTION_DISABLED');
   if(research){
