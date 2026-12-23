@@ -6,6 +6,13 @@
   "assets": {
     "assets/audio/tutorial-karada.wav": "f28fa5dfb56cfd9ed81aae288762f53caa1093cfff39cb916eef2c4fbbc0486e",
     "assets/audio/tutorial-ranpu.wav": "9d9e05f39117a226c2c7fa5cec125a84cff241a402090869918562ef2f94cd94",
+    "assets/cards/pattern-A.png": "e83b2afb7e4c006067427ae3c584ae337c1dc0d8efb8902348a3d1312b344f8e",
+    "assets/cards/pattern-double1.png": "89f89cd44f7819685d2c4d30e9a188c28d451dce39fc7acc8b2bc482a47d12d2",
+    "assets/cards/pattern-double2.png": "49e98afa417133247f1e21c307ecc026566570bbbccd572f602b7a32dc5fa6c7",
+    "assets/cards/pattern-nr.png": "d9dce83101663e79e0801394f4497537dbc3257762f988cf9056d4ee6a69c876",
+    "assets/cards/pattern-seidaku.png": "e4d87cdf8f9f751dd5da0d39fcf97b960c8730dac94657e2698a6d4a8aaaaeaa",
+    "assets/cards/pattern-souki.png": "85c301e1d50ed89bccad10de7156d08a8c1d4f135fa9f0b6ceed633105c088ea",
+    "assets/cards/pattern-u.png": "16aa34388cbd4ba6924909b3baf554832c7371402edd2592f2a6071cd2cc665d",
     "assets/kusuri-audio.mp3": "ab2744c85509ac9b744626ff5eb69039c4c3dc01406bd8231880c77d92835113",
     "assets/namari/pattern-A/a-NM1.svg": "cf18cf8a198fe57c1462ff1cec463779358a814e7f246ee635ccb61a16a9a6ab",
     "assets/namari/pattern-A/ga-NM1-morph.svg": "e7d4daef9b547d37bf8a76931e484b196b6466c805e08e63c8fe4d6d487a5410",
@@ -287,7 +294,6 @@
     "uploads/audio/c78e5ee0-8a51-41ae-bf36-a61256970c79.mp3": "9562abd9b1fcefe32c1dc510d959a1da0e9b6c5cf737ffea0f0cec16c797b7d9",
     "uploads/audio/c7a426c7-9616-44ca-8a6b-7da2515bbcd9.wav": "13b5e18c319788a039550b1596ddfcefaf30201c7b375155a2315dae78fed1b4",
     "uploads/audio/e112b0aa-4d26-4e63-b91a-cbdb0b7030d7.mp3": "e79b54cd412830eb6eea129f371abe3b421a11f0d1627c254a6f598cfa0993b1",
-    "uploads/audio/e364b54a-e89d-45ac-a30c-0af8292bfce5.wav": "f229d75577ab7bfe5095e7638dd0c69ba3b9b3e0c7d321edaca8c950eb81bfa8",
-    "uploads/cards/dd39d3b3-7183-4339-8e43-c04d86b0591d.jpeg": "c5272a5e90dfad70149129c31edc388f47acda51e8ee8f3aaeaa91eddd3d1476"
+    "uploads/audio/e364b54a-e89d-45ac-a30c-0af8292bfce5.wav": "f229d75577ab7bfe5095e7638dd0c69ba3b9b3e0c7d321edaca8c950eb81bfa8"
   }
 }

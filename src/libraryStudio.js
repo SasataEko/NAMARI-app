@@ -22,7 +22,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>crypto.randomUUID();
 const image=(p,alt)=>p?`<img src="${esc(assetUrl(p))}" alt="${esc(alt)}">`:'';
 function grid(){return `<div class="kana-grid">${rows.map(row=>(Array.isArray(row)?row:[...row]).map(k=>k===' '?'<span></span>':`<button type="button" data-kana-pick="${k}">${k}</button>`).join('')).join('')}</div>`;}
-function cards(library,items){return items.map(({glyph,pattern})=>{const group=library.groups.find(g=>g.id===pattern.groupId);return `<article class="library-pattern" ${cardAttributes(pattern,group,assetUrl)}>${image(pattern.svg,glyph.kana+' '+pattern.title)}<b>${esc(glyph.kana)} · ${esc(pattern.title)}</b><p>${esc(pattern.description)}</p></article>`;}).join('');}
+function cards(library,items){return items.map(({glyph,pattern})=>{const group=library.groups.find(g=>g.id===pattern.groupId);return `<article class="library-pattern" ${cardAttributes({...pattern,kana:glyph.kana},group,assetUrl)}>${image(pattern.svg,glyph.kana+' '+pattern.title)}<b>${esc(glyph.kana)} · ${esc(pattern.title)}</b><p>${esc(pattern.description)}</p></article>`;}).join('');}
 export async function mountLibrary(root){
  root.innerHTML='<p>図鑑を読み込み中…</p>';
  try{const library=await readLibrary();if(!root.isConnected)return;let mode='kana',selected='あ',column='あ',query='',groupId=library.groups[0]?.id;

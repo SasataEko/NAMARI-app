@@ -1,5 +1,7 @@
 // Display translations only. Never rewrite level content, SVGs, answers or identifiers.
 export default {
+  'いっしょにはじめよう！':'我们开始吧！',
+  '小鳥にあいさつする':'和小鸟打招呼',
   '聞こえた録音に合わせて、拍数を調整しよう':'根据听到的录音调整节拍数吧',
   '見つけた答え':'已找到的答案',
 "今回の回答を含まない集計":"统计不包含本次回答",

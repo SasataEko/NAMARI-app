@@ -11,7 +11,7 @@ test('real home renderer opens mode selection, removes standalone feedback and h
  assert.ok(start>=0&&end>start);assert.ok(!source.includes('renderModeThree'));
  for(const local of [false,true]){
   const app={innerHTML:'',querySelector:()=>({addEventListener(){}})};
-  const context=vm.createContext({titleCover,app,profileHeader:()=>'',bottomNav:()=>'',bindNav(){},navigate(){},developerModeVisible:()=>local});
+  const context=vm.createContext({titleCover,app,profileHeader:()=>'',bottomNav:()=>'',bindNav(){},navigate(){},mountTitleFlowers:()=>()=>{},disposeTitleFlowers:null,developerModeVisible:()=>local});
   new vm.Script(renderer+'\nrenderHome()').runInContext(context);
   assert.ok(app.innerHTML.includes('data-nav="modes"'));assert.ok(app.innerHTML.includes('体験をはじめる'));assert.ok(!app.innerHTML.includes('data-action="challenge"'));assert.ok(!app.innerHTML.includes('data-nav="exploration"'));assert.ok(!app.innerHTML.includes('home-feedback-button'));assert.ok(!app.innerHTML.includes('data-end-experience'));
   assert.ok(!app.innerHTML.includes('data-nav="modeThree"'));assert.equal(app.innerHTML.includes('data-nav="developer"'),local);

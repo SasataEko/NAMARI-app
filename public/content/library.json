@@ -5,49 +5,77 @@
       "id": "existing-ku",
       "title": "「う」列が丸い発音",
       "description": "中国語の母音「u」に影響された発音傾向。",
-      "color": "#ffe11f",
-      "folderName": "pattern-U"
+      "color": "#fcca0d",
+      "folderName": "pattern-U",
+      "cardAppearance": {
+        "type": "image",
+        "image": "assets/cards/pattern-u.png",
+        "color": "#fcca0d",
+        "rare": false
+      }
     },
     {
       "id": "5eaf5c65-4ee7-4097-9b90-cd6b31895e52",
       "title": "「あ」列が広い発音",
       "description": "口が大きく開いた「あ」の発音",
-      "color": "#fe9ab8",
-      "folderName": "pattern-A"
+      "color": "#e45986",
+      "folderName": "pattern-A",
+      "cardAppearance": {
+        "type": "image",
+        "image": "assets/cards/pattern-A.png",
+        "color": "#e45986",
+        "rare": false
+      }
     },
     {
       "id": "99b93944-37ba-49c1-b304-fcddd20ff8ef",
       "title": "送気音が現れる発音",
       "folderName": "pattern-souki",
       "description": "子音に送気音が強くなりがちの発音",
-      "color": "#4199af"
+      "color": "#2bb8ad",
+      "cardAppearance": {
+        "type": "image",
+        "image": "assets/cards/pattern-souki.png",
+        "color": "#2bb8ad",
+        "rare": false
+      }
     },
     {
       "id": "pattern-seidaku",
       "title": "清濁の混同",
       "folderName": "pattern-seidaku",
       "description": "清音・濁音・半濁音の間で、別のかなのように聞こえる変化。",
-      "color": "#fe9ab8"
+      "color": "#c28abb",
+      "cardAppearance": {
+        "type": "image",
+        "image": "assets/cards/pattern-seidaku.png",
+        "color": "#c28abb",
+        "rare": false
+      }
     },
     {
       "id": "379d76e7-5e1d-43e0-a3ee-c8e5b272f97b",
       "title": "「ｒ」と「ｎ」の混同",
       "folderName": "pattern-RN",
       "description": "「r」「ｎ」の舌位を混同して発音する。",
-      "color": "#ffb347"
+      "color": "#e97f02",
+      "cardAppearance": {
+        "type": "image",
+        "image": "assets/cards/pattern-nr.png",
+        "color": "#e97f02",
+        "rare": false
+      }
     },
     {
       "id": "2a24076c-37f1-4c9a-82f0-962fad5f987b",
       "title": "複数訛りが併存したパターン",
       "folderName": "pattern-double",
       "description": "二つあるいは三つのパターンが併存したレアパターン！見つかったらラッキー♪",
-      "color": "#ffe08b",
+      "color": "#e45986",
       "cardAppearance": {
-        "type": "gradient",
-        "color": "#b0ff94",
-        "color2": "#00bceb",
-        "angle": 135,
-        "image": "uploads/cards/dd39d3b3-7183-4339-8e43-c04d86b0591d.jpeg",
+        "type": "image",
+        "image": "assets/cards/pattern-double1.png",
+        "color": "#e45986",
         "rare": true
       }
     }

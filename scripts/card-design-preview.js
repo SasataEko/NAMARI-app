@@ -1,0 +1,14 @@
+import '../src/style.css';import '../src/library.css';import '../src/glyph/sticker.css';
+import {readLibrary,assetUrl} from '../src/data/projectLibrary.js';
+import {cardAttributes} from '../src/data/cardAppearance.js';
+import {decorateCardImages} from '../src/glyph/cardGlyphPreview.js';
+if(!import.meta.env.DEV)throw Error('LOCAL_PREVIEW_ONLY');
+const style=document.createElement('style');style.textContent='body{padding:20px}#card-artwork-preview{max-width:1300px;margin:auto}#cards{grid-template-columns:repeat(auto-fit,minmax(190px,240px));gap:24px;justify-content:center}#card-artwork-preview h1{font-size:22px;text-align:center}@media(max-width:600px){body{padding:12px}#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}';document.head.append(style);
+const library=await readLibrary(),ids=['pattern-a-a','pattern-souki-ka','pattern-u-u','pattern-rn-306a','seidaku-ba-to-pa','pattern-a-seidaku-ka-ga','pattern-souki-pa'],all=library.glyphs.flatMap(g=>g.patterns.map(p=>({...p,kana:g.kana})));
+const examples=ids.map((id,i)=>all.find(p=>p.id===id)||(i===3?all.find(p=>p.id.startsWith('pattern-rn-')&&p.kana==='な'):i===4?all.find(p=>p.groupId==='pattern-seidaku'&&p.kana==='ば'):null)).filter(Boolean);
+const host=document.querySelector('#cards');for(const pattern of examples){const group=library.groups.find(g=>g.id===pattern.groupId),card=document.createElement('article');card.className='library-pattern';card.innerHTML='<img alt="'+pattern.kana+'" src="'+assetUrl(pattern.svg)+'"><b></b><p></p>';const temp=document.createElement('div');temp.innerHTML='<article '+cardAttributes(pattern,group,assetUrl)+'></article>';for(const a of temp.firstElementChild.attributes)card.setAttribute(a.name,a.value);host.append(card);}await decorateCardImages(host);await document.fonts.ready;
+for(const [i,card]of [...host.children].entries()){
+ card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label',examples[i].kana+'のカードを拡大');card.style.cursor='pointer';
+ const open=()=>{const overlay=document.createElement('div');overlay.className='dialog-backdrop mode-one-card-overlay';const large=document.createElement('section');for(const attr of card.attributes)if(!['class','role','tabindex','aria-label'].includes(attr.name))large.setAttribute(attr.name,attr.value);large.className='mode-one-pattern-card';large.setAttribute('role','dialog');large.setAttribute('aria-label','カードプレビュー');large.innerHTML='<button class="dialog-close" aria-label="カードを閉じる">×</button><img alt="'+examples[i].kana+'" src="'+assetUrl(examples[i].svg)+'"><b></b><h2></h2><p></p>';overlay.append(large);document.body.append(overlay);overlay.onclick=()=>{overlay.remove();card.focus();};void decorateCardImages(large);large.querySelector('button').focus();};
+ card.onclick=open;card.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();open();}};
+}

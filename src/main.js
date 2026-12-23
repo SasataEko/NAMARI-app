@@ -11,7 +11,8 @@ import {renderModeOneHints} from './modeOneHints.js';
 import {installLocalization} from './localization.js';
 import {languagePickerHTML,bindLanguagePicker} from './languagePicker.js';
 import {showModeOneCompletion} from './modeOneCompletion.js';
-import {titleCover} from './titleCover.js';
+import {titleCover,titleMascot} from './titleCover.js';
+import {mountTitleFlowers} from './titleFlowers.js';
 import {publishedStudyMode} from './data/publishedStudyMode.js';
 import {cardAttributes} from './data/cardAppearance.js';
 import {orderedLevels} from './data/levelOrder.js';
@@ -76,7 +77,7 @@ installPitchConnections(app);
 const level = levels[0];
 let sharedLibrary=null;
 let activeTutorial=null;
-let disposeModeOne=null;const legacyAutoplaySessions=new WeakSet();let disposeLegacyAutoplay=null,disposeLegacyCompact=null;
+let disposeModeOne=null,disposeInteractionLab=null,disposeTitleFlowers=null;const legacyAutoplaySessions=new WeakSet();let disposeLegacyAutoplay=null,disposeLegacyCompact=null;
 let modeOneCurrentId=null;
 let legacyModeOneStats=null,legacyModeOneScreen=null;
 let modeOneStudyMode='test';
@@ -92,7 +93,8 @@ let activeProfile = profiles.find(({ id }) => id === activeProfileId) || null;
 let profileData = activeProfile ? readProfile(activeProfile.id) : null;
 let settings = loadSettings();
 const requestedCollection=new URLSearchParams(location.search).get('view')==='collection';
-let screen = activeProfile ? (requestedCollection?'collection':'home') : 'profiles';
+const requestedLab=developerModeVisible()&&new URLSearchParams(location.search).get('view')==='mode3';
+let screen = activeProfile ? (requestedLab?'interactionLab':requestedCollection?'collection':'home') : 'profiles';
 
 
 let pitchPattern = Array(5).fill(null);
@@ -159,6 +161,7 @@ function profileRecordCount(data = profileData) {
 function scrollTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
 function render() {
+  disposeTitleFlowers?.();disposeTitleFlowers=null;
   if(currentCollectionContext().reservedResearchLink){app.innerHTML='<main class="page-shell"><section class="page-heading"><h1>研究評価版は準備中です</h1><p>正式評価版は公開版とは別の固定バージョンで公開します。</p><a class="outline-button" href="?source=public">公開版へ戻る</a></section></main>';return;}
   if(!activeProfile)screen='profiles';
   const pages = {
@@ -166,6 +169,7 @@ function render() {
     profiles: renderProfiles,
     home: renderHome,
     modes: renderModeSelect,
+    interactionLab: renderInteractionLab,
     exploration: renderExploration,
     developer: renderDeveloper,
     challenges: renderChallengeSelect,
@@ -192,7 +196,7 @@ function profileHeader() {
 }
 
 function titleReturn(target='home') {
-  return '<button class="title-return" data-back="'+target+'" aria-label="'+(target==='modes'?'モード選択へ戻る':'タイトルへ戻る')+'"><span aria-hidden="true">←</span></button>';
+  return '<button class="title-return" data-back="'+target+'" aria-label="'+(target==='modes'?'モード選択へ戻る':target==='developer'?'開発者モードへ戻る':'タイトルへ戻る')+'"><span aria-hidden="true">←</span></button>';
 }
 
 function bottomNav(active) {
@@ -202,7 +206,7 @@ function bottomNav(active) {
     ['diy', '✳', 'DIY'],
     ['settings', '☷', '設定'],
   ];
-  return `<nav class="bottom-nav" aria-label="メインメニュー">${items.map(([id, icon, label]) => `<button class="nav-item ${active === id ? 'active' : ''}" data-nav="${id}"><span class="nav-icon">${icon}</span><span>${label}</span></button>`).join('')}</nav>`;
+  return `<nav class="bottom-nav" aria-label="メインメニュー">${titleMascot()}${items.map(([id, icon, label]) => `<button class="nav-item ${active === id ? 'active' : ''}" data-nav="${id}"><span class="nav-icon">${icon}</span><span>${label}</span></button>`).join('')}</nav>`;
 }
 
 function bindNav(active) {
@@ -213,6 +217,7 @@ function bindNav(active) {
 }
 
 function navigate(next) {
+  disposeInteractionLab?.();disposeInteractionLab=null;
   next=publicDiyRoute(next,developerModeVisible(),customPlayReturnScreen);
   if(!activeProfile&&next!=='profiles')next='profiles';
   if(legacyModeOneStats&&next!==legacyModeOneScreen){legacyModeOneStats.leave();legacyModeOneStats=null;legacyModeOneScreen=null;}
@@ -244,7 +249,7 @@ function renderProfiles() {
     localStorage.setItem('kotoba-active-profile', activeProfileId);
     profileRecords[activeProfileId] ||= profileData;
     persistProfile();
-    screen = requestedCollection ? 'collection' : 'home';
+    screen = requestedLab ? 'interactionLab' : requestedCollection ? 'collection' : 'home';
     render();
     scrollTop();
   }));
@@ -253,10 +258,28 @@ function renderProfiles() {
 function renderHome() {
   app.innerHTML=`<main class="page-shell namari-home">${profileHeader()}${titleCover()}<div class="home-actions"><div class="home-mode-stack"><button class="home-mode-button home-mode-one" data-nav="modes">- 体験をはじめる -</button></div>${developerModeVisible()?'<button class="home-mode-button home-mode-developer home-developer-button" data-nav="developer">開発者モード</button>':''}</div>${bottomNav('')}</main>`;
   bindNav('');
+  disposeTitleFlowers=mountTitleFlowers(app.querySelector('.namari-home'));
   app.querySelector('.namari-home').addEventListener('click',event=>{
+    const mascot=event.target.closest('[data-kotori]');
+    if(mascot){
+      event.preventDefault();
+      const bird=mascot.closest('.home-kotori'),art=bird.querySelector('.kotori-art'),bubble=bird.querySelector('.kotori-bubble');
+      art.getAnimations().forEach(animation=>animation.cancel());
+      art.animate([{transform:'translateY(0) scaleX(-1)'},{transform:'translateY(-14px) scale(-1.04,.96)',offset:.35},{transform:'translateY(2px) scale(-.98,1.02)',offset:.75},{transform:'translateY(0) scaleX(-1)'}],{duration:570,easing:'ease-out'});
+      clearTimeout(bird.speechTimer);bubble.hidden=false;
+      bird.speechTimer=setTimeout(()=>{bubble.hidden=true;},2600);
+      return;
+    }
     if(event.defaultPrevented||event.target.closest('button,a,input,select,textarea,dialog,[role="button"]'))return;
     navigate('modes');
   });
+}
+async function renderInteractionLab(){
+ if(!developerModeVisible()){navigate('home');return;}
+ app.innerHTML=`<main class="page-shell lab-page">${profileHeader()}${titleReturn('developer')}<div data-interaction-lab></div></main>`;bindNav('');
+ const root=app.querySelector('[data-interaction-lab]');root.textContent='読み込み中…';
+ try{const [{mountInteractionLab},library]=await Promise.all([import('./interactionLab.js'),readLibrary()]);if(!root.isConnected)return;const session=await mountInteractionLab(root,{library});disposeInteractionLab=()=>session.dispose();}
+ catch(error){if(root.isConnected)root.textContent=error.message;}
 }
 function renderModeSelect(){
  app.innerHTML=`<main class="page-shell mode-select-page">${profileHeader()}<section class="mode-select-heading"><button class="title-return" data-back="home" aria-label="タイトルへ戻る">←</button><h1>どれに挑戦する？</h1></section>${modeSelectionCards()}</main>`;
@@ -265,7 +288,7 @@ function renderModeSelect(){
 
 function renderDeveloper() {
   if(!developerModeVisible()){screen='home';renderHome();return;}
-  app.innerHTML=`<main class="page-shell">${profileHeader()}${titleReturn()}<div data-studio></div>${bottomNav('')}</main>`;
+  app.innerHTML=`<main class="page-shell">${profileHeader()}${titleReturn()}<div class="developer-experiment-tools"><button class="outline-button" data-nav="interactionLab">Mode 3 · インタラクション実験</button></div><div data-studio></div>${bottomNav('')}</main>`;
   bindNav('');void mountStudio(app.querySelector('[data-studio]'),'mountAuthor');
 }
 async function renderExploration() {
@@ -567,7 +590,7 @@ function renderDiyVowelOptions(){
  if(!Number.isInteger(i))candidates.innerHTML='<p class="diy-material-note">正解にする文字をタップし、候補のカードを選んでください。</p>';
  else{
   const glyph=libraryGlyph(sharedLibrary,diyBuilderMorae[i]),patterns=glyph?.patterns||[];
-  candidates.innerHTML='<p class="diy-material-note">「'+escapeHtml(diyBuilderMorae[i])+'」の発音パターン</p>'+(patterns.length?'<div class="diy-candidate-grid">'+patterns.map((p,j)=>{const group=sharedLibrary.groups.find(g=>g.id===p.groupId),color=/^#[0-9a-f]{6}$/i.test(group?.color)?group.color:'#ffe08b',chosen=diyTargetIndexes.includes(i)&&diyPatternChoices[i]===p.id;return '<button type="button" class="diy-library-pattern" data-diy-pattern="'+j+'" aria-pressed="'+chosen+'" '+cardAttributes(p,group,assetUrl)+'><img src="'+escapeHtml(assetUrl(p.svg))+'" alt="'+escapeHtml(diyBuilderMorae[i]+' '+p.title)+'"><b>'+escapeHtml(p.title)+'</b><p>'+escapeHtml(p.description||group?.description||'')+'</p></button>';}).join('')+'</div>':'<p class="diy-material-note">この文字の発音パターンはまだ登録されていません。</p>')+(diyTargetIndexes.includes(i)?'<button type="button" class="text-action" data-clear-diy-target>この文字の正解を解除</button>':'');
+  candidates.innerHTML='<p class="diy-material-note">「'+escapeHtml(diyBuilderMorae[i])+'」の発音パターン</p>'+(patterns.length?'<div class="diy-candidate-grid">'+patterns.map((p,j)=>{const group=sharedLibrary.groups.find(g=>g.id===p.groupId),color=/^#[0-9a-f]{6}$/i.test(group?.color)?group.color:'#ffe08b',chosen=diyTargetIndexes.includes(i)&&diyPatternChoices[i]===p.id;return '<button type="button" class="diy-library-pattern" data-diy-pattern="'+j+'" aria-pressed="'+chosen+'" '+cardAttributes({...p,kana:diyBuilderMorae[i]},group,assetUrl)+'><img src="'+escapeHtml(assetUrl(p.svg))+'" alt="'+escapeHtml(diyBuilderMorae[i]+' '+p.title)+'"><b>'+escapeHtml(p.title)+'</b><p>'+escapeHtml(p.description||group?.description||'')+'</p></button>';}).join('')+'</div>':'<p class="diy-material-note">この文字の発音パターンはまだ登録されていません。</p>')+(diyTargetIndexes.includes(i)?'<button type="button" class="text-action" data-clear-diy-target>この文字の正解を解除</button>':'');
   candidates.querySelectorAll('[data-diy-pattern]').forEach(b=>b.onclick=()=>{diyPatternChoices[i]=patterns[Number(b.dataset.diyPattern)].id;if(!diyTargetIndexes.includes(i))diyTargetIndexes=[...diyTargetIndexes,i].sort((a,b)=>a-b);renderDiyVowelOptions();});
   const clear=candidates.querySelector('[data-clear-diy-target]');if(clear)clear.onclick=()=>{diyTargetIndexes=diyTargetIndexes.filter(index=>index!==i);diyPatternChoices[i]=null;renderDiyVowelOptions();};
  }
