@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "pitch-prototype-ritsu-kusuri",
+  "word": "くすり",
+  "audioPath": "uploads/audio/e112b0aa-4d26-4e63-b91a-cbdb0b7030d7.mp3",
+  "recordingId": "8655c73f-0913-4376-980d-98a064fe9079",
+  "targetGender": "unconfirmed",
+  "targetGenderStatus": "unconfirmed",
+  "sourceAudioPath": "assets/audio/voicevox-accent-lab/ritsu-kusuri-base.wav",
+  "sourceTimingPath": "assets/audio/voicevox-accent-lab/ritsu-kusuri-timing.json",
+  "sourceStatus": "voicevox-flat-word-static",
+  "playbackMethod": "psola-static",
+  "credit": "VOICEVOX:波音リツ",
+  "voicevoxSpeaker": 9,
+  "analysisStatus": "browser-estimate-unverified",
+  "segmentationStatus": "equal-duration-placeholder-not-praat",
+  "targetTimingMethod": "equal-duration-placeholder",
+  "moras": [
+    {
+      "label": "く",
+      "start": 0.096,
+      "end": 0.17066666666666666,
+      "f0Hz": null
+    },
+    {
+      "label": "す",
+      "start": 0.17066666666666666,
+      "end": 0.32,
+      "f0Hz": null
+    },
+    {
+      "label": "り",
+      "start": 0.32,
+      "end": 0.5333333333333333,
+      "f0Hz": null
+    }
+  ],
+  "unreliableIntervals": [],
+  "analysis": {
+    "floorHz": 75,
+    "ceilingHz": 500,
+    "confidence": 0.68
+  },
+  "scoring": {
+    "toleranceSemitones": 0.5,
+    "errorScaleSemitones": 5,
+    "directionThreshold": 0.75,
+    "relationWeight": 0.6,
+    "directionWeight": 0.2,
+    "amplitudeWeight": 0.2
+  },
+  "presets": [
+    {
+      "id": "flat",
+      "label": "平ら",
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/ritsu-kusuri-flat.wav"
+    },
+    {
+      "id": "front-high",
+      "label": "前を高く",
+      "values": [
+        5,
+        4,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/ritsu-kusuri-front-high.wav"
+    },
+    {
+      "id": "back-high",
+      "label": "後ろを高く",
+      "values": [
+        0,
+        4,
+        5
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/ritsu-kusuri-back-high.wav"
+    }
+  ]
+}

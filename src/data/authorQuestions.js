@@ -19,7 +19,7 @@ export function modeTwoAuthorQuestions(library){
 export function upsertModeOneQuestion(library,draft){
  if(!draft.word?.trim()||!draft.reading?.length||draft.reading.length>30||!draft.audio)throw Error('ことば・読み・録音を確認してください。');
  projectModeOneDefinition(library,draft);
- const keys=['id','word','reading','mode','chapter','pattern','targetIndexes','patternChoices','beats','blanks','audio','audioHash','audioName','recordingId','referenceAudio','referenceRecordingId','createdAt','tutorial'];
+ const keys=['id','word','reading','mode','chapter','pattern','pitchReproduction','targetIndexes','patternChoices','beats','blanks','audio','audioHash','audioName','recordingId','referenceAudio','referenceRecordingId','createdAt','tutorial'];
  const question=Object.fromEntries(keys.filter(k=>draft[k]!==undefined).map(k=>[k,structuredClone(draft[k])]));question.updatedAt=new Date().toISOString();question.createdAt||=question.updatedAt;question.source='project-author';
  return {...library,modeOneLevels:(library.modeOneLevels||[]).some(q=>q.id===question.id)?library.modeOneLevels.map(q=>q.id===question.id?question:q):[...(library.modeOneLevels||[]),question]};
 }

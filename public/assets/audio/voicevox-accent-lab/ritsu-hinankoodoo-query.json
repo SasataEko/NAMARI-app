@@ -1,0 +1,161 @@
+{
+  "original": {
+    "accent_phrases": [
+      {
+        "moras": [
+          {
+            "text": "ヒ",
+            "consonant": "h",
+            "consonant_length": 0.06219898909330368,
+            "vowel": "i",
+            "vowel_length": 0.054808493703603745,
+            "pitch": 5.455527305603027
+          },
+          {
+            "text": "ナ",
+            "consonant": "n",
+            "consonant_length": 0.03829789534211159,
+            "vowel": "a",
+            "vowel_length": 0.12008070200681686,
+            "pitch": 5.6848673820495605
+          },
+          {
+            "text": "ン",
+            "consonant": null,
+            "consonant_length": null,
+            "vowel": "N",
+            "vowel_length": 0.05759292095899582,
+            "pitch": 5.818296432495117
+          },
+          {
+            "text": "コ",
+            "consonant": "k",
+            "consonant_length": 0.07065298408269882,
+            "vowel": "o",
+            "vowel_length": 0.064573734998703,
+            "pitch": 5.839245796203613
+          },
+          {
+            "text": "オ",
+            "consonant": null,
+            "consonant_length": null,
+            "vowel": "o",
+            "vowel_length": 0.07281391322612762,
+            "pitch": 5.766096115112305
+          },
+          {
+            "text": "ド",
+            "consonant": "d",
+            "consonant_length": 0.031144216656684875,
+            "vowel": "o",
+            "vowel_length": 0.08875064551830292,
+            "pitch": 5.355710506439209
+          },
+          {
+            "text": "オ",
+            "consonant": null,
+            "consonant_length": null,
+            "vowel": "o",
+            "vowel_length": 0.17791199684143066,
+            "pitch": 5.1489033699035645
+          }
+        ],
+        "accent": 4,
+        "pause_mora": null,
+        "is_interrogative": false
+      }
+    ],
+    "speedScale": 1,
+    "pitchScale": 0,
+    "intonationScale": 1,
+    "volumeScale": 1,
+    "prePhonemeLength": 0.1,
+    "postPhonemeLength": 0.1,
+    "pauseLength": null,
+    "pauseLengthScale": 1,
+    "outputSamplingRate": 24000,
+    "outputStereo": false,
+    "kana": "ヒナンコ'オドオ"
+  },
+  "used": {
+    "accent_phrases": [
+      {
+        "moras": [
+          {
+            "text": "ヒ",
+            "consonant": "h",
+            "consonant_length": 0.06219898909330368,
+            "vowel": "i",
+            "vowel_length": 0.054808493703603745,
+            "pitch": 5.455527305603027
+          },
+          {
+            "text": "ナ",
+            "consonant": "n",
+            "consonant_length": 0.03829789534211159,
+            "vowel": "a",
+            "vowel_length": 0.12008070200681686,
+            "pitch": 5.6848673820495605
+          },
+          {
+            "text": "ン",
+            "consonant": null,
+            "consonant_length": null,
+            "vowel": "N",
+            "vowel_length": 0.05759292095899582,
+            "pitch": 5.818296432495117
+          },
+          {
+            "text": "コ",
+            "consonant": "k",
+            "consonant_length": 0.07065298408269882,
+            "vowel": "o",
+            "vowel_length": 0.064573734998703,
+            "pitch": 5.839245796203613
+          },
+          {
+            "text": "オ",
+            "consonant": null,
+            "consonant_length": null,
+            "vowel": "o",
+            "vowel_length": 0.07281391322612762,
+            "pitch": 5.766096115112305
+          },
+          {
+            "text": "ド",
+            "consonant": "d",
+            "consonant_length": 0.031144216656684875,
+            "vowel": "o",
+            "vowel_length": 0.08875064551830292,
+            "pitch": 5.355710506439209
+          },
+          {
+            "text": "オ",
+            "consonant": null,
+            "consonant_length": null,
+            "vowel": "o",
+            "vowel_length": 0.17791199684143066,
+            "pitch": 5.1489033699035645
+          }
+        ],
+        "accent": 4,
+        "pause_mora": null,
+        "is_interrogative": false
+      }
+    ],
+    "speedScale": 1,
+    "pitchScale": 0,
+    "intonationScale": 0,
+    "volumeScale": 1,
+    "prePhonemeLength": 0.1,
+    "postPhonemeLength": 0.1,
+    "pauseLength": null,
+    "pauseLengthScale": 1,
+    "outputSamplingRate": 24000,
+    "outputStereo": false,
+    "kana": "ヒナンコ'オドオ"
+  },
+  "engineVersion": "0.26.2",
+  "speaker": 9,
+  "credit": "VOICEVOX:波音リツ"
+}

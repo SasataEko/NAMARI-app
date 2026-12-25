@@ -1,0 +1,88 @@
+{
+  "word": "からだ",
+  "engineVersion": "0.26.2",
+  "credit": "VOICEVOX:波音リツ",
+  "baseDuration": 0.672,
+  "baseMeasuredMoraF0Hz": [
+    231.29165573164153,
+    243.69501406187027,
+    244.88974720025098
+  ],
+  "queryPitchIsNotHz": true,
+  "timingCheck": {
+    "predictedSeconds": 0.672,
+    "wavSeconds": 0.672,
+    "differenceSeconds": 0,
+    "verifiedTotalDuration": true,
+    "humanPhoneticBoundaryReview": false
+  },
+  "cases": [
+    {
+      "id": "flat",
+      "label": "平ら",
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/ritsu-karada-flat.wav",
+      "elapsedMs": 6.844799999999964,
+      "durationSeconds": 0.672,
+      "sampleCount": 16128,
+      "measuredMoraF0Hz": [
+        243.30722531167027,
+        243.68805591397265,
+        243.7924332662862
+      ],
+      "voicedFrameCount": 34,
+      "voicedSemitoneDeviationRms": 0.02786251626891276,
+      "peak": 0.32764968276023865,
+      "maxAdjacentStep": 0.1082454917486757
+    },
+    {
+      "id": "front-high",
+      "label": "前を高く",
+      "values": [
+        5,
+        4,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/ritsu-karada-front-high.wav",
+      "elapsedMs": 2.95819999999992,
+      "durationSeconds": 0.672,
+      "sampleCount": 16128,
+      "measuredMoraF0Hz": [
+        323.52326203732906,
+        308.79547697300023,
+        263.368974495545
+      ],
+      "voicedFrameCount": 33,
+      "voicedSemitoneDeviationRms": 1.9212335186108134,
+      "peak": 0.24339589476585388,
+      "maxAdjacentStep": 0.09704562555998564
+    },
+    {
+      "id": "back-high",
+      "label": "後ろを高く",
+      "values": [
+        0,
+        4,
+        5
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/ritsu-karada-back-high.wav",
+      "elapsedMs": 1.609199999999987,
+      "durationSeconds": 0.672,
+      "sampleCount": 16128,
+      "measuredMoraF0Hz": [
+        245.05220882349832,
+        302.65386843705147,
+        321.6172815335161
+      ],
+      "voicedFrameCount": 30,
+      "voicedSemitoneDeviationRms": 2.0106676344545424,
+      "peak": 0.26239052414894104,
+      "maxAdjacentStep": 0.1152341440320015
+    }
+  ],
+  "listeningReview": "not-yet-human-reviewed"
+}

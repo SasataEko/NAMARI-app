@@ -1,0 +1,129 @@
+{
+  "original": {
+    "accent_phrases": [
+      {
+        "moras": [
+          {
+            "text": "カ",
+            "consonant": "k",
+            "consonant_length": 0.06492502242326736,
+            "vowel": "a",
+            "vowel_length": 0.08079731464385986,
+            "pitch": 5.610486030578613
+          },
+          {
+            "text": "リ",
+            "consonant": "r",
+            "consonant_length": 0.03420146554708481,
+            "vowel": "i",
+            "vowel_length": 0.09639476984739304,
+            "pitch": 5.697652816772461
+          },
+          {
+            "text": "キュ",
+            "consonant": "ky",
+            "consonant_length": 0.07219680398702621,
+            "vowel": "u",
+            "vowel_length": 0.052336856722831726,
+            "pitch": 5.929337501525879
+          },
+          {
+            "text": "ラ",
+            "consonant": "r",
+            "consonant_length": 0.02483387477695942,
+            "vowel": "a",
+            "vowel_length": 0.08701259642839432,
+            "pitch": 5.932069301605225
+          },
+          {
+            "text": "ム",
+            "consonant": "m",
+            "consonant_length": 0.06458618491888046,
+            "vowel": "u",
+            "vowel_length": 0.11753179877996445,
+            "pitch": 5.864879608154297
+          }
+        ],
+        "accent": 5,
+        "pause_mora": null,
+        "is_interrogative": false
+      }
+    ],
+    "speedScale": 1,
+    "pitchScale": 0,
+    "intonationScale": 1,
+    "volumeScale": 1,
+    "prePhonemeLength": 0.1,
+    "postPhonemeLength": 0.1,
+    "pauseLength": null,
+    "pauseLengthScale": 1,
+    "outputSamplingRate": 24000,
+    "outputStereo": false,
+    "kana": "カリキュラム'"
+  },
+  "used": {
+    "accent_phrases": [
+      {
+        "moras": [
+          {
+            "text": "カ",
+            "consonant": "k",
+            "consonant_length": 0.06492502242326736,
+            "vowel": "a",
+            "vowel_length": 0.08079731464385986,
+            "pitch": 5.610486030578613
+          },
+          {
+            "text": "リ",
+            "consonant": "r",
+            "consonant_length": 0.03420146554708481,
+            "vowel": "i",
+            "vowel_length": 0.09639476984739304,
+            "pitch": 5.697652816772461
+          },
+          {
+            "text": "キュ",
+            "consonant": "ky",
+            "consonant_length": 0.07219680398702621,
+            "vowel": "u",
+            "vowel_length": 0.052336856722831726,
+            "pitch": 5.929337501525879
+          },
+          {
+            "text": "ラ",
+            "consonant": "r",
+            "consonant_length": 0.02483387477695942,
+            "vowel": "a",
+            "vowel_length": 0.08701259642839432,
+            "pitch": 5.932069301605225
+          },
+          {
+            "text": "ム",
+            "consonant": "m",
+            "consonant_length": 0.06458618491888046,
+            "vowel": "u",
+            "vowel_length": 0.11753179877996445,
+            "pitch": 5.864879608154297
+          }
+        ],
+        "accent": 5,
+        "pause_mora": null,
+        "is_interrogative": false
+      }
+    ],
+    "speedScale": 1,
+    "pitchScale": 0,
+    "intonationScale": 0,
+    "volumeScale": 1,
+    "prePhonemeLength": 0.1,
+    "postPhonemeLength": 0.1,
+    "pauseLength": null,
+    "pauseLengthScale": 1,
+    "outputSamplingRate": 24000,
+    "outputStereo": false,
+    "kana": "カリキュラム'"
+  },
+  "engineVersion": "0.26.2",
+  "speaker": 2,
+  "credit": "VOICEVOX:四国めたん"
+}

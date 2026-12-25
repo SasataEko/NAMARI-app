@@ -1,0 +1,873 @@
+{
+  "schemaVersion": 1,
+  "audioPath": "assets/audio/voicevox-accent-lab/kurono-keihatsukatsudou-base.wav",
+  "word": "けいはつかつどう",
+  "moras": [
+    {
+      "label": "け",
+      "start": 0.096,
+      "end": 0.224,
+      "vowelStart": 0.16,
+      "pitchAnchor": 0.192,
+      "consonant": "k",
+      "vowel": "e",
+      "queryConsonantSeconds": 0.06362806260585785,
+      "queryVowelSeconds": 0.06566960364580154,
+      "queryPitchParameter": 4.932699680328369,
+      "f0Hz": 139.36284344766892,
+      "sourceLabel": "け",
+      "reliable": true,
+      "f0Status": "measured"
+    },
+    {
+      "label": "い",
+      "start": 0.224,
+      "end": 0.288,
+      "vowelStart": 0.224,
+      "pitchAnchor": 0.256,
+      "consonant": null,
+      "vowel": "i",
+      "queryConsonantSeconds": 0,
+      "queryVowelSeconds": 0.06563826650381088,
+      "queryPitchParameter": 5.0203962326049805,
+      "f0Hz": 143.37698611074825,
+      "sourceLabel": "い",
+      "reliable": true,
+      "f0Status": "measured"
+    },
+    {
+      "label": "は",
+      "start": 0.288,
+      "end": 0.416,
+      "vowelStart": 0.352,
+      "pitchAnchor": 0.384,
+      "consonant": "h",
+      "vowel": "a",
+      "queryConsonantSeconds": 0.05941712111234665,
+      "queryVowelSeconds": 0.06654266268014908,
+      "queryPitchParameter": 5.064300060272217,
+      "f0Hz": 141.91219509804776,
+      "sourceLabel": "は",
+      "reliable": true,
+      "f0Status": "measured"
+    },
+    {
+      "label": "つ",
+      "start": 0.416,
+      "end": 0.512,
+      "vowelStart": 0.4693333333333333,
+      "pitchAnchor": 0.4906666666666667,
+      "consonant": "ts",
+      "vowel": "U",
+      "queryConsonantSeconds": 0.05865052342414856,
+      "queryVowelSeconds": 0.0461370125412941,
+      "queryPitchParameter": 0,
+      "f0Hz": null,
+      "sourceLabel": "つ",
+      "reliable": false,
+      "f0Status": "engine-unvoiced"
+    },
+    {
+      "label": "か",
+      "start": 0.512,
+      "end": 0.6186666666666667,
+      "vowelStart": 0.5546666666666666,
+      "pitchAnchor": 0.5866666666666667,
+      "consonant": "k",
+      "vowel": "a",
+      "queryConsonantSeconds": 0.042623065412044525,
+      "queryVowelSeconds": 0.05884277820587158,
+      "queryPitchParameter": 5.128641605377197,
+      "f0Hz": 131.9936382680678,
+      "sourceLabel": "か",
+      "reliable": true,
+      "f0Status": "measured"
+    },
+    {
+      "label": "つ",
+      "start": 0.6186666666666667,
+      "end": 0.7466666666666667,
+      "vowelStart": 0.704,
+      "pitchAnchor": 0.7253333333333334,
+      "consonant": "ts",
+      "vowel": "u",
+      "queryConsonantSeconds": 0.08036525547504425,
+      "queryVowelSeconds": 0.03987451642751694,
+      "queryPitchParameter": 5.01516056060791,
+      "f0Hz": 139.72942679522424,
+      "sourceLabel": "つ",
+      "reliable": true,
+      "f0Status": "measured"
+    },
+    {
+      "label": "ど",
+      "start": 0.7466666666666667,
+      "end": 0.864,
+      "vowelStart": 0.7786666666666666,
+      "pitchAnchor": 0.8213333333333332,
+      "consonant": "d",
+      "vowel": "o",
+      "queryConsonantSeconds": 0.03212907165288925,
+      "queryVowelSeconds": 0.08488689363002777,
+      "queryPitchParameter": 4.760159969329834,
+      "f0Hz": 138.87351341792802,
+      "sourceLabel": "ど",
+      "reliable": true,
+      "f0Status": "measured"
+    },
+    {
+      "label": "う",
+      "start": 0.864,
+      "end": 0.9706666666666667,
+      "vowelStart": 0.864,
+      "pitchAnchor": 0.9173333333333333,
+      "consonant": null,
+      "vowel": "o",
+      "queryConsonantSeconds": 0,
+      "queryVowelSeconds": 0.10367529839277267,
+      "queryPitchParameter": 4.598677635192871,
+      "f0Hz": 147.91362296989604,
+      "sourceLabel": "お",
+      "reliable": true,
+      "f0Status": "measured"
+    }
+  ],
+  "unreliableIntervals": [
+    {
+      "start": 0,
+      "end": 0.096,
+      "reason": "pre-silence"
+    },
+    {
+      "start": 0.9706666666666667,
+      "end": 1.0666666666666667,
+      "reason": "post-silence"
+    },
+    {
+      "start": 0.416,
+      "end": 0.512,
+      "reason": "engine-unvoiced-mora"
+    }
+  ],
+  "analysis": {
+    "floorHz": 75,
+    "ceilingHz": 500,
+    "confidence": 0.68
+  },
+  "analysisStatus": "measured-generated-source",
+  "pulseTimes": [
+    0.167598555640595,
+    0.17414280251451825,
+    0.18143327635832696,
+    0.1885878905375366,
+    0.19568624876718363,
+    0.20289857181290258,
+    0.2101125061126256,
+    0.21727025713296844,
+    0.22432461727410294,
+    0.2313045444287944,
+    0.23821259506493248,
+    0.2451395053951024,
+    0.25207850717968755,
+    0.2590520083975821,
+    0.26610412783452686,
+    0.2732295368697154,
+    0.2804662949686315,
+    0.2878626769257117,
+    0.2954475823841253,
+    0.30338496150303323,
+    0.3111378279161923,
+    0.33369767408797424,
+    0.3422368691228017,
+    0.350072351093183,
+    0.3568114802672744,
+    0.3634578164524513,
+    0.3703346675584664,
+    0.37736153628117913,
+    0.38438782214720807,
+    0.3913771880978408,
+    0.39849849064610676,
+    0.4057973523481037,
+    0.41346834495453333,
+    0.4214792729840896,
+    0.5793414997081963,
+    0.5868350728661167,
+    0.5944091360043947,
+    0.6021016181229774,
+    0.6099270885282323,
+    0.61761666473087,
+    0.7087942899313554,
+    0.7158377372859286,
+    0.7229550534950647,
+    0.7302618973176868,
+    0.7379657232395127,
+    0.7459697505807266,
+    0.754224449837428,
+    0.7624595702535025,
+    0.770518039258536,
+    0.7780501350483722,
+    0.7851612604003921,
+    0.7923110717302861,
+    0.7994309370611042,
+    0.8067726904128635,
+    0.8140309810628648,
+    0.8212787965226841,
+    0.8284977627358506,
+    0.8356741208758984,
+    0.8426959283873938,
+    0.8496441099097181,
+    0.8565151265453388,
+    0.8633106189049778,
+    0.8700315770992655,
+    0.8767308628407559,
+    0.8834712309233094,
+    0.8902597971253879,
+    0.897068671900109,
+    0.9038798646478877,
+    0.9107343146188345,
+    0.9176179678589806,
+    0.9244801773738562,
+    0.9312805606356548,
+    0.937911682984533
+  ],
+  "analysisMethod": "Praat autocorrelation + cross-correlation pulses",
+  "praatVersion": "6.1.38",
+  "parselmouthVersion": "0.4.7",
+  "baseHz": 139.72942679522424,
+  "relative": [
+    -0.04547900502773813,
+    0.44613106912983347,
+    0.2683522729310107,
+    null,
+    -0.9860098166265301,
+    0,
+    -0.10637296523204844,
+    0.9854285995575898
+  ],
+  "pitchFrames": [
+    {
+      "time": 0.028333333333333318,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.038333333333333316,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.04833333333333332,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.05833333333333332,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.06833333333333332,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.07833333333333332,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.08833333333333332,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.09833333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.10833333333333332,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.11833333333333332,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.12833333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.1383333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.14833333333333332,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.15833333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.16833333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.17833333333333332,
+      "f0Hz": 139.36284344766892,
+      "confidence": 0.5763017046478868,
+      "reliable": true
+    },
+    {
+      "time": 0.18833333333333332,
+      "f0Hz": 140.0201771423299,
+      "confidence": 0.7786578032488756,
+      "reliable": true
+    },
+    {
+      "time": 0.19833333333333333,
+      "f0Hz": 139.15074416302997,
+      "confidence": 0.7938470501675436,
+      "reliable": true
+    },
+    {
+      "time": 0.20833333333333331,
+      "f0Hz": 139.0697840126927,
+      "confidence": 0.8256127700258886,
+      "reliable": true
+    },
+    {
+      "time": 0.21833333333333332,
+      "f0Hz": 140.98978727529573,
+      "confidence": 0.5591919349996705,
+      "reliable": true
+    },
+    {
+      "time": 0.22833333333333333,
+      "f0Hz": 143.32146979184068,
+      "confidence": 0.692822206741858,
+      "reliable": true
+    },
+    {
+      "time": 0.2383333333333333,
+      "f0Hz": 144.28528322219393,
+      "confidence": 0.9159229464374472,
+      "reliable": true
+    },
+    {
+      "time": 0.24833333333333332,
+      "f0Hz": 144.14339744277885,
+      "confidence": 0.9461707265307917,
+      "reliable": true
+    },
+    {
+      "time": 0.2583333333333333,
+      "f0Hz": 143.37698611074825,
+      "confidence": 0.8701505518580297,
+      "reliable": true
+    },
+    {
+      "time": 0.2683333333333333,
+      "f0Hz": 142.11969322191928,
+      "confidence": 0.8552246477338492,
+      "reliable": true
+    },
+    {
+      "time": 0.2783333333333333,
+      "f0Hz": 140.72222805733782,
+      "confidence": 0.8399850200389074,
+      "reliable": true
+    },
+    {
+      "time": 0.28833333333333333,
+      "f0Hz": 135.2166326530407,
+      "confidence": 0.8478759539859213,
+      "reliable": true
+    },
+    {
+      "time": 0.29833333333333334,
+      "f0Hz": 130.37069889788225,
+      "confidence": 0.8117137689386572,
+      "reliable": true
+    },
+    {
+      "time": 0.30833333333333335,
+      "f0Hz": 125.50421003333129,
+      "confidence": 0.6454003872087478,
+      "reliable": true
+    },
+    {
+      "time": 0.3183333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.3283333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.3383333333333333,
+      "f0Hz": 126.83586705675641,
+      "confidence": 0.5826447546625005,
+      "reliable": true
+    },
+    {
+      "time": 0.34833333333333333,
+      "f0Hz": 149.54619885882275,
+      "confidence": 0.6421615211190279,
+      "reliable": true
+    },
+    {
+      "time": 0.35833333333333334,
+      "f0Hz": 146.32308611121672,
+      "confidence": 0.7179151360538462,
+      "reliable": true
+    },
+    {
+      "time": 0.36833333333333335,
+      "f0Hz": 143.27977014107046,
+      "confidence": 0.784497836434474,
+      "reliable": true
+    },
+    {
+      "time": 0.37833333333333335,
+      "f0Hz": 142.5840404129772,
+      "confidence": 0.8885931272883909,
+      "reliable": true
+    },
+    {
+      "time": 0.3883333333333333,
+      "f0Hz": 142.5204085374773,
+      "confidence": 0.8241811596661559,
+      "reliable": true
+    },
+    {
+      "time": 0.3983333333333333,
+      "f0Hz": 141.91219509804776,
+      "confidence": 0.675152754160608,
+      "reliable": true
+    },
+    {
+      "time": 0.4083333333333333,
+      "f0Hz": 140.13545312115798,
+      "confidence": 0.5926650069489947,
+      "reliable": true
+    },
+    {
+      "time": 0.41833333333333333,
+      "f0Hz": null,
+      "confidence": 0.7551045881119173,
+      "reliable": false
+    },
+    {
+      "time": 0.42833333333333334,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.43833333333333335,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.4483333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.4583333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.4683333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.47833333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.48833333333333334,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.49833333333333335,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.5083333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.5183333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.5283333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.5383333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.5483333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.5583333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.5683333333333334,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.5783333333333334,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.5883333333333334,
+      "f0Hz": 133.08068996657434,
+      "confidence": 0.7124843496549078,
+      "reliable": true
+    },
+    {
+      "time": 0.5983333333333334,
+      "f0Hz": 131.9936382680678,
+      "confidence": 0.7893841312140966,
+      "reliable": true
+    },
+    {
+      "time": 0.6083333333333333,
+      "f0Hz": 129.9621303378688,
+      "confidence": 0.7139633105557517,
+      "reliable": true
+    },
+    {
+      "time": 0.6183333333333333,
+      "f0Hz": 128.34947600657188,
+      "confidence": 0.6124701744802351,
+      "reliable": true
+    },
+    {
+      "time": 0.6283333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.6383333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.6483333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.6583333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.6683333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.6783333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.6883333333333334,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.6983333333333334,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.7083333333333334,
+      "f0Hz": 141.79084815080242,
+      "confidence": 0.6232349262850561,
+      "reliable": true
+    },
+    {
+      "time": 0.7183333333333334,
+      "f0Hz": 139.72942679522424,
+      "confidence": 0.8842884273826179,
+      "reliable": true
+    },
+    {
+      "time": 0.7283333333333334,
+      "f0Hz": 133.8003546250231,
+      "confidence": 0.9181076483289904,
+      "reliable": true
+    },
+    {
+      "time": 0.7383333333333333,
+      "f0Hz": 127.87961224942899,
+      "confidence": 0.932696182480804,
+      "reliable": true
+    },
+    {
+      "time": 0.7483333333333333,
+      "f0Hz": 123.28586938551967,
+      "confidence": 0.9624189298593122,
+      "reliable": true
+    },
+    {
+      "time": 0.7583333333333333,
+      "f0Hz": 122.4904451626785,
+      "confidence": 0.9762917270454325,
+      "reliable": true
+    },
+    {
+      "time": 0.7683333333333333,
+      "f0Hz": 133.82476421928087,
+      "confidence": 0.6677889421957841,
+      "reliable": true
+    },
+    {
+      "time": 0.7783333333333333,
+      "f0Hz": 140.17640757750993,
+      "confidence": 0.7798376920613636,
+      "reliable": true
+    },
+    {
+      "time": 0.7883333333333333,
+      "f0Hz": 140.25944800118134,
+      "confidence": 0.7986623017441646,
+      "reliable": true
+    },
+    {
+      "time": 0.7983333333333333,
+      "f0Hz": 138.07388301330468,
+      "confidence": 0.7554529823761795,
+      "reliable": true
+    },
+    {
+      "time": 0.8083333333333333,
+      "f0Hz": 137.33045560034788,
+      "confidence": 0.862088358600906,
+      "reliable": true
+    },
+    {
+      "time": 0.8183333333333334,
+      "f0Hz": 138.02303516318693,
+      "confidence": 0.9383263666054524,
+      "reliable": true
+    },
+    {
+      "time": 0.8283333333333334,
+      "f0Hz": 138.87351341792802,
+      "confidence": 0.9272846638230213,
+      "reliable": true
+    },
+    {
+      "time": 0.8383333333333334,
+      "f0Hz": 142.08877517688515,
+      "confidence": 0.8804348886549871,
+      "reliable": true
+    },
+    {
+      "time": 0.8483333333333334,
+      "f0Hz": 144.35207598537272,
+      "confidence": 0.9227915275218195,
+      "reliable": true
+    },
+    {
+      "time": 0.8583333333333334,
+      "f0Hz": 146.60385374248364,
+      "confidence": 0.9289515548002742,
+      "reliable": true
+    },
+    {
+      "time": 0.8683333333333333,
+      "f0Hz": 148.36184588979864,
+      "confidence": 0.9576429475689435,
+      "reliable": true
+    },
+    {
+      "time": 0.8783333333333333,
+      "f0Hz": 148.7663122782557,
+      "confidence": 0.9631158688997907,
+      "reliable": true
+    },
+    {
+      "time": 0.8883333333333333,
+      "f0Hz": 147.91362296989604,
+      "confidence": 0.9432308039231551,
+      "reliable": true
+    },
+    {
+      "time": 0.8983333333333333,
+      "f0Hz": 146.7663970705027,
+      "confidence": 0.9439187528068373,
+      "reliable": true
+    },
+    {
+      "time": 0.9083333333333333,
+      "f0Hz": 146.06859774965753,
+      "confidence": 0.9566523188855346,
+      "reliable": true
+    },
+    {
+      "time": 0.9183333333333333,
+      "f0Hz": 145.63607179122445,
+      "confidence": 0.958382530561113,
+      "reliable": true
+    },
+    {
+      "time": 0.9283333333333333,
+      "f0Hz": 146.2189166999684,
+      "confidence": 0.9149567596043394,
+      "reliable": true
+    },
+    {
+      "time": 0.9383333333333334,
+      "f0Hz": 149.72074136679487,
+      "confidence": 0.8068730815303151,
+      "reliable": true
+    },
+    {
+      "time": 0.9483333333333334,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.9583333333333334,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.9683333333333334,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.9783333333333334,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.9883333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 0.9983333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 1.0083333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 1.0183333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 1.0283333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    },
+    {
+      "time": 1.0383333333333333,
+      "f0Hz": null,
+      "confidence": 0,
+      "reliable": false
+    }
+  ],
+  "source": "VOICEVOX AudioQuery phoneme frame rounding + measured WAV F0",
+  "timingStatus": "engine-frame-boundaries-not-human-aligned",
+  "timingCheck": {
+    "predictedSeconds": 1.0666666666666667,
+    "wavSeconds": 1.0666666666666667,
+    "differenceSeconds": 0,
+    "verifiedTotalDuration": true,
+    "humanPhoneticBoundaryReview": false
+  },
+  "credit": "VOICEVOX:玄野武宏",
+  "engineVersion": "0.26.2",
+  "speaker": 11
+}

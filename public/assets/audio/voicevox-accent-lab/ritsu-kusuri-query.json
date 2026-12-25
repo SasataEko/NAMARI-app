@@ -1,0 +1,97 @@
+{
+  "original": {
+    "accent_phrases": [
+      {
+        "moras": [
+          {
+            "text": "ク",
+            "consonant": "k",
+            "consonant_length": 0.050054244697093964,
+            "vowel": "U",
+            "vowel_length": 0.02533799596130848,
+            "pitch": 0
+          },
+          {
+            "text": "ス",
+            "consonant": "s",
+            "consonant_length": 0.09745883196592331,
+            "vowel": "u",
+            "vowel_length": 0.05342262238264084,
+            "pitch": 5.577946662902832
+          },
+          {
+            "text": "リ",
+            "consonant": "r",
+            "consonant_length": 0.026781925931572914,
+            "vowel": "i",
+            "vowel_length": 0.18240118026733398,
+            "pitch": 5.512120723724365
+          }
+        ],
+        "accent": 3,
+        "pause_mora": null,
+        "is_interrogative": false
+      }
+    ],
+    "speedScale": 1,
+    "pitchScale": 0,
+    "intonationScale": 1,
+    "volumeScale": 1,
+    "prePhonemeLength": 0.1,
+    "postPhonemeLength": 0.1,
+    "pauseLength": null,
+    "pauseLengthScale": 1,
+    "outputSamplingRate": 24000,
+    "outputStereo": false,
+    "kana": "_クスリ'"
+  },
+  "used": {
+    "accent_phrases": [
+      {
+        "moras": [
+          {
+            "text": "ク",
+            "consonant": "k",
+            "consonant_length": 0.050054244697093964,
+            "vowel": "U",
+            "vowel_length": 0.02533799596130848,
+            "pitch": 0
+          },
+          {
+            "text": "ス",
+            "consonant": "s",
+            "consonant_length": 0.09745883196592331,
+            "vowel": "u",
+            "vowel_length": 0.05342262238264084,
+            "pitch": 5.577946662902832
+          },
+          {
+            "text": "リ",
+            "consonant": "r",
+            "consonant_length": 0.026781925931572914,
+            "vowel": "i",
+            "vowel_length": 0.18240118026733398,
+            "pitch": 5.512120723724365
+          }
+        ],
+        "accent": 3,
+        "pause_mora": null,
+        "is_interrogative": false
+      }
+    ],
+    "speedScale": 1,
+    "pitchScale": 0,
+    "intonationScale": 0,
+    "volumeScale": 1,
+    "prePhonemeLength": 0.1,
+    "postPhonemeLength": 0.1,
+    "pauseLength": null,
+    "pauseLengthScale": 1,
+    "outputSamplingRate": 24000,
+    "outputStereo": false,
+    "kana": "_クスリ'"
+  },
+  "engineVersion": "0.26.2",
+  "speaker": 9,
+  "credit": "VOICEVOX:波音リツ"
+}

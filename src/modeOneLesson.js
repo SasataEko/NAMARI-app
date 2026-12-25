@@ -1,3 +1,4 @@
+import {mountModeOnePitch} from './modeOnePitch.js';
 import {lessonQuestionHints} from './data/modeOneHints.js';
 import {renderModeOneHints} from './modeOneHints.js';
 import {normalAccent,accentColor,accentConnections,accentGlyphAngles} from './data/accentBaseline.js';
@@ -16,7 +17,8 @@ import { createModeOneSession } from './data/modeOneStats.js';
 import { rhythmAnswer, tutorialDefinition } from './data/tutorials.js';
 import { mountBeatEditor } from './beatEditor.js';
 import './exploration.css';
-export async function mountModeOneLesson(root,{question,library,profileId,studyMode,onNext,nextLabel,onCorrect,onComplete,onSkipTutorial}){
+export async function mountModeOneLesson(root,{question,library,profileId,studyMode,onNext,nextLabel,onCorrect,onComplete,onSkipTutorial,onSession}){
+  if(question.mode==='diyAccent'&&question.pitchReproduction)return mountModeOnePitch(root,{question,library,profileId,studyMode,onNext,nextLabel,onComplete,onSession});
   const rhythm=question.mode==='diyMora',guided=Boolean(question.tutorial),n=question.reading.length;
   let active=true,heard=!guided,solved=false,revealed=false,beatEditor,journey=null;
   const definition=rhythm?rhythmAnswer(question):tutorialDefinition(question,library);

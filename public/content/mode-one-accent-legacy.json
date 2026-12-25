@@ -1,0 +1,276 @@
+{
+  "schemaVersion": 1,
+  "interactionVersion": "legacy-hl-v1",
+  "levels": [
+    {
+      "id": "tutorial-karada",
+      "chapter": "accent",
+      "word": "からだ",
+      "reading": [
+        "か",
+        "ら",
+        "だ"
+      ],
+      "audio": "assets/audio/tutorial-karada.wav",
+      "recordingId": "tutorial-karada-recording-v1",
+      "mode": "diyAccent",
+      "pattern": [
+        "high",
+        "low",
+        "low"
+      ],
+      "tutorial": true
+    },
+    {
+      "id": "c7c1772c-815a-43aa-8d70-4ffb0a67719e",
+      "word": "くすり",
+      "reading": [
+        "く",
+        "す",
+        "り"
+      ],
+      "mode": "diyAccent",
+      "chapter": "accent",
+      "pattern": [
+        "low",
+        "high",
+        "low"
+      ],
+      "targetIndexes": [],
+      "patternChoices": [
+        null,
+        null,
+        null
+      ],
+      "beats": [
+        1,
+        1,
+        1
+      ],
+      "blanks": [
+        false,
+        false
+      ],
+      "audio": "uploads/audio/e112b0aa-4d26-4e63-b91a-cbdb0b7030d7.mp3",
+      "audioHash": "853c7082af1ecf5c401ed4049a3b034c59d267c7c3f586eafe349c76f964bcab",
+      "audioName": "12号くすり.wav",
+      "recordingId": "8655c73f-0913-4376-980d-98a064fe9079",
+      "createdAt": "2026-11-19T03:03:47.467Z",
+      "updatedAt": "2026-11-29T08:29:17.692Z",
+      "source": "project-author"
+    },
+    {
+      "id": "3ed1e5ee-cf5a-457b-be09-f398937cb33f",
+      "word": "きんめだる",
+      "reading": [
+        "き",
+        "ん",
+        "め",
+        "だ",
+        "る"
+      ],
+      "mode": "diyAccent",
+      "chapter": "accent",
+      "pattern": [
+        "low",
+        "high",
+        "high",
+        "high",
+        "low"
+      ],
+      "targetIndexes": [],
+      "patternChoices": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "beats": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "blanks": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "audio": "uploads/audio/6224528a-ffe6-47b8-bd1d-847c3360f577.wav",
+      "audioHash": "c03e1040f96eb407099b3d7c1d6e867e20c26d13521933b049fe2cf708d61c7d",
+      "audioName": "９号金メダル.wav",
+      "recordingId": "f6536080-ac3b-4965-9748-e6d591ee6250",
+      "createdAt": "2026-11-19T02:54:18.636Z",
+      "updatedAt": "2026-11-29T08:30:45.657Z",
+      "source": "project-author"
+    },
+    {
+      "id": "86eaa3b0-bf9b-42b9-8504-78fd1ea435fd",
+      "word": "けいはつかつどう",
+      "reading": [
+        "け",
+        "い",
+        "は",
+        "つ",
+        "か",
+        "つ",
+        "ど",
+        "う"
+      ],
+      "mode": "diyAccent",
+      "chapter": "accent",
+      "pattern": [
+        "low",
+        "high",
+        "high",
+        "high",
+        "low",
+        "high",
+        "high",
+        "high"
+      ],
+      "targetIndexes": [],
+      "patternChoices": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "beats": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "blanks": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "audio": "uploads/audio/615dc71a-ac4e-4612-97e8-9a6f360dcd7f.wav",
+      "recordingId": "56e4affb-53fe-424b-bdd6-8f221c9e6766",
+      "createdAt": "2026-11-28T15:36:29.694Z",
+      "updatedAt": "2026-11-29T08:32:06.586Z",
+      "source": "project-author"
+    },
+    {
+      "id": "ea472ee3-9db9-43e2-b787-d7fa42009799",
+      "word": "とおりみち",
+      "reading": [
+        "と",
+        "お",
+        "り",
+        "み",
+        "ち"
+      ],
+      "mode": "diyAccent",
+      "chapter": "accent",
+      "pattern": [
+        "high",
+        "low",
+        "low",
+        "low",
+        "low"
+      ],
+      "targetIndexes": [],
+      "patternChoices": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "beats": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "blanks": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "audio": "uploads/audio/0b63df6c-49db-4d86-bc55-e2a58d3a09f5.wav",
+      "audioHash": "261de6038980b4ccc4428240533434edad8282abc0f9c3a74801517b44347f21",
+      "audioName": "15号　通り道.wav",
+      "recordingId": "83781f7b-313c-4c51-9b4d-2859f5a3d667",
+      "createdAt": "2026-11-19T02:55:14.124Z",
+      "updatedAt": "2026-11-27T16:02:15.735Z",
+      "source": "project-author"
+    },
+    {
+      "id": "ff460681-8a51-46da-a189-1bf8f0a6fdb0",
+      "word": "ひなんこうどう",
+      "reading": [
+        "ひ",
+        "な",
+        "ん",
+        "こ",
+        "う",
+        "ど",
+        "う"
+      ],
+      "mode": "diyAccent",
+      "chapter": "accent",
+      "pattern": [
+        "high",
+        "low",
+        "low",
+        "high",
+        "high",
+        "low",
+        "low"
+      ],
+      "targetIndexes": [],
+      "patternChoices": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "beats": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "blanks": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "audio": "uploads/audio/5694365e-7b8e-4e6d-a772-e35d1d033137.wav",
+      "recordingId": "c80dbef5-61bb-4924-9371-ebe469c23fcc",
+      "updatedAt": "2026-11-28T15:35:04.871Z",
+      "createdAt": "2026-11-28T15:35:04.871Z",
+      "source": "project-author"
+    }
+  ]
+}

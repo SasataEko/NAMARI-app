@@ -1,0 +1,102 @@
+{
+  "word": "とおりみち",
+  "engineVersion": "0.26.2",
+  "credit": "VOICEVOX:波音リツ",
+  "baseDuration": 0.896,
+  "baseMeasuredMoraF0Hz": [
+    240.2093120944726,
+    258.73553913778443,
+    263.6752888654844,
+    252.45342890732405,
+    252.42601142524444
+  ],
+  "queryPitchIsNotHz": true,
+  "timingCheck": {
+    "predictedSeconds": 0.896,
+    "wavSeconds": 0.896,
+    "differenceSeconds": 0,
+    "verifiedTotalDuration": true,
+    "humanPhoneticBoundaryReview": false
+  },
+  "cases": [
+    {
+      "id": "flat",
+      "label": "平ら",
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/ritsu-toorimichi-flat.wav",
+      "elapsedMs": 9.482600000000048,
+      "durationSeconds": 0.896,
+      "sampleCount": 21504,
+      "measuredMoraF0Hz": [
+        252.6120015418087,
+        252.41774205091824,
+        252.4166865074032,
+        252.39045310394025,
+        252.3912892716178
+      ],
+      "voicedFrameCount": 52,
+      "voicedSemitoneDeviationRms": 0.026160059182767297,
+      "peak": 0.3674015700817108,
+      "maxAdjacentStep": 0.1290283203125
+    },
+    {
+      "id": "front-high",
+      "label": "前を高く",
+      "values": [
+        5,
+        4,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/ritsu-toorimichi-front-high.wav",
+      "elapsedMs": 6.265099999999961,
+      "durationSeconds": 0.896,
+      "sampleCount": 21504,
+      "measuredMoraF0Hz": [
+        333.7204880562264,
+        318.4170211653433,
+        256.048420422056,
+        252.22405053798067,
+        252.33540359566027
+      ],
+      "voicedFrameCount": 49,
+      "voicedSemitoneDeviationRms": 2.190323428967105,
+      "peak": 0.24067912995815277,
+      "maxAdjacentStep": 0.1290283203125
+    },
+    {
+      "id": "back-high",
+      "label": "後ろを高く",
+      "values": [
+        0,
+        0,
+        0,
+        4,
+        5
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/ritsu-toorimichi-back-high.wav",
+      "elapsedMs": 5.940500000000043,
+      "durationSeconds": 0.896,
+      "sampleCount": 21504,
+      "measuredMoraF0Hz": [
+        252.6120015418087,
+        252.41774205091824,
+        252.5613235342922,
+        307.7057972539243,
+        335.82855628961124
+      ],
+      "voicedFrameCount": 49,
+      "voicedSemitoneDeviationRms": 2.5520213096495237,
+      "peak": 0.3674015700817108,
+      "maxAdjacentStep": 0.1290283203125
+    }
+  ],
+  "listeningReview": "not-yet-human-reviewed"
+}

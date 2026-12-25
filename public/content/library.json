@@ -1,5 +1,5 @@
 {
-  "revision": 93,
+  "revision": 102,
   "groups": [
     {
       "id": "existing-ku",
@@ -9,8 +9,10 @@
       "folderName": "pattern-U",
       "cardAppearance": {
         "type": "image",
-        "image": "assets/cards/pattern-u.png",
         "color": "#fcca0d",
+        "color2": "#a8dcff",
+        "angle": 135,
+        "image": "assets/cards/pattern-u.png",
         "rare": false
       }
     },
@@ -22,8 +24,10 @@
       "folderName": "pattern-A",
       "cardAppearance": {
         "type": "image",
-        "image": "assets/cards/pattern-A.png",
         "color": "#e45986",
+        "color2": "#a8dcff",
+        "angle": 135,
+        "image": "assets/cards/pattern-A.png",
         "rare": false
       }
     },
@@ -35,8 +39,10 @@
       "color": "#2bb8ad",
       "cardAppearance": {
         "type": "image",
-        "image": "assets/cards/pattern-souki.png",
         "color": "#2bb8ad",
+        "color2": "#a8dcff",
+        "angle": 135,
+        "image": "assets/cards/pattern-souki.png",
         "rare": false
       }
     },
@@ -48,8 +54,10 @@
       "color": "#c28abb",
       "cardAppearance": {
         "type": "image",
-        "image": "assets/cards/pattern-seidaku.png",
         "color": "#c28abb",
+        "color2": "#a8dcff",
+        "angle": 135,
+        "image": "assets/cards/pattern-seidaku.png",
         "rare": false
       }
     },
@@ -61,8 +69,10 @@
       "color": "#e97f02",
       "cardAppearance": {
         "type": "image",
-        "image": "assets/cards/pattern-nr.png",
         "color": "#e97f02",
+        "color2": "#a8dcff",
+        "angle": 135,
+        "image": "assets/cards/pattern-nr.png",
         "rare": false
       }
     },
@@ -74,8 +84,10 @@
       "color": "#e45986",
       "cardAppearance": {
         "type": "image",
-        "image": "assets/cards/pattern-double1.png",
         "color": "#e45986",
+        "color2": "#a8dcff",
+        "angle": 135,
+        "image": "assets/cards/pattern-double1.png",
         "rare": true
       }
     }
@@ -2212,7 +2224,7 @@
       "updatedAt": "2026-11-29T08:19:04.671Z"
     }
   ],
-  "updatedAt": "2026-11-29T09:07:07.095Z",
+  "updatedAt": "2026-12-25T16:24:26.259Z",
   "archivedLevels": [
     {
       "id": "experiment-be-pe",
@@ -2466,6 +2478,25 @@
         "high",
         "low"
       ],
+      "pitchReproduction": {
+        "schemaVersion": 1,
+        "configPath": "content/pitch-prototype-ritsu-kusuri.json",
+        "referenceSemitones": [
+          -1.25,
+          8.5,
+          -7.5
+        ],
+        "answerStatus": "reviewed",
+        "referenceOrigin": "researcher-authored",
+        "scoring": {
+          "toleranceSemitones": 0.5,
+          "errorScaleSemitones": 5,
+          "directionThreshold": 0.75,
+          "relationWeight": 0.6,
+          "directionWeight": 0.2,
+          "amplitudeWeight": 0.2
+        }
+      },
       "targetIndexes": [],
       "patternChoices": [
         null,
@@ -2486,7 +2517,7 @@
       "audioName": "12号くすり.wav",
       "recordingId": "8655c73f-0913-4376-980d-98a064fe9079",
       "createdAt": "2026-11-19T03:03:47.467Z",
-      "updatedAt": "2026-11-29T08:29:17.692Z",
+      "updatedAt": "2026-12-25T16:20:43.391Z",
       "source": "project-author"
     },
     {
@@ -2666,6 +2697,27 @@
         "high",
         "low"
       ],
+      "pitchReproduction": {
+        "schemaVersion": 1,
+        "configPath": "content/pitch-prototype-ritsu-kinmedaru.json",
+        "referenceSemitones": [
+          1.25,
+          3,
+          3,
+          3,
+          -3
+        ],
+        "answerStatus": "reviewed",
+        "referenceOrigin": "researcher-authored",
+        "scoring": {
+          "toleranceSemitones": 0.5,
+          "errorScaleSemitones": 5,
+          "directionThreshold": 0.75,
+          "relationWeight": 0.6,
+          "directionWeight": 0.2,
+          "amplitudeWeight": 0.2
+        }
+      },
       "targetIndexes": [],
       "patternChoices": [
         null,
@@ -2692,7 +2744,7 @@
       "audioName": "９号金メダル.wav",
       "recordingId": "f6536080-ac3b-4965-9748-e6d591ee6250",
       "createdAt": "2026-11-19T02:54:18.636Z",
-      "updatedAt": "2026-11-29T08:30:45.657Z",
+      "updatedAt": "2026-12-25T16:18:59.000Z",
       "source": "project-author"
     },
     {
@@ -2826,6 +2878,27 @@
         "low",
         "low"
       ],
+      "pitchReproduction": {
+        "schemaVersion": 1,
+        "configPath": "content/pitch-prototype-ritsu-toorimichi.json",
+        "referenceSemitones": [
+          6,
+          6.5,
+          -1.25,
+          -9.5,
+          -9.5
+        ],
+        "answerStatus": "reviewed",
+        "referenceOrigin": "researcher-authored",
+        "scoring": {
+          "toleranceSemitones": 0.5,
+          "errorScaleSemitones": 5,
+          "directionThreshold": 0.75,
+          "relationWeight": 0.6,
+          "directionWeight": 0.2,
+          "amplitudeWeight": 0.2
+        }
+      },
       "targetIndexes": [],
       "patternChoices": [
         null,
@@ -2852,7 +2925,7 @@
       "audioName": "15号　通り道.wav",
       "recordingId": "83781f7b-313c-4c51-9b4d-2859f5a3d667",
       "createdAt": "2026-11-19T02:55:14.124Z",
-      "updatedAt": "2026-11-27T16:02:15.735Z",
+      "updatedAt": "2026-12-25T16:23:39.389Z",
       "source": "project-author"
     },
     {
@@ -2932,6 +3005,29 @@
         "low",
         "low"
       ],
+      "pitchReproduction": {
+        "schemaVersion": 1,
+        "configPath": "content/pitch-prototype-ritsu-hinankoodoo.json",
+        "referenceSemitones": [
+          3,
+          -2.25,
+          -5.5,
+          4.25,
+          4,
+          -7.25,
+          -8
+        ],
+        "answerStatus": "reviewed",
+        "referenceOrigin": "researcher-authored",
+        "scoring": {
+          "toleranceSemitones": 0.5,
+          "errorScaleSemitones": 5,
+          "directionThreshold": 0.75,
+          "relationWeight": 0.6,
+          "directionWeight": 0.2,
+          "amplitudeWeight": 0.2
+        }
+      },
       "targetIndexes": [],
       "patternChoices": [
         null,
@@ -2961,8 +3057,8 @@
       ],
       "audio": "uploads/audio/5694365e-7b8e-4e6d-a772-e35d1d033137.wav",
       "recordingId": "c80dbef5-61bb-4924-9371-ebe469c23fcc",
-      "updatedAt": "2026-11-28T15:35:04.871Z",
       "createdAt": "2026-11-28T15:35:04.871Z",
+      "updatedAt": "2026-12-25T16:24:26.229Z",
       "source": "project-author"
     },
     {
@@ -2990,6 +3086,30 @@
         "high",
         "high"
       ],
+      "pitchReproduction": {
+        "schemaVersion": 1,
+        "configPath": "content/pitch-prototype-kurono-keihatsukatsudou.json",
+        "referenceSemitones": [
+          -3,
+          3,
+          1,
+          0.5,
+          -3,
+          1,
+          1,
+          1.5
+        ],
+        "answerStatus": "reviewed",
+        "referenceOrigin": "researcher-authored",
+        "scoring": {
+          "toleranceSemitones": 0.5,
+          "errorScaleSemitones": 5,
+          "directionThreshold": 0.75,
+          "relationWeight": 0.6,
+          "directionWeight": 0.2,
+          "amplitudeWeight": 0.2
+        }
+      },
       "targetIndexes": [],
       "patternChoices": [
         null,
@@ -3023,7 +3143,63 @@
       "audio": "uploads/audio/615dc71a-ac4e-4612-97e8-9a6f360dcd7f.wav",
       "recordingId": "56e4affb-53fe-424b-bdd6-8f221c9e6766",
       "createdAt": "2026-11-28T15:36:29.694Z",
-      "updatedAt": "2026-11-29T08:32:06.586Z",
+      "updatedAt": "2026-12-25T16:21:31.543Z",
+      "source": "project-author"
+    },
+    {
+      "id": "tutorial-karada",
+      "word": "からだ",
+      "reading": [
+        "か",
+        "ら",
+        "だ"
+      ],
+      "mode": "diyAccent",
+      "chapter": "accent",
+      "pattern": [
+        "high",
+        "low",
+        "low"
+      ],
+      "pitchReproduction": {
+        "schemaVersion": 1,
+        "configPath": "content/pitch-prototype-ritsu-karada.json",
+        "referenceSemitones": [
+          10.75,
+          0.75,
+          -4.5
+        ],
+        "answerStatus": "reviewed",
+        "referenceOrigin": "researcher-authored",
+        "scoring": {
+          "toleranceSemitones": 0.5,
+          "errorScaleSemitones": 5,
+          "directionThreshold": 0.75,
+          "relationWeight": 0.6,
+          "directionWeight": 0.2,
+          "amplitudeWeight": 0.2
+        }
+      },
+      "targetIndexes": [],
+      "patternChoices": [
+        null,
+        null,
+        null
+      ],
+      "beats": [
+        1,
+        1,
+        1
+      ],
+      "blanks": [
+        false,
+        false
+      ],
+      "audio": "assets/audio/tutorial-karada.wav",
+      "recordingId": "tutorial-karada-recording-v1",
+      "tutorial": true,
+      "updatedAt": "2026-12-25T16:20:10.105Z",
+      "createdAt": "2026-12-25T16:20:10.105Z",
       "source": "project-author"
     }
   ],

@@ -1,3 +1,4 @@
+import {pitchLabLevels} from './data/pitchLabLevels.js';
 import {labLevels,clamp,initialLabAnswer,labSimilarity} from './data/interactionLab.js';
 import {libraryGlyph} from './data/patternLibrary.js';
 import {assetUrl} from './data/projectLibrary.js';
@@ -49,10 +50,24 @@ function wordSurface(level,answer,glyphs,editable=false,onChange=()=>{}){
  return svg;
 }
 export async function mountInteractionLab(root,{library}={}){
- let disposed=false,audio=null,disposeAudio=null,current=null,answer=null,glyphs=null;const session={dispose(){disposed=true;disposeAudio?.();audio?.pause();}};
+ let disposed=false,audio=null,disposeAudio=null,disposePitch=null,current=null,answer=null,glyphs=null;const session={dispose(){disposed=true;disposePitch?.();disposeAudio?.();audio?.pause();}};
  const live=()=>!disposed&&root.isConnected;
  function heading(text){root.closest('main').navigationTitleSource=null;root.innerHTML=`<h1>${text}</h1>`;}
- function menu(){disposeAudio?.();audio?.pause();current=null;heading('Mode 3 · 実験');const list=document.createElement('div');list.className='lab-levels';for(const level of labLevels){const b=document.createElement('button');b.className='lab-level';b.innerHTML=`<span>${level.name}</span><strong>${level.word}</strong><span>↗</span>`;b.onclick=()=>void play(level);list.append(b);}root.append(list);}
+ function menu(){
+  disposePitch?.();disposePitch=null;disposeAudio?.();audio?.pause();current=null;heading('Mode 3 · 実験');
+  const list=document.createElement('div');list.className='lab-levels';
+  for(const level of labLevels){const b=document.createElement('button');b.className='lab-level';b.innerHTML=`<span>${level.name}</span><strong>${level.word}</strong><span>↗</span>`;b.onclick=()=>void play(level);list.append(b);}
+  for(const level of pitchLabLevels){const b=document.createElement('button');b.className='lab-level';b.dataset.pitchLab=level.id;b.innerHTML=`<span>${level.label}</span><strong>${level.word}</strong><small data-i18n-preserve>VOICEVOX:${level.voice}</small><span>↗</span>`;b.onclick=()=>void openPitch(level);list.append(b);}
+  root.append(list);
+ }
+ async function openPitch(level){
+  disposePitch?.();disposeAudio?.();audio?.pause();let cancelled=false,session=null;
+  disposePitch=()=>{cancelled=true;session?.dispose();};
+  const {mountPitchAudioLab}=await import('./pitchAudioLab.js');if(cancelled||!live())return;
+  session=await mountPitchAudioLab(root,{library,configPath:level.configPath,onExit:menu,onSession:ready=>{session=ready;if(cancelled||!live())ready.dispose();}});
+  if(cancelled||!live())session.dispose();
+ }
+
  async function play(level){disposeAudio?.();audio?.pause();current=level;answer=initialLabAnswer(level);heading(level.name+'をかたちに');root.append(Object.assign(document.createElement('p'),{textContent:'読み込み中…'}));try{const data=await Promise.all(level.characters.map(text=>{const g=libraryGlyph(library,text);if(!g?.normal)throw Error('字形が見つかりません：'+text);return loadGlyph(assetUrl(g.normal)).then(trimGlyph);}));if(!live()||current!==level)return;glyphs=data;editor();}catch(error){if(!live())return;root.lastElementChild.textContent=error.message;const retry=document.createElement('button');retry.textContent='戻る';retry.onclick=menu;root.append(retry);}}
  function toolbar(){const row=document.createElement('div');row.className='lab-toolbar';const back=document.createElement('button');back.className='outline-button';back.textContent='実験を選び直す';back.onclick=menu;const replay=document.createElement('div');audio=new Audio(assetUrl(current.audio));disposeAudio=mountCompactAudio(replay,audio);row.append(back,replay);return row;}
  function editor(){heading(current.name+'をかたちに');root.append(toolbar());const instruction=document.createElement('p');instruction.className='lab-instruction';instruction.textContent=current.kind==='mora'?'下のブロックを左右にドラッグ。文字をタップすると発音を消せるよ。':'文字を上下にドラッグして、聞こえた音の高低を表そう。';root.append(instruction);const panel=document.createElement('section');panel.className='lab-edit-panel';panel.append(wordSurface(current,answer,glyphs,true));root.append(panel);const actions=document.createElement('div');actions.className='lab-actions';const reset=document.createElement('button');reset.className='outline-button';reset.textContent='最初に戻す';reset.onclick=()=>{answer=initialLabAnswer(current);disposeAudio?.();audio?.pause();editor();};const submit=document.createElement('button');submit.className='judge-button';submit.textContent='参考と見比べる';submit.onclick=result;actions.append(reset,submit);root.append(actions);}

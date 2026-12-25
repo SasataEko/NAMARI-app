@@ -21,3 +21,8 @@ functions/.env*
 !functions/.env.example
 *-debug.log
 .firebase/
+
+# Local audio/answer checks and private screenshot fixtures are not release assets.
+/tmp/
+/scripts/works-result-screenshot.html
+/scripts/works-result-screenshot.js

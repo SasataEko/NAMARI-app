@@ -1,0 +1,129 @@
+{
+  "original": {
+    "accent_phrases": [
+      {
+        "moras": [
+          {
+            "text": "ト",
+            "consonant": "t",
+            "consonant_length": 0.02363276481628418,
+            "vowel": "o",
+            "vowel_length": 0.07312854379415512,
+            "pitch": 5.548384666442871
+          },
+          {
+            "text": "オ",
+            "consonant": null,
+            "consonant_length": null,
+            "vowel": "o",
+            "vowel_length": 0.07138741761445999,
+            "pitch": 5.710870742797852
+          },
+          {
+            "text": "リ",
+            "consonant": "r",
+            "consonant_length": 0.03160829469561577,
+            "vowel": "i",
+            "vowel_length": 0.07069222629070282,
+            "pitch": 5.729340553283691
+          },
+          {
+            "text": "ミ",
+            "consonant": "m",
+            "consonant_length": 0.0551656037569046,
+            "vowel": "i",
+            "vowel_length": 0.07871609181165695,
+            "pitch": 5.497719764709473
+          },
+          {
+            "text": "チ",
+            "consonant": "ch",
+            "consonant_length": 0.12646540999412537,
+            "vowel": "i",
+            "vowel_length": 0.17372459173202515,
+            "pitch": 5.180830955505371
+          }
+        ],
+        "accent": 3,
+        "pause_mora": null,
+        "is_interrogative": false
+      }
+    ],
+    "speedScale": 1,
+    "pitchScale": 0,
+    "intonationScale": 1,
+    "volumeScale": 1,
+    "prePhonemeLength": 0.1,
+    "postPhonemeLength": 0.1,
+    "pauseLength": null,
+    "pauseLengthScale": 1,
+    "outputSamplingRate": 24000,
+    "outputStereo": false,
+    "kana": "トオリ'ミチ"
+  },
+  "used": {
+    "accent_phrases": [
+      {
+        "moras": [
+          {
+            "text": "ト",
+            "consonant": "t",
+            "consonant_length": 0.02363276481628418,
+            "vowel": "o",
+            "vowel_length": 0.07312854379415512,
+            "pitch": 5.548384666442871
+          },
+          {
+            "text": "オ",
+            "consonant": null,
+            "consonant_length": null,
+            "vowel": "o",
+            "vowel_length": 0.07138741761445999,
+            "pitch": 5.710870742797852
+          },
+          {
+            "text": "リ",
+            "consonant": "r",
+            "consonant_length": 0.03160829469561577,
+            "vowel": "i",
+            "vowel_length": 0.07069222629070282,
+            "pitch": 5.729340553283691
+          },
+          {
+            "text": "ミ",
+            "consonant": "m",
+            "consonant_length": 0.0551656037569046,
+            "vowel": "i",
+            "vowel_length": 0.07871609181165695,
+            "pitch": 5.497719764709473
+          },
+          {
+            "text": "チ",
+            "consonant": "ch",
+            "consonant_length": 0.12646540999412537,
+            "vowel": "i",
+            "vowel_length": 0.17372459173202515,
+            "pitch": 5.180830955505371
+          }
+        ],
+        "accent": 3,
+        "pause_mora": null,
+        "is_interrogative": false
+      }
+    ],
+    "speedScale": 1,
+    "pitchScale": 0,
+    "intonationScale": 0,
+    "volumeScale": 1,
+    "prePhonemeLength": 0.1,
+    "postPhonemeLength": 0.1,
+    "pauseLength": null,
+    "pauseLengthScale": 1,
+    "outputSamplingRate": 24000,
+    "outputStereo": false,
+    "kana": "トオリ'ミチ"
+  },
+  "engineVersion": "0.26.2",
+  "speaker": 9,
+  "credit": "VOICEVOX:波音リツ"
+}

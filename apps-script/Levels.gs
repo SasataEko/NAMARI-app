@@ -522,9 +522,10 @@ var MODE1_MANIFEST = [
   {
     "levelId": "tutorial-karada",
     "recordingId": "tutorial-karada-recording-v1",
-    "levelVersion": "0373168f5f11a3ca",
+    "levelVersion": "92ce864ef126db3e",
     "definition": {
-      "scoring": "pattern",
+      "scoring": "none",
+      "interactionVersion": "accent-reproduction-v1",
       "characters": [
         {
           "text": "か"
@@ -536,11 +537,25 @@ var MODE1_MANIFEST = [
           "text": "だ"
         }
       ],
-      "pitch": [
-        "high",
-        "low",
-        "low"
-      ]
+      "pitchReproduction": {
+        "schemaVersion": 1,
+        "configPath": "content/pitch-prototype-ritsu-karada.json",
+        "referenceSemitones": [
+          10.75,
+          0.75,
+          -4.5
+        ],
+        "answerStatus": "reviewed",
+        "referenceOrigin": "researcher-authored",
+        "scoring": {
+          "toleranceSemitones": 0.5,
+          "errorScaleSemitones": 5,
+          "directionThreshold": 0.75,
+          "relationWeight": 0.6,
+          "directionWeight": 0.2,
+          "amplitudeWeight": 0.2
+        }
+      }
     }
   },
   {
@@ -682,9 +697,10 @@ var MODE1_MANIFEST = [
   {
     "levelId": "c7c1772c-815a-43aa-8d70-4ffb0a67719e",
     "recordingId": "8655c73f-0913-4376-980d-98a064fe9079",
-    "levelVersion": "504f886c57df744f",
+    "levelVersion": "087d8e2e790c5682",
     "definition": {
-      "scoring": "pattern",
+      "scoring": "none",
+      "interactionVersion": "accent-reproduction-v1",
       "characters": [
         {
           "text": "く"
@@ -696,11 +712,25 @@ var MODE1_MANIFEST = [
           "text": "り"
         }
       ],
-      "pitch": [
-        "low",
-        "high",
-        "low"
-      ]
+      "pitchReproduction": {
+        "schemaVersion": 1,
+        "configPath": "content/pitch-prototype-ritsu-kusuri.json",
+        "referenceSemitones": [
+          -1.25,
+          8.5,
+          -7.5
+        ],
+        "answerStatus": "reviewed",
+        "referenceOrigin": "researcher-authored",
+        "scoring": {
+          "toleranceSemitones": 0.5,
+          "errorScaleSemitones": 5,
+          "directionThreshold": 0.75,
+          "relationWeight": 0.6,
+          "directionWeight": 0.2,
+          "amplitudeWeight": 0.2
+        }
+      }
     }
   },
   {
@@ -744,7 +774,7 @@ var MODE1_MANIFEST = [
   {
     "levelId": "957231e2-93cb-446f-bea0-5618723092e7",
     "recordingId": "957231e2-93cb-446f-bea0-5618723092e7-recording-v1",
-    "levelVersion": "7b94dd865b4cc21c",
+    "levelVersion": "aa24fbcdd7bd5248",
     "definition": {
       "scoring": "selection",
       "characters": [
@@ -822,9 +852,10 @@ var MODE1_MANIFEST = [
   {
     "levelId": "3ed1e5ee-cf5a-457b-be09-f398937cb33f",
     "recordingId": "f6536080-ac3b-4965-9748-e6d591ee6250",
-    "levelVersion": "66307f9585b07e8d",
+    "levelVersion": "cfadcd5c7230e628",
     "definition": {
-      "scoring": "pattern",
+      "scoring": "none",
+      "interactionVersion": "accent-reproduction-v1",
       "characters": [
         {
           "text": "き"
@@ -842,19 +873,33 @@ var MODE1_MANIFEST = [
           "text": "る"
         }
       ],
-      "pitch": [
-        "low",
-        "high",
-        "high",
-        "high",
-        "low"
-      ]
+      "pitchReproduction": {
+        "schemaVersion": 1,
+        "configPath": "content/pitch-prototype-ritsu-kinmedaru.json",
+        "referenceSemitones": [
+          1.25,
+          3,
+          3,
+          3,
+          -3
+        ],
+        "answerStatus": "reviewed",
+        "referenceOrigin": "researcher-authored",
+        "scoring": {
+          "toleranceSemitones": 0.5,
+          "errorScaleSemitones": 5,
+          "directionThreshold": 0.75,
+          "relationWeight": 0.6,
+          "directionWeight": 0.2,
+          "amplitudeWeight": 0.2
+        }
+      }
     }
   },
   {
     "levelId": "19026ae6-0e0d-4ade-b6c5-5133fb0c7a4e",
     "recordingId": "3217e966-f52b-4bd6-aa96-ff3b829e3a8b",
-    "levelVersion": "04cfe6298f9d4c4c",
+    "levelVersion": "dc8be08e7468c136",
     "definition": {
       "scoring": "selection",
       "characters": [
@@ -934,9 +979,10 @@ var MODE1_MANIFEST = [
   {
     "levelId": "ea472ee3-9db9-43e2-b787-d7fa42009799",
     "recordingId": "83781f7b-313c-4c51-9b4d-2859f5a3d667",
-    "levelVersion": "f7fc6b06e59914bc",
+    "levelVersion": "171625f7f178cced",
     "definition": {
-      "scoring": "pattern",
+      "scoring": "none",
+      "interactionVersion": "accent-reproduction-v1",
       "characters": [
         {
           "text": "と"
@@ -954,13 +1000,27 @@ var MODE1_MANIFEST = [
           "text": "ち"
         }
       ],
-      "pitch": [
-        "high",
-        "low",
-        "low",
-        "low",
-        "low"
-      ]
+      "pitchReproduction": {
+        "schemaVersion": 1,
+        "configPath": "content/pitch-prototype-ritsu-toorimichi.json",
+        "referenceSemitones": [
+          6,
+          6.5,
+          -1.25,
+          -9.5,
+          -9.5
+        ],
+        "answerStatus": "reviewed",
+        "referenceOrigin": "researcher-authored",
+        "scoring": {
+          "toleranceSemitones": 0.5,
+          "errorScaleSemitones": 5,
+          "directionThreshold": 0.75,
+          "relationWeight": 0.6,
+          "directionWeight": 0.2,
+          "amplitudeWeight": 0.2
+        }
+      }
     }
   },
   {
@@ -1006,9 +1066,10 @@ var MODE1_MANIFEST = [
   {
     "levelId": "ff460681-8a51-46da-a189-1bf8f0a6fdb0",
     "recordingId": "c80dbef5-61bb-4924-9371-ebe469c23fcc",
-    "levelVersion": "2910f48fbbbba895",
+    "levelVersion": "3c25c394e02bb716",
     "definition": {
-      "scoring": "pattern",
+      "scoring": "none",
+      "interactionVersion": "accent-reproduction-v1",
       "characters": [
         {
           "text": "ひ"
@@ -1032,23 +1093,38 @@ var MODE1_MANIFEST = [
           "text": "う"
         }
       ],
-      "pitch": [
-        "high",
-        "low",
-        "low",
-        "high",
-        "high",
-        "low",
-        "low"
-      ]
+      "pitchReproduction": {
+        "schemaVersion": 1,
+        "configPath": "content/pitch-prototype-ritsu-hinankoodoo.json",
+        "referenceSemitones": [
+          3,
+          -2.25,
+          -5.5,
+          4.25,
+          4,
+          -7.25,
+          -8
+        ],
+        "answerStatus": "reviewed",
+        "referenceOrigin": "researcher-authored",
+        "scoring": {
+          "toleranceSemitones": 0.5,
+          "errorScaleSemitones": 5,
+          "directionThreshold": 0.75,
+          "relationWeight": 0.6,
+          "directionWeight": 0.2,
+          "amplitudeWeight": 0.2
+        }
+      }
     }
   },
   {
     "levelId": "86eaa3b0-bf9b-42b9-8504-78fd1ea435fd",
     "recordingId": "56e4affb-53fe-424b-bdd6-8f221c9e6766",
-    "levelVersion": "05d49d0d92788837",
+    "levelVersion": "56552f9a22824661",
     "definition": {
-      "scoring": "pattern",
+      "scoring": "none",
+      "interactionVersion": "accent-reproduction-v1",
       "characters": [
         {
           "text": "け"
@@ -1075,16 +1151,30 @@ var MODE1_MANIFEST = [
           "text": "う"
         }
       ],
-      "pitch": [
-        "low",
-        "high",
-        "high",
-        "high",
-        "low",
-        "high",
-        "high",
-        "high"
-      ]
+      "pitchReproduction": {
+        "schemaVersion": 1,
+        "configPath": "content/pitch-prototype-kurono-keihatsukatsudou.json",
+        "referenceSemitones": [
+          -3,
+          3,
+          1,
+          0.5,
+          -3,
+          1,
+          1,
+          1.5
+        ],
+        "answerStatus": "reviewed",
+        "referenceOrigin": "researcher-authored",
+        "scoring": {
+          "toleranceSemitones": 0.5,
+          "errorScaleSemitones": 5,
+          "directionThreshold": 0.75,
+          "relationWeight": 0.6,
+          "directionWeight": 0.2,
+          "amplitudeWeight": 0.2
+        }
+      }
     }
   }
 ];

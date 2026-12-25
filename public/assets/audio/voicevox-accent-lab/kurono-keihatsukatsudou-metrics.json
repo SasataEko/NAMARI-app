@@ -1,0 +1,123 @@
+{
+  "word": "けいはつかつどう",
+  "engineVersion": "0.26.2",
+  "credit": "VOICEVOX:玄野武宏",
+  "baseDuration": 1.0666666666666667,
+  "baseMeasuredMoraF0Hz": [
+    139.36284344766892,
+    143.37698611074825,
+    141.91219509804776,
+    null,
+    131.9936382680678,
+    139.72942679522424,
+    138.87351341792802,
+    147.91362296989604
+  ],
+  "queryPitchIsNotHz": true,
+  "timingCheck": {
+    "predictedSeconds": 1.0666666666666667,
+    "wavSeconds": 1.0666666666666667,
+    "differenceSeconds": 0,
+    "verifiedTotalDuration": true,
+    "humanPhoneticBoundaryReview": false
+  },
+  "cases": [
+    {
+      "id": "flat",
+      "label": "平ら",
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/kurono-keihatsukatsudou-flat.wav",
+      "elapsedMs": 7.968299999999999,
+      "durationSeconds": 1.0666666666666667,
+      "sampleCount": 25600,
+      "measuredMoraF0Hz": [
+        140.00097028169762,
+        140.01160832037183,
+        139.82165113763983,
+        null,
+        138.55353215219736,
+        140.4198315821083,
+        139.88439849809092,
+        139.42033191132558
+      ],
+      "voicedFrameCount": 35,
+      "voicedSemitoneDeviationRms": 0.08342456233261877,
+      "peak": 0.41891536116600037,
+      "maxAdjacentStep": 0.27824947237968445
+    },
+    {
+      "id": "front-high",
+      "label": "前を高く",
+      "values": [
+        5,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/kurono-keihatsukatsudou-front-high.wav",
+      "elapsedMs": 1.7211999999999534,
+      "durationSeconds": 1.0666666666666667,
+      "sampleCount": 25600,
+      "measuredMoraF0Hz": [
+        null,
+        185.54547732173128,
+        140.2286113469105,
+        null,
+        138.55353215219736,
+        140.4198315821083,
+        139.88439849809092,
+        139.42033191132558
+      ],
+      "voicedFrameCount": 30,
+      "voicedSemitoneDeviationRms": 1.47027628718081,
+      "peak": 0.36553955078125,
+      "maxAdjacentStep": 0.2188771888613701
+    },
+    {
+      "id": "back-high",
+      "label": "後ろを高く",
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        5
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/kurono-keihatsukatsudou-back-high.wav",
+      "elapsedMs": 4.563599999999951,
+      "durationSeconds": 1.0666666666666667,
+      "sampleCount": 25600,
+      "measuredMoraF0Hz": [
+        140.00097028169762,
+        140.01160832037183,
+        139.82165113763983,
+        null,
+        138.55353215219736,
+        141.95720208165557,
+        173.48580345658664,
+        182.32526262778725
+      ],
+      "voicedFrameCount": 34,
+      "voicedSemitoneDeviationRms": 2.0197474694567603,
+      "peak": 0.41891536116600037,
+      "maxAdjacentStep": 0.27824947237968445
+    }
+  ],
+  "listeningReview": "not-yet-human-reviewed"
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "pitch-prototype-karada",
+  "word": "からだ",
+  "audioPath": "assets/audio/tutorial-karada.wav",
+  "sourceAudioPath": null,
+  "sourceMoras": null,
+  "sourceStatus": "browser-speech-experimental",
+  "playbackMethod": "browser-speech-mora",
+  "analysisStatus": "browser-estimate-unverified",
+  "segmentationStatus": "example-manual-not-praat",
+  "moras": [
+    {"label": "か", "start": 0, "end": 0.39, "f0Hz": null},
+    {"label": "ら", "start": 0.39, "end": 0.56, "f0Hz": null},
+    {"label": "だ", "start": 0.56, "end": 0.8686458333, "f0Hz": null}
+  ],
+  "unreliableIntervals": [],
+  "analysis": {"floorHz": 75, "ceilingHz": 450, "confidence": 0.68},
+  "scoring": {"toleranceSemitones": 0.5, "errorScaleSemitones": 5, "directionThreshold": 0.75, "relationWeight": 0.6, "directionWeight": 0.2, "amplitudeWeight": 0.2}
+}

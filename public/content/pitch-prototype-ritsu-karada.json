@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "pitch-prototype-ritsu-karada",
+  "word": "からだ",
+  "audioPath": "assets/audio/tutorial-karada.wav",
+  "recordingId": "tutorial-karada-recording-v1",
+  "targetGender": "unconfirmed",
+  "targetGenderStatus": "unconfirmed",
+  "sourceAudioPath": "assets/audio/voicevox-accent-lab/ritsu-karada-base.wav",
+  "sourceTimingPath": "assets/audio/voicevox-accent-lab/ritsu-karada-timing.json",
+  "sourceStatus": "voicevox-flat-word-static",
+  "playbackMethod": "psola-static",
+  "credit": "VOICEVOX:波音リツ",
+  "voicevoxSpeaker": 9,
+  "analysisStatus": "browser-estimate-unverified",
+  "segmentationStatus": "equal-duration-placeholder-not-praat",
+  "targetTimingMethod": "equal-duration-placeholder",
+  "moras": [
+    {
+      "label": "か",
+      "start": 0.096,
+      "end": 0.20266666666666666,
+      "f0Hz": null
+    },
+    {
+      "label": "ら",
+      "start": 0.20266666666666666,
+      "end": 0.32,
+      "f0Hz": null
+    },
+    {
+      "label": "だ",
+      "start": 0.32,
+      "end": 0.576,
+      "f0Hz": null
+    }
+  ],
+  "unreliableIntervals": [],
+  "analysis": {
+    "floorHz": 75,
+    "ceilingHz": 500,
+    "confidence": 0.68
+  },
+  "scoring": {
+    "toleranceSemitones": 0.5,
+    "errorScaleSemitones": 5,
+    "directionThreshold": 0.75,
+    "relationWeight": 0.6,
+    "directionWeight": 0.2,
+    "amplitudeWeight": 0.2
+  },
+  "presets": [
+    {
+      "id": "flat",
+      "label": "平ら",
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/ritsu-karada-flat.wav"
+    },
+    {
+      "id": "front-high",
+      "label": "前を高く",
+      "values": [
+        5,
+        4,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/ritsu-karada-front-high.wav"
+    },
+    {
+      "id": "back-high",
+      "label": "後ろを高く",
+      "values": [
+        0,
+        4,
+        5
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/ritsu-karada-back-high.wav"
+    }
+  ]
+}

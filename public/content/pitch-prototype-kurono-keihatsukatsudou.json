@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "id": "pitch-prototype-kurono-keihatsukatsudou",
+  "word": "けいはつかつどう",
+  "audioPath": "uploads/audio/615dc71a-ac4e-4612-97e8-9a6f360dcd7f.wav",
+  "recordingId": "56e4affb-53fe-424b-bdd6-8f221c9e6766",
+  "targetGender": "male",
+  "targetGenderStatus": "user-confirmed",
+  "sourceAudioPath": "assets/audio/voicevox-accent-lab/kurono-keihatsukatsudou-base.wav",
+  "sourceTimingPath": "assets/audio/voicevox-accent-lab/kurono-keihatsukatsudou-timing.json",
+  "sourceStatus": "voicevox-flat-word-static",
+  "playbackMethod": "psola-static",
+  "credit": "VOICEVOX:玄野武宏",
+  "voicevoxSpeaker": 11,
+  "analysisStatus": "browser-estimate-unverified",
+  "segmentationStatus": "equal-duration-placeholder-not-praat",
+  "targetTimingMethod": "equal-duration-placeholder",
+  "moras": [
+    {
+      "label": "け",
+      "start": 0.096,
+      "end": 0.224,
+      "f0Hz": null
+    },
+    {
+      "label": "い",
+      "start": 0.224,
+      "end": 0.288,
+      "f0Hz": null
+    },
+    {
+      "label": "は",
+      "start": 0.288,
+      "end": 0.416,
+      "f0Hz": null
+    },
+    {
+      "label": "つ",
+      "start": 0.416,
+      "end": 0.512,
+      "f0Hz": null
+    },
+    {
+      "label": "か",
+      "start": 0.512,
+      "end": 0.6186666666666667,
+      "f0Hz": null
+    },
+    {
+      "label": "つ",
+      "start": 0.6186666666666667,
+      "end": 0.7466666666666667,
+      "f0Hz": null
+    },
+    {
+      "label": "ど",
+      "start": 0.7466666666666667,
+      "end": 0.864,
+      "f0Hz": null
+    },
+    {
+      "label": "う",
+      "start": 0.864,
+      "end": 0.9706666666666667,
+      "f0Hz": null
+    }
+  ],
+  "unreliableIntervals": [],
+  "analysis": {
+    "floorHz": 75,
+    "ceilingHz": 500,
+    "confidence": 0.68
+  },
+  "scoring": {
+    "toleranceSemitones": 0.5,
+    "errorScaleSemitones": 5,
+    "directionThreshold": 0.75,
+    "relationWeight": 0.6,
+    "directionWeight": 0.2,
+    "amplitudeWeight": 0.2
+  },
+  "presets": [
+    {
+      "id": "flat",
+      "label": "平ら",
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/kurono-keihatsukatsudou-flat.wav"
+    },
+    {
+      "id": "front-high",
+      "label": "前を高く",
+      "values": [
+        5,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/kurono-keihatsukatsudou-front-high.wav"
+    },
+    {
+      "id": "back-high",
+      "label": "後ろを高く",
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        5
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/kurono-keihatsukatsudou-back-high.wav"
+    }
+  ]
+}

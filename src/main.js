@@ -179,6 +179,7 @@ function render() {
     mora: renderMoraChallenge,
     collection: renderCollection,
     settings: renderSettings,
+    legacyAccent:renderLegacyAccent,
     diy: renderDiyHome,
     diyVowel: renderDiyVowelEditor,
     diyAccent: renderDiyAccentEditor,
@@ -340,7 +341,7 @@ async function openChapterItem(item){
  activeCustomLevel=item.question;activeDiyQuestion=item.question;customPlayReturnScreen='chapterLevels';
  if(diyPlaybackUrl)URL.revokeObjectURL(diyPlaybackUrl);diyPlaybackUrl=item.question.audioBlob?URL.createObjectURL(item.question.audioBlob):assetUrl(item.question.audio);
  if(item.question.mode==='diyVowel'){navigate('customVowel');return;}
- diyPlayerPattern=Array(item.question.reading.length).fill(null);diyPlayerLongAfter=Array(item.question.reading.length).fill(false);diyPlayerBlankAfter=Array(item.question.reading.length).fill(false);diyPlayerFeedback='';startLegacyModeOne(item.question,'diyPlay');navigate('diyPlay');
+ diyPlayerPattern=Array(item.question.reading.length).fill(null);diyPlayerLongAfter=Array(item.question.reading.length).fill(false);diyPlayerBlankAfter=Array(item.question.reading.length).fill(false);diyPlayerFeedback='';if(!item.question.pitchReproduction)startLegacyModeOne(item.question,'diyPlay');navigate('diyPlay');
 }
 function startLegacyModeOne(question,route){
  if(question.mode==='diyAccent')question={...question,pattern:linkPitch(question.reading,question.pattern)};
@@ -423,9 +424,19 @@ function renderCollection() {
 }
 function renderSettings() {
   app.innerHTML = `<main class="page-shell settings-page">${profileHeader()}${titleReturn()}<section class="page-heading"><p class="eyebrow">PREFERENCES</p><h1>設定</h1><p>音と字形の動きを調整できます。</p></section>${playbackSettingsHTML(settings)}<section class="settings-profile"><div><p class="eyebrow">CURRENT LEARNING SLOT</p><h2>学習プロフィール</h2><p>進捗はプロフィールごとに別々に保存されます。</p></div><button class="profile-switch" data-action="profiles">${activeProfile.initial}　${activeProfile.name}　↗</button></section>${clearSaveButtonHTML()}<p class="settings-footnote">設定はこの端末に保存されます（端末間の同期なし）。</p>${bottomNav('settings')}</main>`;
+   const legacy=document.createElement('button');legacy.className='outline-button';legacy.textContent='旧版アクセントを体験';legacy.onclick=()=>navigate('legacyAccent');app.querySelector('.settings-footnote').before(legacy);const credit=document.createElement('p');credit.className='voicevox-credits';credit.setAttribute('data-i18n-preserve','');credit.textContent='音声：VOICEVOX:波音リツ・玄野武宏';app.querySelector('.settings-footnote').before(credit);
    mountDeliverySettings(app.querySelector('main'));bindNav('settings');
   bindPlaybackSettings(app,settings);
   bindClearSave(app,()=>{profileRecords=loadProfiles();profileData=readProfile(activeProfileId);modeOneCurrentId=null;activeTutorial=null;moraFinished=false;navigate('home');showToast('セーブデータを消しました。');});
+}
+
+
+async function renderLegacyAccent(){
+ app.innerHTML=`<main class="page-shell"><div data-lesson-header>${profileHeader()}</div><button class="title-return" data-back="settings">←</button><section class="page-heading"><h1>旧版アクセント</h1></section><div data-legacy-accent class="legacy-accent-levels"></div></main>`;bindNav('');
+ const root=app.querySelector('[data-legacy-accent]');
+ try{const response=await fetch(import.meta.env.BASE_URL+'content/mode-one-accent-legacy.json'),backup=await response.json(),library=await refreshLibrary();if(!root.isConnected)return;
+ for(const [i,q]of backup.levels.entries()){const button=document.createElement('button');button.className='outline-button';button.textContent=String(i+1).padStart(2,'0')+'　'+q.word;button.onclick=async()=>{root.closest('main').querySelector('.page-heading')?.remove();root.closest('main').navigationTitleSource=null;root.replaceChildren();const dispose=await mountModeOneLesson(root,{library,question:{...q,audio:assetUrl(q.audio),referenceAudio:assetUrl(q.referenceAudio),exhibitionPreview:true,levelNumber:i+1,levelTotal:backup.levels.length},profileId:activeProfileId,studyMode:'test',nextLabel:'旧版の問題一覧へ',onNext:()=>navigate('legacyAccent'),onSkipTutorial:()=>navigate('legacyAccent')});if(root.isConnected)disposeModeOne=dispose;else dispose?.();};root.append(button);}
+ }catch(error){if(root.isConnected)root.textContent=error.message;}
 }
 
 function showToast(message) {
@@ -781,7 +792,7 @@ async function renderRhythmQuestion(question,audio,backTarget){
  app.innerHTML=`<main class="page-shell"><div data-lesson-header>${profileHeader()}</div><button class="title-return" data-back="${backTarget}">← 問題一覧へ戻る</button><div data-lesson-root></div>${bottomNav('')}</main>`;bindNav('');
  const root=app.querySelector('[data-lesson-root]');
  try{const library=await refreshLibrary();if(!root.isConnected)return;const next=nextChapterItem(chapterItems(),modeOneCurrentId),continuation=question.tutorial?tutorialContinuation():{label:next?'次の問題へ：'+next.word+' →':modeOneChapterLabel(challengeChapter),go:backTarget==='chapterLevels'?advanceModeOne:()=>navigate('diy')};
- const dispose=await mountModeOneLesson(root,{question:{...question,audio,levelNumber:chapterItems().findIndex(i=>i.id===question.id)+1,levelTotal:chapterItems().length},library,profileId:activeProfileId,studyMode:modeOneStudyMode,onNext:continuation.go,onSkipTutorial:()=>tutorialContinuation().go(),nextLabel:continuation.label,onCorrect:()=>{if(settings.sfx)playCorrectFeedback();}});
+ const dispose=await mountModeOneLesson(root,{question:{...question,audio,levelNumber:chapterItems().findIndex(i=>i.id===question.id)+1,levelTotal:chapterItems().length},library,profileId:activeProfileId,studyMode:modeOneStudyMode,onNext:continuation.go,onSkipTutorial:()=>tutorialContinuation().go(),nextLabel:continuation.label,onSession:s=>{disposeModeOne=()=>s.dispose();},onCorrect:()=>{if(settings.sfx)playCorrectFeedback();}});
  if(root.isConnected)disposeModeOne=dispose;else dispose?.();
  }catch(e){if(root.isConnected)root.textContent='問題を読み込めません：'+e.message;}
 }

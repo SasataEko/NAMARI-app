@@ -1,0 +1,102 @@
+{
+  "word": "かりきゅらむ",
+  "engineVersion": "0.26.2",
+  "credit": "VOICEVOX:四国めたん",
+  "baseDuration": 0.8853333333333333,
+  "baseMeasuredMoraF0Hz": [
+    333.186185648486,
+    347.7789037574052,
+    340.2127040551845,
+    334.359794460801,
+    330.78873385858225
+  ],
+  "queryPitchIsNotHz": true,
+  "timingCheck": {
+    "predictedSeconds": 0.8853333333333333,
+    "wavSeconds": 0.8853333333333333,
+    "differenceSeconds": 0,
+    "verifiedTotalDuration": true,
+    "humanPhoneticBoundaryReview": false
+  },
+  "cases": [
+    {
+      "id": "flat",
+      "label": "平ら",
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/karikyuramu-flat.wav",
+      "elapsedMs": 9.010399999999947,
+      "durationSeconds": 0.8853333333333333,
+      "sampleCount": 21248,
+      "measuredMoraF0Hz": [
+        334.718540510785,
+        334.2385516466578,
+        333.91898983393105,
+        334.01735197644814,
+        334.2423093141477
+      ],
+      "voicedFrameCount": 51,
+      "voicedSemitoneDeviationRms": 0.05036036500811397,
+      "peak": 0.4602661430835724,
+      "maxAdjacentStep": 0.2553100595250726
+    },
+    {
+      "id": "front-high",
+      "label": "前を高く",
+      "values": [
+        5,
+        4,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/karikyuramu-front-high.wav",
+      "elapsedMs": 2.602100000000007,
+      "durationSeconds": 0.8853333333333333,
+      "sampleCount": 21248,
+      "measuredMoraF0Hz": [
+        444.97448580540623,
+        421.5264456543764,
+        333.9543116845983,
+        333.9987255686329,
+        334.18271706102877
+      ],
+      "voicedFrameCount": 45,
+      "voicedSemitoneDeviationRms": 2.2443079924637557,
+      "peak": 0.4154053032398224,
+      "maxAdjacentStep": 0.211181640625
+    },
+    {
+      "id": "back-high",
+      "label": "後ろを高く",
+      "values": [
+        0,
+        0,
+        0,
+        4,
+        5
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/karikyuramu-back-high.wav",
+      "elapsedMs": 2.22199999999998,
+      "durationSeconds": 0.8853333333333333,
+      "sampleCount": 21248,
+      "measuredMoraF0Hz": [
+        334.718540510785,
+        334.2385516466578,
+        335.91358272917097,
+        422.61219072227584,
+        442.44447520535147
+      ],
+      "voicedFrameCount": 43,
+      "voicedSemitoneDeviationRms": 3.1054038361066367,
+      "peak": 0.4602661430835724,
+      "maxAdjacentStep": 0.2553100595250726
+    }
+  ],
+  "listeningReview": "not-yet-human-reviewed"
+}

@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "id": "pitch-prototype-ritsu-kinmedaru",
+  "word": "きんめだる",
+  "audioPath": "uploads/audio/6224528a-ffe6-47b8-bd1d-847c3360f577.wav",
+  "recordingId": "f6536080-ac3b-4965-9748-e6d591ee6250",
+  "targetGender": "female",
+  "targetGenderStatus": "user-confirmed",
+  "sourceAudioPath": "assets/audio/voicevox-accent-lab/ritsu-kinmedaru-base.wav",
+  "sourceTimingPath": "assets/audio/voicevox-accent-lab/ritsu-kinmedaru-timing.json",
+  "sourceStatus": "voicevox-flat-word-static",
+  "playbackMethod": "psola-static",
+  "credit": "VOICEVOX:波音リツ",
+  "voicevoxSpeaker": 9,
+  "analysisStatus": "browser-estimate-unverified",
+  "segmentationStatus": "equal-duration-placeholder-not-praat",
+  "targetTimingMethod": "equal-duration-placeholder",
+  "moras": [
+    {
+      "label": "き",
+      "start": 0.096,
+      "end": 0.24533333333333332,
+      "f0Hz": null
+    },
+    {
+      "label": "ん",
+      "start": 0.24533333333333332,
+      "end": 0.2986666666666667,
+      "f0Hz": null
+    },
+    {
+      "label": "め",
+      "start": 0.2986666666666667,
+      "end": 0.39466666666666667,
+      "f0Hz": null
+    },
+    {
+      "label": "だ",
+      "start": 0.39466666666666667,
+      "end": 0.5333333333333333,
+      "f0Hz": null
+    },
+    {
+      "label": "る",
+      "start": 0.5333333333333333,
+      "end": 0.704,
+      "f0Hz": null
+    }
+  ],
+  "unreliableIntervals": [],
+  "analysis": {
+    "floorHz": 75,
+    "ceilingHz": 500,
+    "confidence": 0.68
+  },
+  "scoring": {
+    "toleranceSemitones": 0.5,
+    "errorScaleSemitones": 5,
+    "directionThreshold": 0.75,
+    "relationWeight": 0.6,
+    "directionWeight": 0.2,
+    "amplitudeWeight": 0.2
+  },
+  "presets": [
+    {
+      "id": "flat",
+      "label": "平ら",
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/ritsu-kinmedaru-flat.wav"
+    },
+    {
+      "id": "front-high",
+      "label": "前を高く",
+      "values": [
+        5,
+        4,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/ritsu-kinmedaru-front-high.wav"
+    },
+    {
+      "id": "back-high",
+      "label": "後ろを高く",
+      "values": [
+        0,
+        0,
+        0,
+        4,
+        5
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/ritsu-kinmedaru-back-high.wav"
+    }
+  ]
+}

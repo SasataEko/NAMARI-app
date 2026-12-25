@@ -1,0 +1,102 @@
+{
+  "word": "きんめだる",
+  "engineVersion": "0.26.2",
+  "credit": "VOICEVOX:波音リツ",
+  "baseDuration": 0.8,
+  "baseMeasuredMoraF0Hz": [
+    271.0595658347156,
+    272.71364094790084,
+    275.79710378315275,
+    276.5782387169749,
+    273.7751025699808
+  ],
+  "queryPitchIsNotHz": true,
+  "timingCheck": {
+    "predictedSeconds": 0.8,
+    "wavSeconds": 0.8,
+    "differenceSeconds": 0,
+    "verifiedTotalDuration": true,
+    "humanPhoneticBoundaryReview": false
+  },
+  "cases": [
+    {
+      "id": "flat",
+      "label": "平ら",
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/ritsu-kinmedaru-flat.wav",
+      "elapsedMs": 7.662400000000048,
+      "durationSeconds": 0.8,
+      "sampleCount": 19200,
+      "measuredMoraF0Hz": [
+        273.9216168552459,
+        273.84154606595405,
+        273.8702730787364,
+        273.9875864727683,
+        274.0178210282378
+      ],
+      "voicedFrameCount": 52,
+      "voicedSemitoneDeviationRms": 0.034000618364130486,
+      "peak": 0.32438039779663086,
+      "maxAdjacentStep": 0.11445064842700958
+    },
+    {
+      "id": "front-high",
+      "label": "前を高く",
+      "values": [
+        5,
+        4,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/ritsu-kinmedaru-front-high.wav",
+      "elapsedMs": 5.253100000000018,
+      "durationSeconds": 0.8,
+      "sampleCount": 19200,
+      "measuredMoraF0Hz": [
+        363.0178099413962,
+        343.1841969054264,
+        282.828324853796,
+        274.1297010242728,
+        273.8654690480153
+      ],
+      "voicedFrameCount": 51,
+      "voicedSemitoneDeviationRms": 2.3991445182258397,
+      "peak": 0.32675012946128845,
+      "maxAdjacentStep": 0.09814452938735485
+    },
+    {
+      "id": "back-high",
+      "label": "後ろを高く",
+      "values": [
+        0,
+        0,
+        0,
+        4,
+        5
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/ritsu-kinmedaru-back-high.wav",
+      "elapsedMs": 4.811700000000087,
+      "durationSeconds": 0.8,
+      "sampleCount": 19200,
+      "measuredMoraF0Hz": [
+        273.9216168552459,
+        273.84154606595405,
+        274.1825714586545,
+        334.16146834714897,
+        362.2190293811239
+      ],
+      "voicedFrameCount": 51,
+      "voicedSemitoneDeviationRms": 2.800808620709211,
+      "peak": 0.3016357719898224,
+      "maxAdjacentStep": 0.11445064842700958
+    }
+  ],
+  "listeningReview": "not-yet-human-reviewed"
+}

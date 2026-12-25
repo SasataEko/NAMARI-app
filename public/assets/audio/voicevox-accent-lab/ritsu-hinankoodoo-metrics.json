@@ -1,0 +1,116 @@
+{
+  "word": "ひなんこうどう",
+  "engineVersion": "0.26.2",
+  "credit": "VOICEVOX:波音リツ",
+  "baseDuration": 1.0346666666666666,
+  "baseMeasuredMoraF0Hz": [
+    259.256009529329,
+    270.0989591080806,
+    262.1150120533304,
+    267.4449544891379,
+    269.69469552413943,
+    277.52121991221475,
+    271.5826597670272
+  ],
+  "queryPitchIsNotHz": true,
+  "timingCheck": {
+    "predictedSeconds": 1.0346666666666666,
+    "wavSeconds": 1.0346666666666666,
+    "differenceSeconds": 0,
+    "verifiedTotalDuration": true,
+    "humanPhoneticBoundaryReview": false
+  },
+  "cases": [
+    {
+      "id": "flat",
+      "label": "平ら",
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/ritsu-hinankoodoo-flat.wav",
+      "elapsedMs": 10.05340000000001,
+      "durationSeconds": 1.0346666666666666,
+      "sampleCount": 24832,
+      "measuredMoraF0Hz": [
+        269.1964778682091,
+        269.6462633036504,
+        269.29440156219044,
+        269.76505476209036,
+        269.50670648971015,
+        269.7811927328816,
+        269.5493541003225
+      ],
+      "voicedFrameCount": 66,
+      "voicedSemitoneDeviationRms": 0.08720026952343202,
+      "peak": 0.3555958569049835,
+      "maxAdjacentStep": 0.15081787109375
+    },
+    {
+      "id": "front-high",
+      "label": "前を高く",
+      "values": [
+        5,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/ritsu-hinankoodoo-front-high.wav",
+      "elapsedMs": 2.812000000000012,
+      "durationSeconds": 1.0346666666666666,
+      "sampleCount": 24832,
+      "measuredMoraF0Hz": [
+        360.8967579856959,
+        342.7329984340874,
+        273.8785691102816,
+        269.76505476209036,
+        269.50670648971015,
+        269.7811927328816,
+        269.5493541003225
+      ],
+      "voicedFrameCount": 66,
+      "voicedSemitoneDeviationRms": 2.4028110054304315,
+      "peak": 0.3555958569049835,
+      "maxAdjacentStep": 0.10128506505861878
+    },
+    {
+      "id": "back-high",
+      "label": "後ろを高く",
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        5
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/ritsu-hinankoodoo-back-high.wav",
+      "elapsedMs": 2.4221999999999753,
+      "durationSeconds": 1.0346666666666666,
+      "sampleCount": 24832,
+      "measuredMoraF0Hz": [
+        269.1964778682091,
+        269.6462633036504,
+        269.29440156219044,
+        269.76505476209036,
+        270.5240470523116,
+        337.6356262137506,
+        354.4278265739888
+      ],
+      "voicedFrameCount": 65,
+      "voicedSemitoneDeviationRms": 2.3689476061302903,
+      "peak": 0.3389892876148224,
+      "maxAdjacentStep": 0.15081787109375
+    }
+  ],
+  "listeningReview": "not-yet-human-reviewed"
+}

@@ -1,11 +1,23 @@
 {
   "registries": {
     "public/content/study-manifest.json": "8377dc68bd7f2aebf4333c7c79d92d632d4872315ca704e28954b6e1b2949cb1",
-    "public/content/mode-one-manifest.json": "595c21ad5bc634d92de02500ff57d1f09be2f8550928280045e3dba823a9ac09"
+    "public/content/mode-one-manifest.json": "9254285ff718ebd41c85f8994141566a0b61c58da056ca6854ff7d1d92988e78"
   },
   "assets": {
     "assets/audio/tutorial-karada.wav": "f28fa5dfb56cfd9ed81aae288762f53caa1093cfff39cb916eef2c4fbbc0486e",
     "assets/audio/tutorial-ranpu.wav": "9d9e05f39117a226c2c7fa5cec125a84cff241a402090869918562ef2f94cd94",
+    "assets/audio/voicevox-accent-lab/kurono-keihatsukatsudou-base.wav": "61e6f5e7752ef9d73085110e836037eeeefc8879162ac5d279bc2c9e1108139e",
+    "assets/audio/voicevox-accent-lab/kurono-keihatsukatsudou-timing.json": "4519eda5386dbc3fadda40dbc187d692e06e002f1e5708cd92d46d9da81abddc",
+    "assets/audio/voicevox-accent-lab/ritsu-hinankoodoo-base.wav": "a16bc4fe5e502a26666209d5b02e5026d43a68cda0f0e9a4d779ac30e5ec1e64",
+    "assets/audio/voicevox-accent-lab/ritsu-hinankoodoo-timing.json": "943f8df6ef79379ee8653f12b552c3712b9dae01445edbe2f9636865640ba0bc",
+    "assets/audio/voicevox-accent-lab/ritsu-karada-base.wav": "d0d6ca3fe4fb751330b799d3b5293f2baab72f9d8f2343d6d2d4dc27df830605",
+    "assets/audio/voicevox-accent-lab/ritsu-karada-timing.json": "29569798693cccd440a05d802a26669cc9ec7641c758514d66287a6a1f7a2519",
+    "assets/audio/voicevox-accent-lab/ritsu-kinmedaru-base.wav": "6872f2b0e94b721e32d7ea42fdd544458868bec54c7b53d265264814442144d1",
+    "assets/audio/voicevox-accent-lab/ritsu-kinmedaru-timing.json": "ed7a01027b600b7d3c438ff058c56d8d626db89913431df12d7918aac81ae2be",
+    "assets/audio/voicevox-accent-lab/ritsu-kusuri-base.wav": "dbeac03a5fda3212d8fec70b3d4a41834b11cc44845534381daeb277bf995509",
+    "assets/audio/voicevox-accent-lab/ritsu-kusuri-timing.json": "f30cd832300081215bba4ff004038cbc870c139a013abb86664d716a3010087c",
+    "assets/audio/voicevox-accent-lab/ritsu-toorimichi-base.wav": "994e78e0275d269b3e67b36ff745c7fc10e0500c5e8ab7c2e451057a9f169b53",
+    "assets/audio/voicevox-accent-lab/ritsu-toorimichi-timing.json": "c65345258bf02c160020bc795a9b6327845745517408f8d6c8cad44ef149cab3",
     "assets/cards/pattern-A.png": "e83b2afb7e4c006067427ae3c584ae337c1dc0d8efb8902348a3d1312b344f8e",
     "assets/cards/pattern-double1.png": "89f89cd44f7819685d2c4d30e9a188c28d451dce39fc7acc8b2bc482a47d12d2",
     "assets/cards/pattern-double2.png": "49e98afa417133247f1e21c307ecc026566570bbbccd572f602b7a32dc5fa6c7",
@@ -275,6 +287,12 @@
     "assets/normal/ze.svg": "f8f83bbb9f4ac7eb314d299f8fff26411eb14a150bfd30ba163a6067ce520f88",
     "assets/normal/zo.svg": "04b289c3e1071c72969388692d376517a92b35868cccdb4fc6f87501d4332ea8",
     "assets/normal/zu.svg": "53181ce3fc1186d1ae5281f8ea097b2fd3524e70aa678887e56dc10210858055",
+    "content/pitch-prototype-kurono-keihatsukatsudou.json": "67c1407eb61db6b7f85c1ca588cd13880a5922f1f32651f00129b962293ce8f6",
+    "content/pitch-prototype-ritsu-hinankoodoo.json": "88bd22e4071986cfc12fa5d36235e6e7077515ab42f4be7c5872dda3911b9add",
+    "content/pitch-prototype-ritsu-karada.json": "3968cca86668408f34e6f61a44459970b7d4c53df0794432747d1323cbbb1489",
+    "content/pitch-prototype-ritsu-kinmedaru.json": "f9d98e804e430c87c410e0eafa3c90c04a5a67cf39c8542d3e7b19ee74a6cf15",
+    "content/pitch-prototype-ritsu-kusuri.json": "80266ac77256bc0858a3f056aeaf6cecbf56c37fb8ac667f48488c0f4a25fe48",
+    "content/pitch-prototype-ritsu-toorimichi.json": "51870aad2cffc72236a99129de3f738b5ef66421c0b53b47a14a4ba37dd0a210",
     "uploads/audio/0b63df6c-49db-4d86-bc55-e2a58d3a09f5.wav": "261de6038980b4ccc4428240533434edad8282abc0f9c3a74801517b44347f21",
     "uploads/audio/12b47c0b-975b-4209-a6da-cd44d758c3d5.mp3": "958593a02f7d968d8b09210e0e884d740112cc32df23ae3788378d80dbe3059b",
     "uploads/audio/185d595e-0248-4ae7-b9db-95b50e7946bc.wav": "264738d1d4e970d773ff731d46f048c05446057ad1e5409ab3f7d48d9a69c1ba",

@@ -101,3 +101,10 @@ p.lesson-cue,.mode-explanation,.profile-intro>p,.mode-intro-card p,.library-intr
 .namari-home .home-mode-one{width:max-content;max-width:100%;padding:12px}
 @media(max-width:600px){.namari-home .home-mode-one{padding:10px;translate:0 0}}
 .namari-home>.home-actions{pointer-events:none}.namari-home>.home-actions button{pointer-events:auto}
+
+/* Foreground paper-like depth: cast one shadow from the assembled bird, not each part. */
+.namari-home .home-kotori{--bird-height:clamp(255px,45dvh,400px)}
+.namari-home .kotori-art{filter:drop-shadow(5px 8px 5px rgb(72 72 72 / 32%))}
+.namari-home>.bottom-nav{box-shadow:none}
+.namari-home>.bottom-nav::before{box-shadow:0 9px 20px rgb(72 72 72 / 24%),0 2px 4px rgb(72 72 72 / 12%)}
+@media(max-height:470px){.namari-home .home-kotori{--bird-height:205px}}
