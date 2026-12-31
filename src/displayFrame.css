@@ -45,10 +45,18 @@
 .namari-home{--poster-edge-height:clamp(12px,2.4dvh,36px);--home-frame-inset:max(var(--display-inset),calc(var(--poster-edge-height) + 8px))}
 #app>.page-shell.namari-home{height:calc(100dvh - var(--home-frame-inset)*2);margin-block:var(--home-frame-inset)}
 .home-poster-edges{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:clip}
-.home-poster-edge{position:absolute;display:block;left:0;width:100%;height:var(--poster-edge-height);object-fit:fill;pointer-events:none;user-select:none}
+.home-poster-edge{position:absolute;display:flex;left:0;width:100%;height:var(--poster-edge-height);overflow:clip;pointer-events:none;user-select:none}
 .home-poster-edge.top{top:0}.home-poster-edge.bottom{bottom:0;transform:rotate(180deg)}
 .home-outline-glyph{position:absolute;display:block;object-fit:contain;pointer-events:none;user-select:none;opacity:.64;rotate:var(--glyph-angle);animation:home-outline-drift var(--glyph-duration,10s) ease-in-out var(--glyph-phase,0s) infinite;will-change:translate}
 @keyframes home-outline-drift{0%,100%{translate:0 0}50%{translate:5px -9px}}
 @media(prefers-reduced-motion:reduce){.home-outline-glyph{animation:none}}
 /* Tail overflow must never become a hidden scroll range when a control gains focus. */
 #app>.page-shell:has(.mode-one-pitch){overflow:clip}
+
+/* The entire flower including its filtered shadow paints above outline text. */
+.home-flower-field .home-outline-glyph{z-index:0}
+.home-flower-field .home-flower{z-index:1}
+
+/* Keep each supplied texture tile proportional; mirror alternates for matching seams. */
+.home-poster-edge>img{display:block;flex:none;width:auto!important;max-width:none;height:100%;aspect-ratio:7249/540;object-fit:contain;pointer-events:none;user-select:none}
+.home-poster-edge>img:nth-child(even){transform:scaleX(-1)}

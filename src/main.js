@@ -13,6 +13,8 @@ import {languagePickerHTML,bindLanguagePicker} from './languagePicker.js';
 import {showModeOneCompletion} from './modeOneCompletion.js';
 import {titleCover,titleMascot} from './titleCover.js';
 import {mountTitleFlowers} from './titleFlowers.js';
+import {createTitleBirdChirp} from './audio/titleBirdChirp.js';
+const titleBirdChirp=createTitleBirdChirp();
 import {publishedStudyMode} from './data/publishedStudyMode.js';
 import {cardAttributes} from './data/cardAppearance.js';
 import {orderedLevels} from './data/levelOrder.js';
@@ -260,11 +262,14 @@ function renderProfiles() {
 function renderHome() {
   app.innerHTML=`<main class="page-shell namari-home">${profileHeader()}${titleCover()}<div class="home-actions"><div class="home-mode-stack"><button class="home-mode-button home-mode-one" data-nav="modes">- 体験をはじめる -</button></div>${developerModeVisible()?'<button class="home-mode-button home-mode-developer home-developer-button" data-nav="developer">開発者モード</button>':''}</div>${bottomNav('')}</main>`;
   bindNav('');
-  disposeTitleFlowers=mountTitleFlowers(app.querySelector('.namari-home'));
+  titleBirdChirp.prepare();
+  const stopTitleFlowers=mountTitleFlowers(app.querySelector('.namari-home'));
+  disposeTitleFlowers=()=>{stopTitleFlowers();titleBirdChirp.stop();};
   app.querySelector('.namari-home').addEventListener('click',event=>{
     const mascot=event.target.closest('[data-kotori]');
     if(mascot){
       event.preventDefault();
+      void titleBirdChirp.play();
       const bird=mascot.closest('.home-kotori'),art=bird.querySelector('.kotori-art'),bubble=bird.querySelector('.kotori-bubble');
       art.getAnimations().forEach(animation=>animation.cancel());
       art.animate([{transform:'translateY(0) scaleX(-1)'},{transform:'translateY(-14px) scale(-1.04,.96)',offset:.35},{transform:'translateY(2px) scale(-.98,1.02)',offset:.75},{transform:'translateY(0) scaleX(-1)'}],{duration:570,easing:'ease-out'});

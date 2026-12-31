@@ -21,3 +21,13 @@
 
 ### Cross-platform publication integrity
 One generated JSON used Windows CRLF, while GitHub checks out LF. Asset hashing now canonicalizes line endings for JSON as well as SVG, leaving binary audio bytes untouched. All previous server versions remain accepted; the normalized きんめだる version is appended. Regression test checks both text formats and preserves exact WAV bytes.
+
+## Local follow-up: motif separation and title-bird chirp (not published)
+- Outline placement now reserves the full flower rotation envelope plus its shadow clearance; both motif sets also keep clear of UI. Explicit stacking paints outline text below the white flowers and their filtered shadows.
+- Added one 1-second generated bird sound effect as a local WAV at assets/audio/ui/kotori-piyo.wav. Original WAV and continuation retained privately under ignored tmp/title-bird-sound. No speech/music or remote runtime service. Title-bird clicks alone play it, softly at 75% of the effect-volume setting. Repeated clicks restart one player; leaving the title stops it; mute is respected.
+- Seven focused motif/sound tests and Vite build passed. Browser checked 2048x1152 (flower z1, outline z0), mascot click/bubble, no console errors, and 390x844 (4 flowers / 3 outlines, no page overflow). WAV decoded as 48kHz stereo PCM16, nonzero peak .227/RMS .0198 before the gentle playback trim. Audio could not be subjectively auditioned by the model; user can judge in local preview.
+- No commit/push, Firebase change or offline packaging in this follow-up.
+
+## Local follow-up: proportional repeating poster trim
+- Replaced full-width stretched PNGs with native-aspect-ratio tiles, adding copies as the viewport widens. Alternating tiles mirror horizontally so both ends meet at matching image edges; bottom remains vertically reversed with the existing layout.
+- Original PNG is unchanged and shared by all copies. Verified 2048x1152 (371x27.64px tiles) and 390x844 (271.84x20.25px tiles), complete width coverage and no document overflow. Existing title, motif and chirp tests (9) and Vite build pass. Local only, not pushed.
