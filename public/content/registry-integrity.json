@@ -1,7 +1,7 @@
 {
   "registries": {
     "public/content/study-manifest.json": "8377dc68bd7f2aebf4333c7c79d92d632d4872315ca704e28954b6e1b2949cb1",
-    "public/content/mode-one-manifest.json": "3720ac75e99891bc71b50ba8b518c7eb14229ed86ace646eaef2504bef114691"
+    "public/content/mode-one-manifest.json": "1fc0c56926768be4b05e2eefa31af569b26a75b49792a30f0d3410d569ad3dc4"
   },
   "assets": {
     "assets/audio/tutorial-karada.wav": "f28fa5dfb56cfd9ed81aae288762f53caa1093cfff39cb916eef2c4fbbc0486e",
@@ -290,7 +290,7 @@
     "content/pitch-prototype-nana-hinankoodoo.json": "e8014f1f0857da1c4984e2ea8d882c1a7b8b11a46746447809349098dd6d13cd",
     "content/pitch-prototype-nana-karada.json": "9e54d8d96917f336e9985881c7aa6e6e5405d3816be23f790197290464865f29",
     "content/pitch-prototype-nana-keihatsukatsudou.json": "3eaf24281882f8ac45ba2c8874eb2b5f27ae0d60168e59ca7fff07a2eac0fa4f",
-    "content/pitch-prototype-nana-kinmedaru.json": "835153e2b7d86e5a848071de8395172ec22763331320ebd0783244e6e05ad509",
+    "content/pitch-prototype-nana-kinmedaru.json": "ff6ac916af869a25a15440fc5fc90ebca445a9937f0c5ee6022cd4a107262a5f",
     "content/pitch-prototype-nana-kusuri.json": "ac084f1c200f39e53a0218592a4a91b731083506117661d7419c7a858f5e112a",
     "content/pitch-prototype-nana-toorimichi.json": "2d8a9ce54c3f90ea2ce4c98fc0f9b356bfd2f722db7e7c456be8550d5ee641fd",
     "uploads/audio/0b63df6c-49db-4d86-bc55-e2a58d3a09f5.wav": "261de6038980b4ccc4428240533434edad8282abc0f9c3a74801517b44347f21",

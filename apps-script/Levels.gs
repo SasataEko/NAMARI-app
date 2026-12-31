@@ -872,7 +872,7 @@ var MODE1_MANIFEST = [
   {
     "levelId": "3ed1e5ee-cf5a-457b-be09-f398937cb33f",
     "recordingId": "f6536080-ac3b-4965-9748-e6d591ee6250",
-    "levelVersion": "9fdf41adcaeb253f",
+    "levelVersion": "cb415e7c2379bd30",
     "definition": {
       "scoring": "none",
       "interactionVersion": "accent-reproduction-v1",

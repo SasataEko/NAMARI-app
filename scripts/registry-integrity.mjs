@@ -1,7 +1,7 @@
 
 import fs from 'node:fs/promises';import path from 'node:path';import {createHash} from 'node:crypto';
 export const digest=value=>createHash('sha256').update(value).digest('hex');
-export const canonicalAsset=(name,bytes)=>name.endsWith('.svg')?Buffer.from(bytes.toString('utf8').replace(/\r\n/g,'\n')):bytes;
+export const canonicalAsset=(name,bytes)=>/\.(?:svg|json)$/i.test(name)?Buffer.from(bytes.toString('utf8').replace(/\r\n/g,'\n')):bytes;
 export async function verifyRegistry(root){
  const read=p=>fs.readFile(path.join(root,p));const integrity=JSON.parse(await read('public/content/registry-integrity.json'));
  for(const [name,expected]of Object.entries(integrity.registries)){const actual=JSON.parse(await read(name));if(digest(JSON.stringify(actual))!==expected)throw Error('Registry changed: '+name+'; run pnpm manifest and update Apps Script before publishing.');}

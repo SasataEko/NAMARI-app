@@ -1,8 +1,9 @@
 
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs/promises';import os from 'node:os';import path from 'node:path';
 import {canonicalAsset,digest,verifyRegistry} from '../scripts/registry-integrity.mjs';
-test('SVG newline style does not change semantic integrity while recording bytes remain exact',()=>{
+test('SVG/JSON newline style does not change semantic integrity while recording bytes remain exact',()=>{
  assert.equal(digest(canonicalAsset('glyph.svg',Buffer.from('<svg>\r\n</svg>\r\n'))),digest(canonicalAsset('glyph.svg',Buffer.from('<svg>\n</svg>\n'))));
+ assert.equal(digest(canonicalAsset('pitch.json',Buffer.from('{\r\n  \"pitch\": [0, 0.5]\r\n}\r\n'))),digest(canonicalAsset('pitch.json',Buffer.from('{\n  \"pitch\": [0, 0.5]\n}\n'))));
  const audio=Buffer.from([82,73,70,70,13,10,0]);assert.deepEqual(canonicalAsset('clip.wav',audio),audio);assert.notEqual(digest(audio),digest(Buffer.from([82,73,70,70,10,0])));
 });
 test('CI accepts committed registries across newline styles and rejects an unregistered asset edit',async()=>{
