@@ -1,0 +1,54 @@
+/* Shared display frame: spacing follows CSS viewport size, including Retina displays. */
+:root{--display-gutter:clamp(20px,4vw,96px);--display-inset:clamp(16px,3.5dvh,64px);--display-height:calc(100dvh - var(--display-inset)*2)}
+#app>.page-shell{width:min(calc(100% - var(--display-gutter)*2),1280px);height:var(--display-height);min-height:0;margin:var(--display-inset) auto;box-sizing:border-box;padding:0 0 max(8px,env(safe-area-inset-bottom))}
+#app>.page-shell.long-content{height:auto;min-height:var(--display-height)}
+#app>.page-shell.namari-home{width:min(calc(100% - var(--display-gutter)*2),1680px);height:var(--display-height);margin:var(--display-inset) auto}
+#app .page-shell>.page-navigation{margin-top:12px;margin-bottom:14px}
+#app .home-flower{filter:brightness(0) invert(1) drop-shadow(0 3px 5px rgb(72 72 72 / 13%))}
+@media(min-width:1000px) and (min-height:700px){
+ #app .namari-home>.home-visual{container-type:size}
+ #app .namari-home .home-wordmark{width:min(88cqw,80cqh,1100px)}
+ #app .namari-home .floating-cover.home-illustration{width:min(100cqw,92.59cqh,1080px)}
+ #app .namari-home>.bottom-nav{width:min(75%,990px);height:45px;min-height:45px;padding:4px 14px;margin-bottom:0}
+ #app .namari-home>.bottom-nav .nav-item{height:36px;min-height:36px;font-size:14px;gap:8px}
+ #app .namari-home>.bottom-nav .nav-icon{font-size:18px}
+ #app .namari-home .home-kotori{--bird-height:clamp(315px,51dvh,735px);right:clamp(12px,3vw,72px)}
+ #app .namari-home .home-mode-one{font-size:18px}
+ #app .namari-home>.home-actions{margin-bottom:clamp(16px,2.5dvh,36px)}
+ #app .namari-home .home-mode-button.home-developer-button{top:0;left:0}
+}
+@media(max-width:600px){
+ :root{--display-gutter:16px;--display-inset:8px}
+ #app .page-shell>.page-navigation{margin-top:8px;margin-bottom:10px}
+}
+@media(max-height:650px){:root{--display-inset:8px}}
+@media(max-height:480px){:root{--display-gutter:16px;--display-inset:4px}}
+
+/* Contain page margins so the full-height app does not push the body down. */
+#app{display:flow-root}
+
+#app .unified-tutorial-skip{top:calc(var(--display-inset) + 8px)!important;right:max(var(--display-gutter),calc((100vw - 1280px)/2))!important}
+@media(min-width:1440px) and (min-height:900px){
+ #app .page-navigation{min-height:64px}
+ #app .navigation-title{font-size:clamp(28px,2vw,36px)}
+ #app .challenge-categories{max-height:min(65dvh,780px);gap:16px}
+ #app .challenge-category{padding:24px 30px}
+ #app .category-copy b{font-size:24px}
+ #app .category-copy>span{font-size:14px}
+ #app .mode-entry-grid{max-width:1180px;gap:32px}
+ #app .mode-one-pitch .pitch-audio-word{max-height:760px}
+}
+/* Let the bird's tail reach the physical screen edge without clipping the rail shadow. */
+#app:has(>.namari-home){overflow:clip}
+#app>.page-shell.namari-home{overflow:visible}
+/* Poster trim and quiet outline motifs are title-only, behind all functional UI. */
+.namari-home{--poster-edge-height:clamp(12px,2.4dvh,36px);--home-frame-inset:max(var(--display-inset),calc(var(--poster-edge-height) + 8px))}
+#app>.page-shell.namari-home{height:calc(100dvh - var(--home-frame-inset)*2);margin-block:var(--home-frame-inset)}
+.home-poster-edges{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:clip}
+.home-poster-edge{position:absolute;display:block;left:0;width:100%;height:var(--poster-edge-height);object-fit:fill;pointer-events:none;user-select:none}
+.home-poster-edge.top{top:0}.home-poster-edge.bottom{bottom:0;transform:rotate(180deg)}
+.home-outline-glyph{position:absolute;display:block;object-fit:contain;pointer-events:none;user-select:none;opacity:.64;rotate:var(--glyph-angle);animation:home-outline-drift var(--glyph-duration,10s) ease-in-out var(--glyph-phase,0s) infinite;will-change:translate}
+@keyframes home-outline-drift{0%,100%{translate:0 0}50%{translate:5px -9px}}
+@media(prefers-reduced-motion:reduce){.home-outline-glyph{animation:none}}
+/* Tail overflow must never become a hidden scroll range when a control gains focus. */
+#app>.page-shell:has(.mode-one-pitch){overflow:clip}

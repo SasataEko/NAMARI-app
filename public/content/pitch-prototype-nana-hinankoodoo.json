@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "id": "pitch-prototype-nana-hinankoodoo",
+  "word": "ひなんこうどう",
+  "audioPath": "uploads/audio/5694365e-7b8e-4e6d-a772-e35d1d033137.wav",
+  "recordingId": "c80dbef5-61bb-4924-9371-ebe469c23fcc",
+  "targetGender": "unconfirmed",
+  "targetGenderStatus": "unconfirmed",
+  "sourceAudioPath": "assets/audio/voicevox-accent-lab/nana-hinankoodoo-base.wav",
+  "sourceTimingPath": "assets/audio/voicevox-accent-lab/nana-hinankoodoo-timing.json",
+  "sourceStatus": "voicevox-flat-word-static",
+  "playbackMethod": "psola-static",
+  "credit": "VOICEVOX:春歌ナナ",
+  "voicevoxSpeaker": 54,
+  "analysisStatus": "browser-estimate-unverified",
+  "segmentationStatus": "equal-duration-placeholder-not-praat",
+  "targetTimingMethod": "equal-duration-placeholder",
+  "moras": [
+    {
+      "label": "ひ",
+      "start": 0.096,
+      "end": 0.24533333333333332,
+      "f0Hz": null
+    },
+    {
+      "label": "な",
+      "start": 0.24533333333333332,
+      "end": 0.416,
+      "f0Hz": null
+    },
+    {
+      "label": "ん",
+      "start": 0.416,
+      "end": 0.49066666666666664,
+      "f0Hz": null
+    },
+    {
+      "label": "こ",
+      "start": 0.49066666666666664,
+      "end": 0.6293333333333333,
+      "f0Hz": null
+    },
+    {
+      "label": "う",
+      "start": 0.6293333333333333,
+      "end": 0.7146666666666667,
+      "f0Hz": null
+    },
+    {
+      "label": "ど",
+      "start": 0.7146666666666667,
+      "end": 0.864,
+      "f0Hz": null
+    },
+    {
+      "label": "う",
+      "start": 0.864,
+      "end": 1.0346666666666666,
+      "f0Hz": null
+    }
+  ],
+  "unreliableIntervals": [],
+  "analysis": {
+    "floorHz": 75,
+    "ceilingHz": 500,
+    "confidence": 0.68
+  },
+  "scoring": {
+    "toleranceSemitones": 0.5,
+    "errorScaleSemitones": 5,
+    "directionThreshold": 0.75,
+    "relationWeight": 0.6,
+    "directionWeight": 0.2,
+    "amplitudeWeight": 0.2
+  },
+  "presets": [
+    {
+      "id": "flat",
+      "label": "平ら",
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/nana-hinankoodoo-flat.wav"
+    },
+    {
+      "id": "front-high",
+      "label": "前を高く",
+      "values": [
+        5,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/nana-hinankoodoo-front-high.wav"
+    },
+    {
+      "id": "back-high",
+      "label": "後ろを高く",
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        5
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/nana-hinankoodoo-back-high.wav"
+    }
+  ]
+}

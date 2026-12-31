@@ -1,0 +1,116 @@
+{
+  "word": "ひなんこうどう",
+  "engineVersion": "0.26.2",
+  "credit": "VOICEVOX:春歌ナナ",
+  "baseDuration": 1.1306666666666667,
+  "baseMeasuredMoraF0Hz": [
+    346.5247718263275,
+    363.6999808951041,
+    374.4327666496796,
+    370.43929918253184,
+    375.322477084805,
+    376.29753917609463,
+    375.6245757391035
+  ],
+  "queryPitchIsNotHz": true,
+  "timingCheck": {
+    "predictedSeconds": 1.1306666666666667,
+    "wavSeconds": 1.1306666666666667,
+    "differenceSeconds": 0,
+    "verifiedTotalDuration": true,
+    "humanPhoneticBoundaryReview": false
+  },
+  "cases": [
+    {
+      "id": "flat",
+      "label": "平ら",
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/nana-hinankoodoo-flat.wav",
+      "elapsedMs": 11.973600000000033,
+      "durationSeconds": 1.1306666666666667,
+      "sampleCount": 27136,
+      "measuredMoraF0Hz": [
+        383.186354786586,
+        186.47418425235293,
+        375.8340012378068,
+        376.7097454120826,
+        379.73746021489865,
+        378.75840797658276,
+        375.3612680338686
+      ],
+      "voicedFrameCount": 59,
+      "voicedSemitoneDeviationRms": 6.05705057918509,
+      "peak": 0.3745635747909546,
+      "maxAdjacentStep": 0.28013627976179123
+    },
+    {
+      "id": "front-high",
+      "label": "前を高く",
+      "values": [
+        5,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/nana-hinankoodoo-front-high.wav",
+      "elapsedMs": 8.864199999999983,
+      "durationSeconds": 1.1306666666666667,
+      "sampleCount": 27136,
+      "measuredMoraF0Hz": [
+        250.00454819127233,
+        471.70096936711036,
+        389.59475641880465,
+        376.7097454120826,
+        379.73746021489865,
+        378.75840797658276,
+        375.3612680338686
+      ],
+      "voicedFrameCount": 51,
+      "voicedSemitoneDeviationRms": 4.242435080349297,
+      "peak": 0.37129154801368713,
+      "maxAdjacentStep": 0.27741462364792824
+    },
+    {
+      "id": "back-high",
+      "label": "後ろを高く",
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        5
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/nana-hinankoodoo-back-high.wav",
+      "elapsedMs": 9.055900000000065,
+      "durationSeconds": 1.1306666666666667,
+      "sampleCount": 27136,
+      "measuredMoraF0Hz": [
+        383.186354786586,
+        186.47418425235293,
+        375.8340012378068,
+        376.7097454120826,
+        379.55820487353475,
+        473.1525606072454,
+        null
+      ],
+      "voicedFrameCount": 47,
+      "voicedSemitoneDeviationRms": 6.296991920213612,
+      "peak": 0.3745635747909546,
+      "maxAdjacentStep": 0.28013627976179123
+    }
+  ],
+  "listeningReview": "not-yet-human-reviewed"
+}

@@ -1,0 +1,97 @@
+{
+  "original": {
+    "accent_phrases": [
+      {
+        "moras": [
+          {
+            "text": "カ",
+            "consonant": "k",
+            "consonant_length": 0.08586753159761429,
+            "vowel": "a",
+            "vowel_length": 0.06658486276865005,
+            "pitch": 5.866297245025635
+          },
+          {
+            "text": "ラ",
+            "consonant": "r",
+            "consonant_length": 0.03065856546163559,
+            "vowel": "a",
+            "vowel_length": 0.10004039853811264,
+            "pitch": 6.025097370147705
+          },
+          {
+            "text": "ダ",
+            "consonant": "d",
+            "consonant_length": 0.04511631280183792,
+            "vowel": "a",
+            "vowel_length": 0.18943321704864502,
+            "pitch": 5.753305435180664
+          }
+        ],
+        "accent": 2,
+        "pause_mora": null,
+        "is_interrogative": false
+      }
+    ],
+    "speedScale": 1,
+    "pitchScale": 0,
+    "intonationScale": 1,
+    "volumeScale": 1,
+    "prePhonemeLength": 0.1,
+    "postPhonemeLength": 0.1,
+    "pauseLength": null,
+    "pauseLengthScale": 1,
+    "outputSamplingRate": 24000,
+    "outputStereo": false,
+    "kana": "カラ'ダ"
+  },
+  "used": {
+    "accent_phrases": [
+      {
+        "moras": [
+          {
+            "text": "カ",
+            "consonant": "k",
+            "consonant_length": 0.08586753159761429,
+            "vowel": "a",
+            "vowel_length": 0.06658486276865005,
+            "pitch": 5.866297245025635
+          },
+          {
+            "text": "ラ",
+            "consonant": "r",
+            "consonant_length": 0.03065856546163559,
+            "vowel": "a",
+            "vowel_length": 0.10004039853811264,
+            "pitch": 6.025097370147705
+          },
+          {
+            "text": "ダ",
+            "consonant": "d",
+            "consonant_length": 0.04511631280183792,
+            "vowel": "a",
+            "vowel_length": 0.18943321704864502,
+            "pitch": 5.753305435180664
+          }
+        ],
+        "accent": 2,
+        "pause_mora": null,
+        "is_interrogative": false
+      }
+    ],
+    "speedScale": 1,
+    "pitchScale": 0,
+    "intonationScale": 0,
+    "volumeScale": 1,
+    "prePhonemeLength": 0.1,
+    "postPhonemeLength": 0.1,
+    "pauseLength": null,
+    "pauseLengthScale": 1,
+    "outputSamplingRate": 24000,
+    "outputStereo": false,
+    "kana": "カラ'ダ"
+  },
+  "engineVersion": "0.26.2",
+  "speaker": 54,
+  "credit": "VOICEVOX:春歌ナナ"
+}

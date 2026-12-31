@@ -1,0 +1,123 @@
+{
+  "word": "けいはつかつどう",
+  "engineVersion": "0.26.2",
+  "credit": "VOICEVOX:春歌ナナ",
+  "baseDuration": 1.248,
+  "baseMeasuredMoraF0Hz": [
+    359.3408776934988,
+    386.5816462374692,
+    391.6582856402317,
+    null,
+    378.18198963095887,
+    402.2700349761062,
+    389.31614260503767,
+    398.9323777006073
+  ],
+  "queryPitchIsNotHz": true,
+  "timingCheck": {
+    "predictedSeconds": 1.248,
+    "wavSeconds": 1.248,
+    "differenceSeconds": 0,
+    "verifiedTotalDuration": true,
+    "humanPhoneticBoundaryReview": false
+  },
+  "cases": [
+    {
+      "id": "flat",
+      "label": "平ら",
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/nana-keihatsukatsudou-flat.wav",
+      "elapsedMs": 12.022699999999986,
+      "durationSeconds": 1.248,
+      "sampleCount": 29952,
+      "measuredMoraF0Hz": [
+        385.13055429160346,
+        388.9934094030221,
+        386.3007413899039,
+        null,
+        386.52210511042546,
+        388.97257211344356,
+        195.4189588374758,
+        388.1914895149705
+      ],
+      "voicedFrameCount": 59,
+      "voicedSemitoneDeviationRms": 7.034822317245634,
+      "peak": 0.345703125,
+      "maxAdjacentStep": 0.26471400260925293
+    },
+    {
+      "id": "front-high",
+      "label": "前を高く",
+      "values": [
+        5,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/nana-keihatsukatsudou-front-high.wav",
+      "elapsedMs": 8.45150000000001,
+      "durationSeconds": 1.248,
+      "sampleCount": 29952,
+      "measuredMoraF0Hz": [
+        258.5562203493975,
+        243.5083080426357,
+        403.4645480750886,
+        null,
+        386.52210511042546,
+        388.97257211344356,
+        195.4189588374758,
+        388.1914895149705
+      ],
+      "voicedFrameCount": 50,
+      "voicedSemitoneDeviationRms": 6.832398606260547,
+      "peak": 0.306427001953125,
+      "maxAdjacentStep": 0.26471400260925293
+    },
+    {
+      "id": "back-high",
+      "label": "後ろを高く",
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        5
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/nana-keihatsukatsudou-back-high.wav",
+      "elapsedMs": 6.628500000000031,
+      "durationSeconds": 1.248,
+      "sampleCount": 29952,
+      "measuredMoraF0Hz": [
+        385.13055429160346,
+        388.9934094030221,
+        386.3007413899039,
+        null,
+        386.52210511042546,
+        388.972140417832,
+        249.16471160550816,
+        255.98807927443775
+      ],
+      "voicedFrameCount": 54,
+      "voicedSemitoneDeviationRms": 7.073110489569636,
+      "peak": 0.345703125,
+      "maxAdjacentStep": 0.26471400260925293
+    }
+  ],
+  "listeningReview": "not-yet-human-reviewed"
+}

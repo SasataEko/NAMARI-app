@@ -5,4 +5,4 @@ test('library reads share requests but return separate editable drafts; save inv
  try{const [a,b]=await Promise.all([readLibrary(),readLibrary()]);assert.equal(reads,1);a.glyphs[0].kana='changed';assert.equal(b.glyphs[0].kana,'く');assert.equal((await readLibrary()).glyphs[0].kana,'く');await writeLibrary({});assert.equal((await readLibrary()).revision,2);}finally{globalThis.fetch=original;}
 });
 import {titleCover} from '../src/titleCover.js';
-test('lossless WebP title art retains PNG fallback and eight animated layer wrappers',()=>{const html=titleCover();assert.equal((html.match(/type="image\/webp"/g)||[]).length,9);assert.equal((html.match(/<picture class="title-layer/g)||[]).length,8);assert.equal((html.match(/\.png/g)||[]).length,9);assert.ok(html.includes('style="--layer:10"'));});
+test('lossless WebP title art retains PNG fallback and eight animated layer wrappers',()=>{const html=titleCover();assert.equal((html.match(/type="image\/webp"/g)||[]).length,9);assert.equal((html.match(/<picture class="title-layer/g)||[]).length,8);assert.equal((html.match(/\.png/g)||[]).length,11);assert.ok(html.includes('style="--layer:10"'));});

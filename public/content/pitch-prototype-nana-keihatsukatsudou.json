@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "id": "pitch-prototype-nana-keihatsukatsudou",
+  "word": "けいはつかつどう",
+  "audioPath": "uploads/audio/615dc71a-ac4e-4612-97e8-9a6f360dcd7f.wav",
+  "recordingId": "56e4affb-53fe-424b-bdd6-8f221c9e6766",
+  "targetGender": "male",
+  "targetGenderStatus": "user-confirmed",
+  "sourceAudioPath": "assets/audio/voicevox-accent-lab/nana-keihatsukatsudou-base.wav",
+  "sourceTimingPath": "assets/audio/voicevox-accent-lab/nana-keihatsukatsudou-timing.json",
+  "sourceStatus": "voicevox-flat-word-static",
+  "playbackMethod": "psola-static",
+  "credit": "VOICEVOX:春歌ナナ",
+  "voicevoxSpeaker": 54,
+  "analysisStatus": "browser-estimate-unverified",
+  "segmentationStatus": "equal-duration-placeholder-not-praat",
+  "targetTimingMethod": "equal-duration-placeholder",
+  "moras": [
+    {
+      "label": "け",
+      "start": 0.096,
+      "end": 0.256,
+      "f0Hz": null
+    },
+    {
+      "label": "い",
+      "start": 0.256,
+      "end": 0.32,
+      "f0Hz": null
+    },
+    {
+      "label": "は",
+      "start": 0.32,
+      "end": 0.4693333333333333,
+      "f0Hz": null
+    },
+    {
+      "label": "つ",
+      "start": 0.4693333333333333,
+      "end": 0.5866666666666667,
+      "f0Hz": null
+    },
+    {
+      "label": "か",
+      "start": 0.5866666666666667,
+      "end": 0.7146666666666667,
+      "f0Hz": null
+    },
+    {
+      "label": "つ",
+      "start": 0.7146666666666667,
+      "end": 0.8426666666666667,
+      "f0Hz": null
+    },
+    {
+      "label": "ど",
+      "start": 0.8426666666666667,
+      "end": 0.9813333333333333,
+      "f0Hz": null
+    },
+    {
+      "label": "う",
+      "start": 0.9813333333333333,
+      "end": 1.152,
+      "f0Hz": null
+    }
+  ],
+  "unreliableIntervals": [],
+  "analysis": {
+    "floorHz": 75,
+    "ceilingHz": 500,
+    "confidence": 0.68
+  },
+  "scoring": {
+    "toleranceSemitones": 0.5,
+    "errorScaleSemitones": 5,
+    "directionThreshold": 0.75,
+    "relationWeight": 0.6,
+    "directionWeight": 0.2,
+    "amplitudeWeight": 0.2
+  },
+  "presets": [
+    {
+      "id": "flat",
+      "label": "平ら",
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/nana-keihatsukatsudou-flat.wav"
+    },
+    {
+      "id": "front-high",
+      "label": "前を高く",
+      "values": [
+        5,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/nana-keihatsukatsudou-front-high.wav"
+    },
+    {
+      "id": "back-high",
+      "label": "後ろを高く",
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        5
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/nana-keihatsukatsudou-back-high.wav"
+    }
+  ]
+}

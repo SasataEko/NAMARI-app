@@ -1,0 +1,102 @@
+{
+  "word": "とおりみち",
+  "engineVersion": "0.26.2",
+  "credit": "VOICEVOX:春歌ナナ",
+  "baseDuration": 1.0026666666666666,
+  "baseMeasuredMoraF0Hz": [
+    342.57317639098545,
+    360.51873768465254,
+    364.02198652793163,
+    376.25801199120696,
+    378.18973964996206
+  ],
+  "queryPitchIsNotHz": true,
+  "timingCheck": {
+    "predictedSeconds": 1.0026666666666666,
+    "wavSeconds": 1.0026666666666666,
+    "differenceSeconds": 0,
+    "verifiedTotalDuration": true,
+    "humanPhoneticBoundaryReview": false
+  },
+  "cases": [
+    {
+      "id": "flat",
+      "label": "平ら",
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/nana-toorimichi-flat.wav",
+      "elapsedMs": 11.228600000000029,
+      "durationSeconds": 1.0026666666666666,
+      "sampleCount": 24064,
+      "measuredMoraF0Hz": [
+        364.1466054901497,
+        363.22401726241367,
+        363.6060085544116,
+        363.525615833253,
+        363.55581335949853
+      ],
+      "voicedFrameCount": 58,
+      "voicedSemitoneDeviationRms": 0.022745437601140665,
+      "peak": 0.15136896073818207,
+      "maxAdjacentStep": 0.15747728943824768
+    },
+    {
+      "id": "front-high",
+      "label": "前を高く",
+      "values": [
+        5,
+        4,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/nana-toorimichi-front-high.wav",
+      "elapsedMs": 7.751700000000028,
+      "durationSeconds": 1.0026666666666666,
+      "sampleCount": 24064,
+      "measuredMoraF0Hz": [
+        470.05100268814897,
+        447.3117817699028,
+        365.2844751174623,
+        363.4126679571064,
+        363.55581335949853
+      ],
+      "voicedFrameCount": 57,
+      "voicedSemitoneDeviationRms": 3.0575766552285315,
+      "peak": 0.15136896073818207,
+      "maxAdjacentStep": 0.15747728943824768
+    },
+    {
+      "id": "back-high",
+      "label": "後ろを高く",
+      "values": [
+        0,
+        0,
+        0,
+        4,
+        5
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/nana-toorimichi-back-high.wav",
+      "elapsedMs": 6.260899999999992,
+      "durationSeconds": 1.0026666666666666,
+      "sampleCount": 24064,
+      "measuredMoraF0Hz": [
+        364.1466054901497,
+        363.22401726241367,
+        363.74565728743926,
+        417.6412865510698,
+        242.34454826396575
+      ],
+      "voicedFrameCount": 51,
+      "voicedSemitoneDeviationRms": 3.2664055306947444,
+      "peak": 0.11267782002687454,
+      "maxAdjacentStep": 0.12585517391562462
+    }
+  ],
+  "listeningReview": "not-yet-human-reviewed"
+}

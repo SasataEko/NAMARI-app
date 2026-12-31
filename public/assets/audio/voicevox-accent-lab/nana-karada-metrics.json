@@ -1,0 +1,88 @@
+{
+  "word": "からだ",
+  "engineVersion": "0.26.2",
+  "credit": "VOICEVOX:春歌ナナ",
+  "baseDuration": 0.704,
+  "baseMeasuredMoraF0Hz": [
+    337.28892037396,
+    364.97656289203843,
+    380.25282207844157
+  ],
+  "queryPitchIsNotHz": true,
+  "timingCheck": {
+    "predictedSeconds": 0.704,
+    "wavSeconds": 0.704,
+    "differenceSeconds": 0,
+    "verifiedTotalDuration": true,
+    "humanPhoneticBoundaryReview": false
+  },
+  "cases": [
+    {
+      "id": "flat",
+      "label": "平ら",
+      "values": [
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/nana-karada-flat.wav",
+      "elapsedMs": 7.1001999999999725,
+      "durationSeconds": 0.704,
+      "sampleCount": 16896,
+      "measuredMoraF0Hz": [
+        364.03846140511035,
+        363.9123783326531,
+        364.10663720904404
+      ],
+      "voicedFrameCount": 30,
+      "voicedSemitoneDeviationRms": 0.03423185041794652,
+      "peak": 0.4984487295150757,
+      "maxAdjacentStep": 0.4251231923699379
+    },
+    {
+      "id": "front-high",
+      "label": "前を高く",
+      "values": [
+        5,
+        4,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/nana-karada-front-high.wav",
+      "elapsedMs": 3.745200000000068,
+      "durationSeconds": 0.704,
+      "sampleCount": 16896,
+      "measuredMoraF0Hz": [
+        243.09298352285342,
+        471.69355564515257,
+        null
+      ],
+      "voicedFrameCount": 13,
+      "voicedSemitoneDeviationRms": 7.0981007580697,
+      "peak": 0.46160662174224854,
+      "maxAdjacentStep": 0.39717577397823334
+    },
+    {
+      "id": "back-high",
+      "label": "後ろを高く",
+      "values": [
+        0,
+        4,
+        5
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/nana-karada-back-high.wav",
+      "elapsedMs": 1.6394999999999982,
+      "durationSeconds": 0.704,
+      "sampleCount": 16896,
+      "measuredMoraF0Hz": [
+        364.26275576429754,
+        null,
+        242.33851234677113
+      ],
+      "voicedFrameCount": 15,
+      "voicedSemitoneDeviationRms": 4.172632509411147,
+      "peak": 0.35080111026763916,
+      "maxAdjacentStep": 0.3228907883167267
+    }
+  ],
+  "listeningReview": "not-yet-human-reviewed"
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "asset": "assets/title/outline-ra-rn.svg",
+    "source": "assets/namari/pattern-RN/RNA.svg"
+  },
+  {
+    "asset": "assets/title/outline-ra-wide.svg",
+    "source": "assets/namari/pattern-A/ra-NM1.svg"
+  },
+  {
+    "asset": "assets/title/outline-ne-rn.svg",
+    "source": "assets/namari/pattern-RN/RNE.svg"
+  },
+  {
+    "asset": "assets/title/outline-fu-round.svg",
+    "source": "assets/namari/pattern-U/fu-NM.svg"
+  },
+  {
+    "asset": "assets/title/outline-ka-wide.svg",
+    "source": "assets/namari/pattern-A/ka-NM1.svg"
+  }
+]

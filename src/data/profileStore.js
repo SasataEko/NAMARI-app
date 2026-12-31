@@ -20,7 +20,7 @@ export function saveProfile(profileId, data) {
 
 export function normalizeSettings(value={}){
  const volume=v=>typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(1,v)):1;
- return {sfx:value.sfx!==false,glyphMotion:value.glyphMotion!==false,recordingVolume:volume(value.recordingVolume),sfxVolume:volume(value.sfxVolume)};
+ return {sfx:value.sfx!==false,glyphMotion:value.glyphMotion!==false,recordingVolume:volume(value.recordingVolume),sfxVolume:volume(value.sfxVolume),reproductionVolume:typeof value.reproductionVolume==='number'&&Number.isFinite(value.reproductionVolume)?Math.max(0,Math.min(2,value.reproductionVolume/(value.reproductionVolumeMode==='target-matched-v1'?1:1.5))):1,reproductionVolumeMode:'target-matched-v1'};
 }
 export function loadSettings(){try{return normalizeSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}')||{});}catch{return normalizeSettings();}}
 export function saveSettings(settings){

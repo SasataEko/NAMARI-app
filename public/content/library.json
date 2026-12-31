@@ -1,5 +1,5 @@
 {
-  "revision": 102,
+  "revision": 103,
   "groups": [
     {
       "id": "existing-ku",
@@ -2224,7 +2224,7 @@
       "updatedAt": "2026-11-29T08:19:04.671Z"
     }
   ],
-  "updatedAt": "2026-12-25T16:24:26.259Z",
+  "updatedAt": "2026-12-26T07:36:28.241297Z",
   "archivedLevels": [
     {
       "id": "experiment-be-pe",
@@ -2480,9 +2480,9 @@
       ],
       "pitchReproduction": {
         "schemaVersion": 1,
-        "configPath": "content/pitch-prototype-ritsu-kusuri.json",
+        "configPath": "content/pitch-prototype-nana-kusuri.json",
         "referenceSemitones": [
-          -1.25,
+          -1.5,
           8.5,
           -7.5
         ],
@@ -2495,6 +2495,16 @@
           "relationWeight": 0.6,
           "directionWeight": 0.2,
           "amplitudeWeight": 0.2
+        },
+        "halfStepMigration": {
+          "previousReferenceSemitones": [
+            -1.25,
+            8.5,
+            -7.5
+          ],
+          "rangeOffsetSemitones": 0,
+          "stepSemitones": 0.5,
+          "migratedAt": "2026-12-26T07:36:28.241297Z"
         }
       },
       "targetIndexes": [],
@@ -2517,7 +2527,7 @@
       "audioName": "12号くすり.wav",
       "recordingId": "8655c73f-0913-4376-980d-98a064fe9079",
       "createdAt": "2026-11-19T03:03:47.467Z",
-      "updatedAt": "2026-12-25T16:20:43.391Z",
+      "updatedAt": "2026-12-26T07:36:28.241297Z",
       "source": "project-author"
     },
     {
@@ -2699,13 +2709,13 @@
       ],
       "pitchReproduction": {
         "schemaVersion": 1,
-        "configPath": "content/pitch-prototype-ritsu-kinmedaru.json",
+        "configPath": "content/pitch-prototype-nana-kinmedaru.json",
         "referenceSemitones": [
-          1.25,
-          3,
-          3,
-          3,
-          -3
+          1.5,
+          3.0,
+          3.0,
+          3.0,
+          -3.0
         ],
         "answerStatus": "reviewed",
         "referenceOrigin": "researcher-authored",
@@ -2716,6 +2726,18 @@
           "relationWeight": 0.6,
           "directionWeight": 0.2,
           "amplitudeWeight": 0.2
+        },
+        "halfStepMigration": {
+          "previousReferenceSemitones": [
+            1.25,
+            3,
+            3,
+            3,
+            -3
+          ],
+          "rangeOffsetSemitones": 0,
+          "stepSemitones": 0.5,
+          "migratedAt": "2026-12-26T07:36:28.241297Z"
         }
       },
       "targetIndexes": [],
@@ -2744,7 +2766,7 @@
       "audioName": "９号金メダル.wav",
       "recordingId": "f6536080-ac3b-4965-9748-e6d591ee6250",
       "createdAt": "2026-11-19T02:54:18.636Z",
-      "updatedAt": "2026-12-25T16:18:59.000Z",
+      "updatedAt": "2026-12-26T07:36:28.241297Z",
       "source": "project-author"
     },
     {
@@ -2880,11 +2902,11 @@
       ],
       "pitchReproduction": {
         "schemaVersion": 1,
-        "configPath": "content/pitch-prototype-ritsu-toorimichi.json",
+        "configPath": "content/pitch-prototype-nana-toorimichi.json",
         "referenceSemitones": [
-          6,
+          6.0,
           6.5,
-          -1.25,
+          -1.5,
           -9.5,
           -9.5
         ],
@@ -2897,6 +2919,18 @@
           "relationWeight": 0.6,
           "directionWeight": 0.2,
           "amplitudeWeight": 0.2
+        },
+        "halfStepMigration": {
+          "previousReferenceSemitones": [
+            6,
+            6.5,
+            -1.25,
+            -9.5,
+            -9.5
+          ],
+          "rangeOffsetSemitones": 0.0,
+          "stepSemitones": 0.5,
+          "migratedAt": "2026-12-26T07:36:28.241297Z"
         }
       },
       "targetIndexes": [],
@@ -2925,7 +2959,7 @@
       "audioName": "15号　通り道.wav",
       "recordingId": "83781f7b-313c-4c51-9b4d-2859f5a3d667",
       "createdAt": "2026-11-19T02:55:14.124Z",
-      "updatedAt": "2026-12-25T16:23:39.389Z",
+      "updatedAt": "2026-12-26T07:36:28.241297Z",
       "source": "project-author"
     },
     {
@@ -3007,15 +3041,15 @@
       ],
       "pitchReproduction": {
         "schemaVersion": 1,
-        "configPath": "content/pitch-prototype-ritsu-hinankoodoo.json",
+        "configPath": "content/pitch-prototype-nana-hinankoodoo.json",
         "referenceSemitones": [
-          3,
-          -2.25,
+          3.0,
+          -2.5,
           -5.5,
-          4.25,
-          4,
-          -7.25,
-          -8
+          4.5,
+          4.0,
+          -7.5,
+          -8.0
         ],
         "answerStatus": "reviewed",
         "referenceOrigin": "researcher-authored",
@@ -3026,6 +3060,20 @@
           "relationWeight": 0.6,
           "directionWeight": 0.2,
           "amplitudeWeight": 0.2
+        },
+        "halfStepMigration": {
+          "previousReferenceSemitones": [
+            3,
+            -2.25,
+            -5.5,
+            4.25,
+            4,
+            -7.25,
+            -8
+          ],
+          "rangeOffsetSemitones": 0,
+          "stepSemitones": 0.5,
+          "migratedAt": "2026-12-26T07:36:28.241297Z"
         }
       },
       "targetIndexes": [],
@@ -3058,7 +3106,7 @@
       "audio": "uploads/audio/5694365e-7b8e-4e6d-a772-e35d1d033137.wav",
       "recordingId": "c80dbef5-61bb-4924-9371-ebe469c23fcc",
       "createdAt": "2026-11-28T15:35:04.871Z",
-      "updatedAt": "2026-12-25T16:24:26.229Z",
+      "updatedAt": "2026-12-26T07:36:28.241297Z",
       "source": "project-author"
     },
     {
@@ -3088,7 +3136,7 @@
       ],
       "pitchReproduction": {
         "schemaVersion": 1,
-        "configPath": "content/pitch-prototype-kurono-keihatsukatsudou.json",
+        "configPath": "content/pitch-prototype-nana-keihatsukatsudou.json",
         "referenceSemitones": [
           -3,
           3,
@@ -3163,11 +3211,11 @@
       ],
       "pitchReproduction": {
         "schemaVersion": 1,
-        "configPath": "content/pitch-prototype-ritsu-karada.json",
+        "configPath": "content/pitch-prototype-nana-karada.json",
         "referenceSemitones": [
-          10.75,
-          0.75,
-          -4.5
+          9.5,
+          -0.5,
+          -6.0
         ],
         "answerStatus": "reviewed",
         "referenceOrigin": "researcher-authored",
@@ -3178,6 +3226,16 @@
           "relationWeight": 0.6,
           "directionWeight": 0.2,
           "amplitudeWeight": 0.2
+        },
+        "halfStepMigration": {
+          "previousReferenceSemitones": [
+            10.75,
+            0.75,
+            -4.5
+          ],
+          "rangeOffsetSemitones": -1.25,
+          "stepSemitones": 0.5,
+          "migratedAt": "2026-12-26T07:36:28.241297Z"
         }
       },
       "targetIndexes": [],
@@ -3198,7 +3256,7 @@
       "audio": "assets/audio/tutorial-karada.wav",
       "recordingId": "tutorial-karada-recording-v1",
       "tutorial": true,
-      "updatedAt": "2026-12-25T16:20:10.105Z",
+      "updatedAt": "2026-12-26T07:36:28.241297Z",
       "createdAt": "2026-12-25T16:20:10.105Z",
       "source": "project-author"
     }

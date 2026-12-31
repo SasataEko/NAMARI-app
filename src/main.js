@@ -65,6 +65,7 @@ import { listDiyQuestions, saveDiyQuestion, deleteDiyQuestion, restoreDiyQuestio
 import { loadProfiles, loadSettings, profiles, saveProfile, saveSettings } from './data/profileStore.js';
 
 import './titleCover.css';
+import './displayFrame.css';
 
 const app = document.querySelector('#app');
 installLocalization();
@@ -424,7 +425,7 @@ function renderCollection() {
 }
 function renderSettings() {
   app.innerHTML = `<main class="page-shell settings-page">${profileHeader()}${titleReturn()}<section class="page-heading"><p class="eyebrow">PREFERENCES</p><h1>設定</h1><p>音と字形の動きを調整できます。</p></section>${playbackSettingsHTML(settings)}<section class="settings-profile"><div><p class="eyebrow">CURRENT LEARNING SLOT</p><h2>学習プロフィール</h2><p>進捗はプロフィールごとに別々に保存されます。</p></div><button class="profile-switch" data-action="profiles">${activeProfile.initial}　${activeProfile.name}　↗</button></section>${clearSaveButtonHTML()}<p class="settings-footnote">設定はこの端末に保存されます（端末間の同期なし）。</p>${bottomNav('settings')}</main>`;
-   const legacy=document.createElement('button');legacy.className='outline-button';legacy.textContent='旧版アクセントを体験';legacy.onclick=()=>navigate('legacyAccent');app.querySelector('.settings-footnote').before(legacy);const credit=document.createElement('p');credit.className='voicevox-credits';credit.setAttribute('data-i18n-preserve','');credit.textContent='音声：VOICEVOX:波音リツ・玄野武宏';app.querySelector('.settings-footnote').before(credit);
+   const legacy=document.createElement('button');legacy.className='outline-button';legacy.textContent='旧版アクセントを体験';legacy.onclick=()=>navigate('legacyAccent');app.querySelector('.settings-footnote').before(legacy);const credit=document.createElement('p');credit.className='voicevox-credits';credit.setAttribute('data-i18n-preserve','');credit.textContent='音声：VOICEVOX:春歌ナナ';app.querySelector('.settings-footnote').before(credit);
    mountDeliverySettings(app.querySelector('main'));bindNav('settings');
   bindPlaybackSettings(app,settings);
   bindClearSave(app,()=>{profileRecords=loadProfiles();profileData=readProfile(activeProfileId);modeOneCurrentId=null;activeTutorial=null;moraFinished=false;navigate('home');showToast('セーブデータを消しました。');});

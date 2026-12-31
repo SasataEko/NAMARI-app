@@ -1,0 +1,102 @@
+{
+  "word": "きんめだる",
+  "engineVersion": "0.26.2",
+  "credit": "VOICEVOX:春歌ナナ",
+  "baseDuration": 0.8853333333333333,
+  "baseMeasuredMoraF0Hz": [
+    329.51538556033375,
+    348.5064137459791,
+    338.4599664089026,
+    347.3718139751671,
+    363.42808560053646
+  ],
+  "queryPitchIsNotHz": true,
+  "timingCheck": {
+    "predictedSeconds": 0.8853333333333333,
+    "wavSeconds": 0.8853333333333333,
+    "differenceSeconds": 0,
+    "verifiedTotalDuration": true,
+    "humanPhoneticBoundaryReview": false
+  },
+  "cases": [
+    {
+      "id": "flat",
+      "label": "平ら",
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/nana-kinmedaru-flat.wav",
+      "elapsedMs": 8.717200000000048,
+      "durationSeconds": 0.8853333333333333,
+      "sampleCount": 21248,
+      "measuredMoraF0Hz": [
+        347.98883452710527,
+        347.5772780548344,
+        347.5153083660472,
+        347.86748058218535,
+        348.7610834857392
+      ],
+      "voicedFrameCount": 52,
+      "voicedSemitoneDeviationRms": 0.041965575163984734,
+      "peak": 0.4130859375,
+      "maxAdjacentStep": 0.3355102613568306
+    },
+    {
+      "id": "front-high",
+      "label": "前を高く",
+      "values": [
+        5,
+        4,
+        0,
+        0,
+        0
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/nana-kinmedaru-front-high.wav",
+      "elapsedMs": 2.508600000000115,
+      "durationSeconds": 0.8853333333333333,
+      "sampleCount": 21248,
+      "measuredMoraF0Hz": [
+        451.0048359670403,
+        439.2253849634594,
+        396.9394881858739,
+        347.86748058218535,
+        348.7610834857392
+      ],
+      "voicedFrameCount": 42,
+      "voicedSemitoneDeviationRms": 3.770053963872652,
+      "peak": 0.4130859375,
+      "maxAdjacentStep": 0.3355102613568306
+    },
+    {
+      "id": "back-high",
+      "label": "後ろを高く",
+      "values": [
+        0,
+        0,
+        0,
+        4,
+        5
+      ],
+      "audioPath": "assets/audio/voicevox-accent-lab/nana-kinmedaru-back-high.wav",
+      "elapsedMs": 2.902799999999843,
+      "durationSeconds": 0.8853333333333333,
+      "sampleCount": 21248,
+      "measuredMoraF0Hz": [
+        347.98883452710527,
+        347.5772780548344,
+        347.68031693527064,
+        null,
+        228.6672849035586
+      ],
+      "voicedFrameCount": 33,
+      "voicedSemitoneDeviationRms": 2.188255324585584,
+      "peak": 0.21169844269752502,
+      "maxAdjacentStep": 0.19533545151352882
+    }
+  ],
+  "listeningReview": "not-yet-human-reviewed"
+}

@@ -1,0 +1,3 @@
+import {assetUrl} from './data/projectLibrary.js';
+export function pitchAudioIcon(button){const image=document.createElement('img');image.src=assetUrl('assets/ui/audio-play.png');image.alt='';button.replaceChildren(image);return button;}
+export function pitchBirdIcon(button){const art=document.createElement('span');art.className='pitch-bird-art';art.setAttribute('aria-hidden','true');for(const part of ['tail','body','atama','hand','mouth','feather1','feather2','eye1']){const image=document.createElement('img');image.src=assetUrl('assets/kotori/kotori-'+part+'.svg');image.alt='';image.draggable=false;image.className='kotori-part kotori-'+part;art.append(image);}button.replaceChildren(art);return button;}

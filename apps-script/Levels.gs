@@ -522,7 +522,7 @@ var MODE1_MANIFEST = [
   {
     "levelId": "tutorial-karada",
     "recordingId": "tutorial-karada-recording-v1",
-    "levelVersion": "92ce864ef126db3e",
+    "levelVersion": "552024f0368049be",
     "definition": {
       "scoring": "none",
       "interactionVersion": "accent-reproduction-v1",
@@ -539,11 +539,11 @@ var MODE1_MANIFEST = [
       ],
       "pitchReproduction": {
         "schemaVersion": 1,
-        "configPath": "content/pitch-prototype-ritsu-karada.json",
+        "configPath": "content/pitch-prototype-nana-karada.json",
         "referenceSemitones": [
-          10.75,
-          0.75,
-          -4.5
+          9.5,
+          -0.5,
+          -6
         ],
         "answerStatus": "reviewed",
         "referenceOrigin": "researcher-authored",
@@ -554,6 +554,16 @@ var MODE1_MANIFEST = [
           "relationWeight": 0.6,
           "directionWeight": 0.2,
           "amplitudeWeight": 0.2
+        },
+        "halfStepMigration": {
+          "previousReferenceSemitones": [
+            10.75,
+            0.75,
+            -4.5
+          ],
+          "rangeOffsetSemitones": -1.25,
+          "stepSemitones": 0.5,
+          "migratedAt": "2026-12-26T07:36:28.241297Z"
         }
       }
     }
@@ -697,7 +707,7 @@ var MODE1_MANIFEST = [
   {
     "levelId": "c7c1772c-815a-43aa-8d70-4ffb0a67719e",
     "recordingId": "8655c73f-0913-4376-980d-98a064fe9079",
-    "levelVersion": "087d8e2e790c5682",
+    "levelVersion": "84cb1bea732c25e0",
     "definition": {
       "scoring": "none",
       "interactionVersion": "accent-reproduction-v1",
@@ -714,9 +724,9 @@ var MODE1_MANIFEST = [
       ],
       "pitchReproduction": {
         "schemaVersion": 1,
-        "configPath": "content/pitch-prototype-ritsu-kusuri.json",
+        "configPath": "content/pitch-prototype-nana-kusuri.json",
         "referenceSemitones": [
-          -1.25,
+          -1.5,
           8.5,
           -7.5
         ],
@@ -729,6 +739,16 @@ var MODE1_MANIFEST = [
           "relationWeight": 0.6,
           "directionWeight": 0.2,
           "amplitudeWeight": 0.2
+        },
+        "halfStepMigration": {
+          "previousReferenceSemitones": [
+            -1.25,
+            8.5,
+            -7.5
+          ],
+          "rangeOffsetSemitones": 0,
+          "stepSemitones": 0.5,
+          "migratedAt": "2026-12-26T07:36:28.241297Z"
         }
       }
     }
@@ -852,7 +872,7 @@ var MODE1_MANIFEST = [
   {
     "levelId": "3ed1e5ee-cf5a-457b-be09-f398937cb33f",
     "recordingId": "f6536080-ac3b-4965-9748-e6d591ee6250",
-    "levelVersion": "cfadcd5c7230e628",
+    "levelVersion": "9fdf41adcaeb253f",
     "definition": {
       "scoring": "none",
       "interactionVersion": "accent-reproduction-v1",
@@ -875,9 +895,9 @@ var MODE1_MANIFEST = [
       ],
       "pitchReproduction": {
         "schemaVersion": 1,
-        "configPath": "content/pitch-prototype-ritsu-kinmedaru.json",
+        "configPath": "content/pitch-prototype-nana-kinmedaru.json",
         "referenceSemitones": [
-          1.25,
+          1.5,
           3,
           3,
           3,
@@ -892,6 +912,18 @@ var MODE1_MANIFEST = [
           "relationWeight": 0.6,
           "directionWeight": 0.2,
           "amplitudeWeight": 0.2
+        },
+        "halfStepMigration": {
+          "previousReferenceSemitones": [
+            1.25,
+            3,
+            3,
+            3,
+            -3
+          ],
+          "rangeOffsetSemitones": 0,
+          "stepSemitones": 0.5,
+          "migratedAt": "2026-12-26T07:36:28.241297Z"
         }
       }
     }
@@ -979,7 +1011,7 @@ var MODE1_MANIFEST = [
   {
     "levelId": "ea472ee3-9db9-43e2-b787-d7fa42009799",
     "recordingId": "83781f7b-313c-4c51-9b4d-2859f5a3d667",
-    "levelVersion": "171625f7f178cced",
+    "levelVersion": "44c4439f70a443c9",
     "definition": {
       "scoring": "none",
       "interactionVersion": "accent-reproduction-v1",
@@ -1002,11 +1034,11 @@ var MODE1_MANIFEST = [
       ],
       "pitchReproduction": {
         "schemaVersion": 1,
-        "configPath": "content/pitch-prototype-ritsu-toorimichi.json",
+        "configPath": "content/pitch-prototype-nana-toorimichi.json",
         "referenceSemitones": [
           6,
           6.5,
-          -1.25,
+          -1.5,
           -9.5,
           -9.5
         ],
@@ -1019,6 +1051,18 @@ var MODE1_MANIFEST = [
           "relationWeight": 0.6,
           "directionWeight": 0.2,
           "amplitudeWeight": 0.2
+        },
+        "halfStepMigration": {
+          "previousReferenceSemitones": [
+            6,
+            6.5,
+            -1.25,
+            -9.5,
+            -9.5
+          ],
+          "rangeOffsetSemitones": 0,
+          "stepSemitones": 0.5,
+          "migratedAt": "2026-12-26T07:36:28.241297Z"
         }
       }
     }
@@ -1066,7 +1110,7 @@ var MODE1_MANIFEST = [
   {
     "levelId": "ff460681-8a51-46da-a189-1bf8f0a6fdb0",
     "recordingId": "c80dbef5-61bb-4924-9371-ebe469c23fcc",
-    "levelVersion": "3c25c394e02bb716",
+    "levelVersion": "92da3af7203f05de",
     "definition": {
       "scoring": "none",
       "interactionVersion": "accent-reproduction-v1",
@@ -1095,14 +1139,14 @@ var MODE1_MANIFEST = [
       ],
       "pitchReproduction": {
         "schemaVersion": 1,
-        "configPath": "content/pitch-prototype-ritsu-hinankoodoo.json",
+        "configPath": "content/pitch-prototype-nana-hinankoodoo.json",
         "referenceSemitones": [
           3,
-          -2.25,
+          -2.5,
           -5.5,
-          4.25,
+          4.5,
           4,
-          -7.25,
+          -7.5,
           -8
         ],
         "answerStatus": "reviewed",
@@ -1114,6 +1158,20 @@ var MODE1_MANIFEST = [
           "relationWeight": 0.6,
           "directionWeight": 0.2,
           "amplitudeWeight": 0.2
+        },
+        "halfStepMigration": {
+          "previousReferenceSemitones": [
+            3,
+            -2.25,
+            -5.5,
+            4.25,
+            4,
+            -7.25,
+            -8
+          ],
+          "rangeOffsetSemitones": 0,
+          "stepSemitones": 0.5,
+          "migratedAt": "2026-12-26T07:36:28.241297Z"
         }
       }
     }
@@ -1121,7 +1179,7 @@ var MODE1_MANIFEST = [
   {
     "levelId": "86eaa3b0-bf9b-42b9-8504-78fd1ea435fd",
     "recordingId": "56e4affb-53fe-424b-bdd6-8f221c9e6766",
-    "levelVersion": "56552f9a22824661",
+    "levelVersion": "2a2d904de9db7247",
     "definition": {
       "scoring": "none",
       "interactionVersion": "accent-reproduction-v1",
@@ -1153,7 +1211,7 @@ var MODE1_MANIFEST = [
       ],
       "pitchReproduction": {
         "schemaVersion": 1,
-        "configPath": "content/pitch-prototype-kurono-keihatsukatsudou.json",
+        "configPath": "content/pitch-prototype-nana-keihatsukatsudou.json",
         "referenceSemitones": [
           -3,
           3,

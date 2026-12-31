@@ -1,0 +1,143 @@
+{
+  "original": {
+    "accent_phrases": [
+      {
+        "moras": [
+          {
+            "text": "キ",
+            "consonant": "k",
+            "consonant_length": 0.08824115246534348,
+            "vowel": "i",
+            "vowel_length": 0.0971306785941124,
+            "pitch": 5.742276191711426
+          },
+          {
+            "text": "ン",
+            "consonant": null,
+            "consonant_length": null,
+            "vowel": "N",
+            "vowel_length": 0.04739517718553543,
+            "pitch": 5.8462629318237305
+          },
+          {
+            "text": "メ",
+            "consonant": "m",
+            "consonant_length": 0.059871457517147064,
+            "vowel": "e",
+            "vowel_length": 0.08584053069353104,
+            "pitch": 5.8668084144592285
+          }
+        ],
+        "accent": 3,
+        "pause_mora": null,
+        "is_interrogative": false
+      },
+      {
+        "moras": [
+          {
+            "text": "ダ",
+            "consonant": "d",
+            "consonant_length": 0.042675383388996124,
+            "vowel": "a",
+            "vowel_length": 0.09796006232500076,
+            "pitch": 5.80137300491333
+          },
+          {
+            "text": "ル",
+            "consonant": "r",
+            "consonant_length": 0.0359647274017334,
+            "vowel": "u",
+            "vowel_length": 0.14494144916534424,
+            "pitch": 5.839280128479004
+          }
+        ],
+        "accent": 2,
+        "pause_mora": null,
+        "is_interrogative": false
+      }
+    ],
+    "speedScale": 1,
+    "pitchScale": 0,
+    "intonationScale": 1,
+    "volumeScale": 1,
+    "prePhonemeLength": 0.1,
+    "postPhonemeLength": 0.1,
+    "pauseLength": null,
+    "pauseLengthScale": 1,
+    "outputSamplingRate": 24000,
+    "outputStereo": false,
+    "kana": "キンメ'/ダル'"
+  },
+  "used": {
+    "accent_phrases": [
+      {
+        "moras": [
+          {
+            "text": "キ",
+            "consonant": "k",
+            "consonant_length": 0.08824115246534348,
+            "vowel": "i",
+            "vowel_length": 0.0971306785941124,
+            "pitch": 5.742276191711426
+          },
+          {
+            "text": "ン",
+            "consonant": null,
+            "consonant_length": null,
+            "vowel": "N",
+            "vowel_length": 0.04739517718553543,
+            "pitch": 5.8462629318237305
+          },
+          {
+            "text": "メ",
+            "consonant": "m",
+            "consonant_length": 0.059871457517147064,
+            "vowel": "e",
+            "vowel_length": 0.08584053069353104,
+            "pitch": 5.8668084144592285
+          }
+        ],
+        "accent": 3,
+        "pause_mora": null,
+        "is_interrogative": false
+      },
+      {
+        "moras": [
+          {
+            "text": "ダ",
+            "consonant": "d",
+            "consonant_length": 0.042675383388996124,
+            "vowel": "a",
+            "vowel_length": 0.09796006232500076,
+            "pitch": 5.80137300491333
+          },
+          {
+            "text": "ル",
+            "consonant": "r",
+            "consonant_length": 0.0359647274017334,
+            "vowel": "u",
+            "vowel_length": 0.14494144916534424,
+            "pitch": 5.839280128479004
+          }
+        ],
+        "accent": 2,
+        "pause_mora": null,
+        "is_interrogative": false
+      }
+    ],
+    "speedScale": 1,
+    "pitchScale": 0,
+    "intonationScale": 0,
+    "volumeScale": 1,
+    "prePhonemeLength": 0.1,
+    "postPhonemeLength": 0.1,
+    "pauseLength": null,
+    "pauseLengthScale": 1,
+    "outputSamplingRate": 24000,
+    "outputStereo": false,
+    "kana": "キンメ'/ダル'"
+  },
+  "engineVersion": "0.26.2",
+  "speaker": 54,
+  "credit": "VOICEVOX:春歌ナナ"
+}

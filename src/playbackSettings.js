@@ -11,8 +11,8 @@ export function installPlaybackSettings(doc=document){
 }
 export function playbackSettingsHTML(settings){
  const toggle=(key,title)=>'<div class="settings-row"><b>'+title+'</b><button class="toggle '+(settings[key]?'on':'')+'" role="switch" aria-label="'+title+'" aria-checked="'+settings[key]+'" data-playback-toggle="'+key+'"><i></i></button></div>';
- const slider=(key,title)=>'<label class="settings-volume"><span><b>'+title+'</b><output data-volume-output="'+key+'">'+Math.round(settings[key]*100)+'%</output></span><input type="range" min="0" max="100" step="1" value="'+Math.round(settings[key]*100)+'" aria-label="'+title+'" data-playback-volume="'+key+'"></label>';
- return '<section class="settings-panel playback-settings">'+toggle('sfx','効果音')+toggle('glyphMotion','字形のアニメーション')+slider('recordingVolume','録音の音量')+slider('sfxVolume','効果音の音量')+'</section>';
+ const slider=(key,title,max=100)=>'<label class="settings-volume"><span><b>'+title+'</b><output data-volume-output="'+key+'">'+Math.round(settings[key]*100)+'%</output></span><input type="range" min="0" max="'+max+'" step="1" value="'+Math.round(settings[key]*100)+'" aria-label="'+title+'" data-playback-volume="'+key+'"></label>';
+ return '<section class="settings-panel playback-settings">'+toggle('sfx','効果音')+toggle('glyphMotion','字形のアニメーション')+slider('recordingVolume','録音の音量')+slider('reproductionVolume','再現した音声の音量',200)+slider('sfxVolume','効果音の音量')+'</section>';
 }
 export function bindPlaybackSettings(root,settings){
  root.querySelectorAll('[data-playback-toggle]').forEach(button=>button.onclick=()=>{const key=button.dataset.playbackToggle;settings[key]=!settings[key];button.classList.toggle('on',settings[key]);button.setAttribute('aria-checked',String(settings[key]));saveSettings(settings);});
